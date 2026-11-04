@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Laboratory Station Queue - IHS Clinic System{% endblock %}
+
+{% block breadcrumbs %}
+<span class="breadcrumb-item">Station Portal</span>
+<span class="breadcrumb-separator" aria-hidden="true">/</span>
+<span class="breadcrumb-item breadcrumb-active" aria-current="page">Laboratory Queue</span>
+{% endblock %}
+
+{% block content %}
+<div class="workspace-layout">
+  <!-- 1. Sleek Workspace Header Bar (Uniform with Admin Dashboard) -->
+  <div class="workspace-header">
+    <div class="workspace-title-group">
+      <h1 class="workspace-title">Laboratory Workstation</h1>
+      <p class="workspace-subtitle">Specimen intake, Form 007 pathology analysis, and lab test panel encoding</p>
+    </div>
+    <div class="workspace-actions">
+      <div id="labLiveStatusPill" class="live-status-pill is-reconnecting" title="Queue connection status">
+        <span class="status-dot"></span>
+        <span id="labLiveStatusText">Connecting...</span>
+      </div>
+      <span class="role-tag">Station 1: Laboratory</span>
+    </div>
+  </div>
+
+  <div class="queue-card">
+    <div class="queue-card-header">
+      <div class="queue-title-wrap">
+        <h2 class="queue-title">Laboratory Workstation (Form 007) Queue</h2>
+        <span class="queue-count-pill">{{ encounters|length }} Specimens</span>
+      </div>
+      <div class="workspace-actions">
+        <div id="labLiveStatusPill" class="live-status-pill is-reconnecting" title="Queue connection status">
+          <span class="status-dot"></span>
+          <span id="labLiveStatusText">Connecting...</span>
+        </div>
+      </div>
+    </div>
+
+  <!-- Fast Barcode & QR Code Workstation Scanner -->
+  <div class="station-scan-toolbar">
+    <div class="scan-toolbar-header">
+      <span class="scan-badge-indicator">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+        </svg>
+        Barcode / QR Scanner
+      </span>
+      <span style="font-size: 0.8125rem; color: var(--slate-600); font-weight: 500;">Scan patient routing slip to open exam:</span>
+    </div>
+
+    <form id="stationScanForm" action="{{ url_for('scan.handle_scan') }}" method="POST" class="scan-input-group">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="station_code" value="LAB">
+      
+      <div class="scan-input-wrapper">
+        <svg class="scan-input-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+        </svg>
+        <input type="text" name="code" id="stationScanInput" class="form-control" placeholder="Scan barcode or type Patient ID / # (e.g. IHSC-2026-0001)..." autofocus autocomplete="off">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="white-space: nowrap;">
+        <span>Open</span>
+      </button>
+
+      <button type="button" id="openCameraScannerBtn" class="btn btn-secondary" style="white-space: nowrap; display: inline-flex; align-items: center; gap: 0.35rem;" title="Scan using camera">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>Camera</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- Camera Scanner Modal -->
+  <div id="cameraScannerModal" class="camera-scanner-modal-backdrop">
+    <div class="camera-scanner-modal">
+      <div class="camera-scanner-modal-header">
+        <h3>
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+          </svg>
+          Scan Routing Slip QR
+        </h3>
+        <button type="button" id="closeCameraScannerBtn" class="btn-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="camera-scanner-modal-body">
+        <div id="station-qr-reader" class="camera-preview-box"></div>
+        <div id="cameraScanFeedback" class="scanner-feedback-text text-muted">Point camera at routing slip QR code</div>
+        <p style="font-size: 0.75rem; color: var(--slate-400); margin-top: 0.5rem; margin-bottom: 0;">Note: Camera access requires a secure connection (HTTPS or localhost).</p>
+      </div>
+      <div class="camera-scanner-modal-footer">
+        <button type="button" id="cancelCameraScannerBtn" class="btn btn-secondary btn-sm">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <form action="{{ url_for('station.lab_queue') }}" method="GET" class="search-toolbar"
+    style="margin-bottom: var(--space-4); display: flex; gap: var(--space-3); align-items: center;">
+    <div class="input-icon-wrapper" style="flex: 1; position: relative;">
+      <input type="text" name="q" value="{{ search_q or '' }}" class="form-control"
+        placeholder="Search pending lab specimens by Patient ID or Name..." style="padding-left: 2.25rem;">
+      <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+        style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--slate-400);">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    </div>
+
+    {% if search_q %}
+    <a href="{{ url_for('station.lab_queue') }}" class="btn btn-secondary"
+      style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+      <span>Clear</span>
+    </a>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.35rem;">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <span>Search Queue</span>
+    </button>
+  </form>
+
+  <div class="table-wrapper" id="labTableWrapper" style="{% if not encounters %}display: none;{% endif %}">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Patient ID</th>
+          <th>Patient Name</th>
+          <th>Gender / DOB</th>
+          <th>Agency</th>
+          <th>Package</th>
+          <th>Lab Evaluation</th>
+          <th style="text-align: center;">Action</th>
+        </tr>
+      </thead>
+      <tbody id="labTableBody">
+        {% for e in encounters %}
+        <tr data-encounter-id="{{ e.encounter_id }}">
+          <td>
+            <code class="font-mono"
+              style="font-weight: 700; color: var(--primary-600); background: var(--primary-50); padding: 0.2rem 0.5rem; border-radius: var(--radius-xs); border: 1px solid var(--primary-200);">{{ e.patient_number }}</code>
+          </td>
+          <td><strong>{{ e.last_name }}, {{ e.first_name }}</strong></td>
+          <td>{{ e.gender }} <span style="color: var(--slate-400);">&bull;</span> {{ e.dob }}</td>
+          <td>{{ e.agency_name }}</td>
+          <td><span class="package-tag">{{ e.package_name }}</span></td>
+          <td>
+            {% if e.is_locked %}
+            <div class="status-locked-box" title="Prerequisite Station Incomplete">
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>Prerequisite station must be completed first.</span>
+            </div>
+            {% elif e.lab_status == 'Within Range' %}
+            <span class="badge badge-completed">Within Range</span>
+            {% elif e.lab_status == 'For Medical Review' %}
+            <span class="badge badge-in-progress"
+              style="background-color: #fff7ed; color: #c2410c; border-color: #fed7aa;">For Review</span>
+            {% elif e.has_submitted_sample %}
+            <span class="badge badge-pending">Sample Submitted</span>
+            {% else %}
+            <span class="badge badge-in-progress">Pending Specimen</span>
+            {% endif %}
+          </td>
+          <td class="action-cell">
+            <div class="action-btn-group">
+              {% if e.is_locked %}
+              <button class="btn-locked-icon" title="Prerequisite station incomplete" disabled aria-label="Locked">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </button>
+              {% else %}
+              <!-- Specimen Collection Quick Action -->
+              {% if not e.has_submitted_sample %}
+              <form action="{{ url_for('station.receive_specimen', encounter_id=e.encounter_id) }}" method="POST" style="display: inline; margin: 0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-secondary btn-compact" title="Mark sample as received & validate route clearance" style="font-weight: 700; color: var(--primary-700); border-color: var(--primary-200); background-color: var(--primary-50);">
+                  <span>Receive Sample</span>
+                </button>
+              </form>
+              {% endif %}
+
+              <!-- Edit / Enter Button -->
+              <a href="{{ url_for('station.lab_entry', encounter_id=e.encounter_id) }}"
+                class="btn btn-primary btn-compact" title="{% if e.lab_status %}Edit Results{% else %}Enter Results{% endif %}">
+                <span>{% if e.lab_status %}Edit{% else %}Enter{% endif %}</span>
+              </a>
+
+              <!-- Form 003 Lab Request Slip -->
+              <a href="{{ url_for('station.print_lab_request', encounter_id=e.encounter_id) }}" target="_blank"
+                class="btn btn-secondary btn-icon-only" title="Print Form 003: Lab Request Slip">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+              </a>
+
+              <!-- Form 007 Icon Button -->
+              <a href="{{ url_for('station.print_lab_form', encounter_id=e.encounter_id) }}" target="_blank"
+                class="btn btn-secondary btn-icon-only" title="Form 007">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div id="labEmptyState" class="queue-empty-box" style="{% if encounters %}display: none;{% endif %}">
+    <div class="queue-empty-icon-wrap">
+      <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+      </svg>
+    </div>
+    <h3 class="queue-empty-title">No Pending Laboratory Specimens</h3>
+    <p class="queue-empty-desc">
+      There are currently no patients waiting for laboratory specimen processing. New arrivals will sync in real-time.
+    </p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm" style="text-decoration: none;">Return to Dashboard</a>
+  </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/live_queue.js') }}"></script>
+<script src="{{ url_for('static', filename='js/html5-qrcode.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    new LiveQueueManager({
+      stationCode: 'LAB',
+      searchQuery: '{{ search_q or "" }}',
+      tableBodyId: 'labTableBody',
+      tableWrapperId: 'labTableWrapper',
+      emptyStateId: 'labEmptyState',
+      statusPillId: 'labLiveStatusPill',
+      statusTextId: 'labLiveStatusText',
+      isLab: true
+    });
+  });
+</script>
+{% endblock %}

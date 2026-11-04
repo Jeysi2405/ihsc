@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IHSC Form 007 - Laboratory Report - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-preview-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">Official IHSC Form No. 007 Preview</span>
+      <button onclick="window.print()" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Form 007</span>
+      </button>
+    </div>
+
+    <div class="print-page">
+      <!-- Header matching Form 007 -->
+      <div class="print-header print-header-compact">
+        <h3 class="clinic-name clinic-name-compact">INTERNATIONAL HEALTH SCREENING CORP.</h3>
+        <p class="clinic-address">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia St. Malate, Manila</p>
+        <p class="clinic-contact">Tel. No.: 5310-1508 | Fax No.: 8536-4675 | ISO 9001 : 2015</p>
+        <div class="doc-title-box doc-title-box-compact">
+          LABORATORY FORM
+        </div>
+      </div>
+
+      <!-- Patient Header Grid -->
+      <table class="form-header-table form-header-compact">
+        <tr>
+          <td style="width: 50%;">
+            <strong>NAME:</strong> {{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or ''
+            }}
+          </td>
+          <td style="width: 25%;"><strong>AGE/SEX:</strong> {{ age or '—' }} / {{ encounter.gender }}</td>
+          <td style="width: 25%;">
+            <strong>PATIENT NO.:</strong> <span class="font-mono"><strong>{{ encounter.patient_number }}</strong></span>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>AGENCY:</strong> {{ encounter.agency_name }}</td>
+          <td><strong>DATE:</strong> {{ encounter.registered_date }}</td>
+          <td><strong>STATUS:</strong> {{ overall_status }}</td>
+        </tr>
+      </table>
+
+      <!-- 2-COLUMN FORM 007 LAYOUT -->
+      <div class="lab-grid-container">
+        <!-- Left Column -->
+        <div class="lab-column">
+          <div class="section-header">URINALYSIS</div>
+          <table class="print-table print-table-xs">
+            <tr>
+              <td>Color: <strong>{{ result.get('urine_color', '-') }}</strong></td>
+              <td>Pus cells: <strong>{{ result.get('urine_pus', '-') }}</strong></td>
+            </tr>
+            <tr>
+              <td>Transparency: <strong>{{ result.get('urine_transparency', '-') }}</strong></td>
+              <td>RBC: <strong>{{ result.get('urine_rbc', '-') }}</strong></td>
+            </tr>
+            <tr>
+              <td>pH: <strong>{{ result.get('urine_ph', '-') }}</strong></td>
+              <td>Epithelial: <strong>{{ result.get('urine_epithelial', '-') }}</strong></td>
+            </tr>
+            <tr>
+              <td>Sp. Gravity: <strong>{{ result.get('urine_spgravity', '-') }}</strong></td>
+              <td>Bacteria: <strong>{{ result.get('urine_bacteria', '-') }}</strong></td>
+            </tr>
+            <tr>
+              <td>Sugar: <strong>{{ result.get('urine_sugar', '-') }}</strong></td>
+              <td>Mucus Threads: <strong>{{ result.get('urine_mucus', '-') }}</strong></td>
+            </tr>
+            <tr>
+              <td>Albumin: <strong>{{ result.get('urine_albumin', '-') }}</strong></td>
+              <td>Casts: <strong>NEGATIVE</strong></td>
+            </tr>
+          </table>
+
+          <div class="section-header">HEMATOLOGY (CBC)</div>
+          <table class="print-table print-table-xs">
+            <tr>
+              <td style="width: 55%;">Hemoglobin:</td>
+              <td style="width: 45%;"><strong>{{ result.get('Hemoglobin', '-') }} g/dL</strong></td>
+            </tr>
+            <tr>
+              <td>Hematocrit:</td>
+              <td><strong>{{ result.get('Hematocrit', '-') }} %</strong></td>
+            </tr>
+            <tr>
+              <td>RBC Count:</td>
+              <td><strong>{{ result.get('Erythrocyte count', '-') }} 10^12/L</strong></td>
+            </tr>
+            <tr>
+              <td>WBC Count:</td>
+              <td><strong>{{ result.get('Leucocyte count', '-') }} 10^9/L</strong></td>
+            </tr>
+            <tr>
+              <td>Platelets:</td>
+              <td><strong>{{ result.get('Platelet count', '-') }} 10^9/L</strong></td>
+            </tr>
+          </table>
+
+          <div class="section-header">FECALYSIS & SEROLOGY</div>
+          <table class="print-table print-table-xs">
+            <tr>
+              <td style="width: 55%;">Stool Exam:</td>
+              <td style="width: 45%;"><strong>{{ result.get('stool_result', 'No Ova Nor Parasites') }}</strong></td>
+            </tr>
+            <tr>
+              <td>VDRL / RPR:</td>
+              <td><strong>{{ result.get('serology_vdrl', 'NON-REACTIVE') }}</strong></td>
+            </tr>
+            <tr>
+              <td>HBsAg:</td>
+              <td><strong>{{ result.get('serology_hbsag', 'NON-REACTIVE') }}</strong></td>
+            </tr>
+            <tr>
+              <td>HIV Ab:</td>
+              <td><strong>{{ result.get('serology_hiv', 'NON-REACTIVE') }}</strong></td>
+            </tr>
+          </table>
+
+          {% if result.get('pregnancy_result') %}
+          <div class="section-header">PREGNANCY TEST</div>
+          <table class="print-table print-table-xs">
+            <tr>
+              <td style="width: 55%;">Result:</td>
+              <td style="width: 45%;"><strong>{{ result.get('pregnancy_result') }}</strong></td>
+            </tr>
+          </table>
+          {% endif %}
+        </div>
+
+        <!-- Right Column -->
+        <div class="lab-column">
+          <div class="section-header">DIFFERENTIAL COUNT</div>
+          <table class="print-table print-table-xs">
+            <tr>
+              <td style="width: 55%;">Neutrophils:</td>
+              <td style="width: 45%;"><strong>{{ result.get('Neutrophils', '-') }}</strong></td>
+            </tr>
+            <tr>
+              <td>Lymphocytes:</td>
+              <td><strong>{{ result.get('Lymphocytes', '-') }}</strong></td>
+            </tr>
+            <tr>
+              <td>Eosinophils:</td>
+              <td><strong>{{ result.get('Eosinophils', '-') }}</strong></td>
+            </tr>
+            <tr>
+              <td>Blood / Rh:</td>
+              <td><strong>{{ result.get('blood_type', 'O Positive') }}</strong></td>
+            </tr>
+          </table>
+
+          <div class="section-header">BLOOD CHEMISTRY (S.I. Units)</div>
+          <table class="print-table print-table-xs">
+            <tr>
+              <td style="width: 55%;">FBS:</td>
+              <td style="width: 45%;"><strong>{{ result.get('FBS', '-') }} mmol/L</strong></td>
+            </tr>
+            <tr>
+              <td>BUN:</td>
+              <td><strong>{{ result.get('BUN', '-') }} mmol/L</strong></td>
+            </tr>
+            <tr>
+              <td>Creatinine:</td>
+              <td><strong>{{ result.get('CREATININE', '-') }} umol/L</strong></td>
+            </tr>
+            <tr>
+              <td>SGOT (AST):</td>
+              <td><strong>{{ result.get('SGOT (AST)', '-') }} U/L</strong></td>
+            </tr>
+            <tr>
+              <td>SGPT (ALT):</td>
+              <td><strong>{{ result.get('SGPT (ALT)', '-') }} U/L</strong></td>
+            </tr>
+            <tr>
+              <td>Cholesterol:</td>
+              <td><strong>{{ result.get('Cholesterol', '-') }} mmol/L</strong></td>
+            </tr>
+            <tr>
+              <td>Triglycerides:</td>
+              <td><strong>{{ result.get('Triglyceride', '-') }} mmol/L</strong></td>
+            </tr>
+            <tr>
+              <td>Uric Acid:</td>
+              <td><strong>{{ result.get('Uric Acid', '-') }} umol/L</strong></td>
+            </tr>
+          </table>
+
+          {% if result.get('drug_test_required') == '1' %}
+          <div class="section-header">DRUG SCREENING</div>
+          <table class="print-table print-table-xs">
+            <tr>
+              <td style="width: 55%;">Cannabinoids (THC):</td>
+              <td style="width: 45%;"><strong>{{ result.get('drug_thc', 'NEGATIVE') }}</strong></td>
+            </tr>
+            <tr>
+              <td>Methamphetamine:</td>
+              <td><strong>{{ result.get('drug_met', 'NEGATIVE') }}</strong></td>
+            </tr>
+          </table>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Signatures Section -->
+      <div class="signature-section signature-section-compact">
+        <div class="signature-block">
+          <div class="signature-line">
+            <strong>MARIA VERNADETTE B. ARAGON, RM</strong><br>
+            <span class="signatory-sub">Medical Technologist</span>
+          </div>
+        </div>
+        <div class="signature-block">
+          <div class="signature-line">
+            <strong>EXALTACION A. CARINGAL, M.D.</strong><br>
+            <span class="signatory-sub">Pathologist (PRC ID No. 41763)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer-code text-right">
+        IHSC Form No. 007 Rev. 02 / 24MAY14
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

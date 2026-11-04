@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IHSC Form 008 - HIV Screening Test Certificate - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-preview-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">Official IHSC Form No. 008 Preview</span>
+      <button onclick="window.print()" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Form 008</span>
+      </button>
+    </div>
+
+    <div class="print-page">
+      <!-- Official Header -->
+      <div class="print-header">
+        <h3 class="clinic-name">INTERNATIONAL HEALTH SCREENING CORP.</h3>
+        <p class="clinic-address">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia St. Malate, Manila</p>
+        <p class="clinic-contact">Tel. No.: 5310-1508 | Fax No.: 8536-4675 | ISO 9001 : 2015</p>
+        <div class="doc-title-box">
+          HUMAN IMMUNODEFICIENCY VIRUS (HIV) SCREENING TEST CERTIFICATE
+        </div>
+      </div>
+
+      <!-- Top Certificate Body with 2x2 Picture -->
+      <div style="display: flex; gap: 20px; align-items: flex-start; margin-top: 14px;">
+        <div style="flex: 1;">
+          <div style="font-weight: 800; font-size: 11pt; text-decoration: underline; margin-bottom: 8px;">CERTIFICATE</div>
+          <p class="ihsc-cert-body" style="margin-top: 0;">
+            THIS IS TO CERTIFY that <span class="ihsc-underline-field" style="min-width: 220px;">{{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or '' }}</span>, 
+            <span class="ihsc-underline-field" style="min-width: 50px;">{{ age or '—' }}</span> years of age, 
+            <span class="ihsc-underline-field" style="min-width: 70px;">{{ encounter.gender }}</span>, 
+            <span class="ihsc-underline-field" style="min-width: 80px;">{{ encounter.civil_status or 'Single' }}</span>, 
+            <span class="ihsc-underline-field" style="min-width: 80px;">{{ encounter.nationality or 'Filipino' }}</span> 
+            and presently residing at <span class="ihsc-underline-field" style="min-width: 260px;">{{ encounter.address or 'Metro Manila, Philippines' }}</span> 
+            has been examined by the undersigned physician.
+          </p>
+        </div>
+
+        <div class="ihsc-photo-box">
+          2 x 2<br>PICTURE
+        </div>
+      </div>
+
+      <!-- Certificate Signatures (Physician & Patient) -->
+      <div style="display: flex; justify-content: space-between; margin-top: 24px; margin-bottom: 20px; font-size: 8.5pt;">
+        <div style="width: 48%;">
+          <div style="border-bottom: 1px solid #000; min-height: 28px; margin-bottom: 4px;"></div>
+          <div style="text-align: center; font-weight: 700;">EXAMINING PHYSICIAN</div>
+          <div style="font-size: 8pt; margin-top: 4px;">
+            <div>License No.: <span style="font-weight: 600;">108420</span></div>
+            <div>Date of Exam: <span style="font-weight: 600;">{{ encounter.registered_date or today_str }}</span></div>
+          </div>
+        </div>
+
+        <div style="width: 40%; text-align: center;">
+          <div style="border: 1px solid #000; width: 140px; height: 50px; margin: 0 auto 4px auto; display: flex; align-items: center; justify-content: center; font-size: 7.5pt; color: #64748b;">
+            Right Thumbmark
+          </div>
+          <div style="border-bottom: 1px solid #000; min-height: 18px; margin-bottom: 4px;"></div>
+          <div style="font-weight: 700; font-size: 8pt;">PATIENT'S SIGNATURE</div>
+        </div>
+      </div>
+
+      <hr style="border: 0; border-top: 2px dashed #475569; margin: 16px 0;">
+
+      <!-- Bottom Half: LABORATORY REPORT -->
+      <div style="text-align: center; font-weight: 800; font-size: 11pt; letter-spacing: 0.05em; text-decoration: underline; margin-bottom: 12px;">
+        LABORATORY REPORT
+      </div>
+
+      <table class="form-header-table form-header-compact">
+        <tr>
+          <td style="width: 50%;"><strong>PATIENT NO.:</strong> {{ encounter.patient_number }}</td>
+          <td style="width: 25%;"><strong>DATE:</strong> {{ encounter.registered_date or today_str }}</td>
+          <td style="width: 25%;"><strong>SPECIMEN:</strong> Serum</td>
+        </tr>
+        <tr>
+          <td><strong>AGENCY:</strong> {{ encounter.agency_name }}</td>
+          <td colspan="2"><strong>PASSPORT NO.:</strong> {{ encounter.passport_number or 'N/A' }}</td>
+        </tr>
+      </table>
+
+      <!-- Test Methods -->
+      <div style="border: 1px solid #000; padding: 10px 14px; margin-bottom: 12px; font-size: 8.5pt;">
+        <div style="font-weight: 700; margin-bottom: 6px;">TEST METHOD EMPLOYED:</div>
+        <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+          <label style="display: flex; align-items: center; gap: 4px;">
+            <span class="ihsc-checkbox checked"></span> Rapid Test
+          </label>
+          <label style="display: flex; align-items: center; gap: 4px;">
+            <span class="ihsc-checkbox"></span> Particle Agglutination
+          </label>
+          <label style="display: flex; align-items: center; gap: 4px;">
+            <span class="ihsc-checkbox"></span> EIA / CMIA / ELFA
+          </label>
+          <label style="display: flex; align-items: center; gap: 4px;">
+            <span class="ihsc-checkbox"></span> Others
+          </label>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-top: 10px; font-size: 8pt;">
+          <div>Name of Kit: <strong>Alere Determine™ HIV-1/2</strong></div>
+          <div>Lot No.: <strong>{{ result.get('hiv_lot', '10928B') }}</strong></div>
+          <div>Expiry Date: <strong>{{ result.get('hiv_expiry', '2027-08') }}</strong></div>
+        </div>
+      </div>
+
+      <!-- Result Display Box -->
+      <div class="result-box-highlight text-center" style="padding: 14px;">
+        <span style="font-size: 11pt; font-weight: 700;">SCREENING TEST RESULT: </span>
+        <strong style="font-size: 14pt; letter-spacing: 0.05em; color: {% if result.get('serology_hiv', 'NON-REACTIVE') == 'NON-REACTIVE' %}#047857{% else %}#b91c1c{% endif %};">
+          {{ result.get('serology_hiv', 'NON-REACTIVE') }}
+        </strong>
+      </div>
+
+      <p style="font-size: 7.5pt; font-style: italic; color: #475569; margin: 8px 0 16px 0;">
+        Note: A Non-reactive result does not entirely rule out the possibility of an early HIV infection (Window Period).
+      </p>
+
+      <!-- Signatures -->
+      <div class="signature-two-col">
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>MARIA VERNADETTE B. ARAGON, RMT</strong><br>
+            <span class="signatory-sub">Medical Technologist</span><br>
+            <span style="font-size: 7pt; color: #475569;">HIV Proficient Cert. No. 2018-0914 (Exp: 2027)</span>
+          </div>
+        </div>
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>EXALTACION A. CARINGAL, M.D.</strong><br>
+            <span class="signatory-sub">Pathologist (PRC ID No. 41763)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer-code text-right" style="margin-top: 24px;">
+        IHSC Form No. 008 Rev. 003 / 06JUN14
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

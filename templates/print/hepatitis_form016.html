@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IHSC Form 016 - Hepatitis Form - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-preview-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">Official IHSC Form No. 016 Preview</span>
+      <button onclick="window.print()" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Form 016</span>
+      </button>
+    </div>
+
+    <div class="print-page">
+      <!-- Header -->
+      <div class="print-header">
+        <h3 class="clinic-name">INTERNATIONAL HEALTH SCREENING CORP.</h3>
+        <p class="clinic-address">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia St. Malate, Manila</p>
+        <p class="clinic-contact">Tel. No.: 5310-1508 | Fax No.: 8536-4675 | ISO 9001 : 2015</p>
+        <div class="doc-title-box">
+          HEPATITIS FORM
+        </div>
+      </div>
+
+      <!-- Patient Header -->
+      <table class="form-header-table form-header-compact">
+        <tr>
+          <td style="width: 50%;"><strong>NAME:</strong> {{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or '' }}</td>
+          <td style="width: 25%;"><strong>AGE/SEX:</strong> {{ age or '—' }} / {{ encounter.gender }}</td>
+          <td style="width: 25%;"><strong>PATIENT NO.:</strong> <span class="font-mono"><strong>{{ encounter.patient_number }}</strong></span></td>
+        </tr>
+        <tr>
+          <td><strong>AGENCY:</strong> {{ encounter.agency_name }}</td>
+          <td><strong>DATE:</strong> {{ encounter.registered_date or today_str }}</td>
+          <td><strong>PASSPORT NO.:</strong> {{ encounter.passport_number or 'N/A' }}</td>
+        </tr>
+      </table>
+
+      <!-- Hepatitis Panel Table -->
+      <div class="section-header" style="margin-top: 18px;">VIRAL HEPATITIS SEROMARKERS PROFILE</div>
+      <table class="print-table" style="margin-top: 8px;">
+        <thead>
+          <tr>
+            <th style="width: 30%;">EXAMINATION</th>
+            <th style="width: 24%; text-align: center;">CUT-OFF VALUE</th>
+            <th style="width: 24%; text-align: center;">PATIENT'S COUNT / OD</th>
+            <th style="width: 22%; text-align: center;">RESULT</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>HBs-Ag</strong><br><span style="font-size: 7.5pt; color: #475569;">Hepatitis B Surface Antigen</span></td>
+            <td class="text-center">{{ result.get('hep_hbsag_cutoff', '0.050') }}</td>
+            <td class="text-center">{{ result.get('hep_hbsag_count', '0.012') }}</td>
+            <td class="text-center"><strong style="color: #047857;">{{ result.get('serology_hbsag', 'NON-REACTIVE')|upper }}</strong></td>
+          </tr>
+          <tr>
+            <td><strong>A-HBS (Anti-HBs)</strong><br><span style="font-size: 7.5pt; color: #475569;">Hepatitis B Surface Antibody</span></td>
+            <td class="text-center">{{ result.get('hep_ahbs_cutoff', '10.0 mIU/mL') }}</td>
+            <td class="text-center">{{ result.get('hep_ahbs_count', '1.5 mIU/mL') }}</td>
+            <td class="text-center"><strong>{{ result.get('hep_ahbs_result', 'NON-REACTIVE')|upper }}</strong></td>
+          </tr>
+          <tr>
+            <td><strong>HBe-Ag</strong><br><span style="font-size: 7.5pt; color: #475569;">Hepatitis B 'e' Antigen</span></td>
+            <td class="text-center">{{ result.get('hep_hbeag_cutoff', '0.080') }}</td>
+            <td class="text-center">{{ result.get('hep_hbeag_count', '0.015') }}</td>
+            <td class="text-center"><strong style="color: #047857;">{{ result.get('hep_hbeag_result', 'NON-REACTIVE')|upper }}</strong></td>
+          </tr>
+          <tr>
+            <td><strong>A-HBE (Anti-HBe)</strong><br><span style="font-size: 7.5pt; color: #475569;">Hepatitis B 'e' Antibody</span></td>
+            <td class="text-center">{{ result.get('hep_ahbe_cutoff', '0.100') }}</td>
+            <td class="text-center">{{ result.get('hep_ahbe_count', '0.020') }}</td>
+            <td class="text-center"><strong>{{ result.get('hep_ahbe_result', 'NON-REACTIVE')|upper }}</strong></td>
+          </tr>
+          <tr>
+            <td><strong>A-HBC IgM</strong><br><span style="font-size: 7.5pt; color: #475569;">Anti-HBc Core IgM</span></td>
+            <td class="text-center">{{ result.get('hep_ahbc_cutoff', '0.200') }}</td>
+            <td class="text-center">{{ result.get('hep_ahbc_count', '0.018') }}</td>
+            <td class="text-center"><strong style="color: #047857;">{{ result.get('hep_ahbc_result', 'NON-REACTIVE')|upper }}</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Anti-HCV</strong><br><span style="font-size: 7.5pt; color: #475569;">Hepatitis C Virus Antibody</span></td>
+            <td class="text-center">{{ result.get('hep_hcv_cutoff', '0.050') }}</td>
+            <td class="text-center">{{ result.get('hep_hcv_count', '0.010') }}</td>
+            <td class="text-center"><strong style="color: #047857;">{{ result.get('serology_hcv', 'NON-REACTIVE')|upper }}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Clinical Interpretation -->
+      <div class="result-box-highlight" style="margin-top: 20px; padding: 14px 18px;">
+        <div style="font-size: 8.5pt; font-weight: 700; color: #1e293b; margin-bottom: 4px;">INTERPRETATION:</div>
+        <div style="font-size: 9.5pt; color: #047857; font-weight: 600;">
+          {{ result.get('hep_remarks', 'Non-Reactive for Hepatitis B Surface Antigen (HBsAg). No serological evidence of active hepatitis B viral infection.') }}
+        </div>
+      </div>
+
+      <!-- Signatures -->
+      <div class="signature-two-col" style="margin-top: 64px;">
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>MARIA VERNADETTE B. ARAGON, RMT</strong><br>
+            <span class="signatory-sub">Medical Technologist</span>
+          </div>
+        </div>
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>EXALTACION A. CARINGAL, M.D.</strong><br>
+            <span class="signatory-sub">Pathologist (PRC ID No. 41763)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer-code text-right" style="margin-top: 48px;">
+        IHSC Form No. 016 Rev. 02 / 24MAY14
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

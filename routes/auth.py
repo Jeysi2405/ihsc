@@ -1,0 +1,196 @@
+from functools import wraps
+from urllib.parse import urlsplit
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from werkzeug.security import check_password_hash, generate_password_hash
+from database.db import get_db
+from services.audit import log_action
+
+auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
+
+def is_safe_redirect_url(target: str) -> bool:
+    """Verifies that redirect target is relative and points only to the local application."""
+    if not target:
+        return False
+    # Avoid protocol-relative URLs (e.g. '//evil.com') and javascript: or external domains
+    if target.startswith('//') or target.startswith('\\\\'):
+        return False
+    parsed = urlsplit(target)
+    return parsed.scheme == '' and parsed.netloc == '' and parsed.path.startswith('/')
+
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user_id' not in session:
+            flash('Please log in to access this station.', 'warning')
+            return redirect(url_for('auth.login', next=request.path))
+        return f(*args, **kwargs)
+    return decorated_function
+
+def roles_required(*allowed_roles):
+    def decorator(f):
+        @wraps(f)
+        def decorated_function(*args, **kwargs):
+            if 'user_id' not in session:
+                flash('Please log in to access this station.', 'warning')
+                return redirect(url_for('auth.login', next=request.path))
+            if session.get('role_name') not in allowed_roles:
+                flash('Access denied. You do not have permission to access this module.', 'danger')
+                return redirect(url_for('dashboard'))
+            return f(*args, **kwargs)
+        return decorated_function
+    return decorator
+
+def get_current_user():
+    if 'user_id' not in session:
+        return None
+    return {
+        'id': session.get('user_id'),
+        'user_id': session.get('user_id'),
+        'username': session.get('username'),
+        'full_name': session.get('full_name'),
+        'role_name': session.get('role_name')
+    }
+
+@auth_bp.route('/login', methods=['GET', 'POST'])
+def login():
+    if 'user_id' in session:
+        return redirect(url_for('dashboard'))
+
+    if request.method == 'POST':
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '')  # Do not strip passwords
+
+        if not username or not password:
+            flash('Please enter both username and password.', 'danger')
+            return render_template('auth/login.html'), 400
+
+        db = get_db()
+        user = db.execute(
+            """SELECT u.id, u.username, u.password_hash, u.full_name, u.is_active, u.must_change_password, r.role_name
+               FROM users u
+               JOIN roles r ON u.role_id = r.id
+               WHERE u.username = ?""",
+            (username,)
+        ).fetchone()
+
+        if user is None or not check_password_hash(user['password_hash'], password):
+            flash('Invalid username or password.', 'danger')
+            return render_template('auth/login.html'), 401
+
+        if not user['is_active']:
+            flash('Your account has been deactivated. Contact System Administrator.', 'danger')
+            return render_template('auth/login.html'), 403
+
+        # Session regeneration
+        session.clear()
+        session['user_id'] = user['id']
+        session['username'] = user['username']
+        session['full_name'] = user['full_name']
+        session['role_name'] = user['role_name']
+        session['must_change_password'] = int(user['must_change_password'] or 0)
+        session.permanent = True
+
+        log_action('LOGIN', 'Authentication', f"User {user['username']} authenticated as {user['role_name']}.")
+        flash(f"Welcome, {user['full_name']}!", 'success')
+
+        if session.get('must_change_password'):
+            return redirect(url_for('auth.change_password'))
+        
+        # Validated next redirect target with role-based fallbacks
+        next_candidate = request.args.get('next') or request.form.get('next')
+        if next_candidate and is_safe_redirect_url(next_candidate):
+            return redirect(next_candidate)
+
+        # Default role landing page
+        if user['role_name'] == 'Receptionist':
+            return redirect(url_for('reception.dashboard'))
+        elif user['role_name'] == 'Cashier':
+            return redirect(url_for('billing.dashboard'))
+        elif user['role_name'] == 'Medical Records':
+            return redirect(url_for('records.queue'))
+        elif user['role_name'] == 'Physician':
+            return redirect(url_for('physician.queue'))
+        return redirect(url_for('dashboard'))
+
+    return render_template('auth/login.html')
+
+@auth_bp.route('/logout', methods=['GET', 'POST'])
+def logout():
+    if 'user_id' in session:
+        log_action('LOGOUT', 'Authentication', f"User {session.get('username')} logged out.")
+    session.clear()
+    flash('Logged out successfully.', 'info')
+    return redirect(url_for('auth.login'))
+
+DEFAULT_PASSWORDS = {
+    'admin123', 'developer123', 'generalmanager123', 'receptionist123',
+    'cashier123', 'labtech123', 'xray123', 'optical123', 'vitals123',
+    'ecg123', 'audiometry123', 'dental123', 'physician123', 'psychology123',
+    'records123'
+}
+
+@auth_bp.route('/change-password', methods=['GET', 'POST'])
+def change_password():
+    if 'user_id' not in session:
+        flash('Please log in to change your password.', 'warning')
+        return redirect(url_for('auth.login'))
+
+    user_id = session['user_id']
+    db = get_db()
+    user = db.execute('SELECT id, username, password_hash, full_name, must_change_password FROM users WHERE id = ?', (user_id,)).fetchone()
+    if not user:
+        session.clear()
+        return redirect(url_for('auth.login'))
+
+    if request.method == 'POST':
+        current_password = request.form.get('current_password', '')
+        new_password = request.form.get('new_password', '')
+        confirm_password = request.form.get('confirm_password', '')
+
+        if not current_password or not new_password or not confirm_password:
+            flash('All password fields are required.', 'danger')
+            return render_template('auth/change_password.html', user=user), 400
+
+        if not check_password_hash(user['password_hash'], current_password):
+            flash('Incorrect current password.', 'danger')
+            return render_template('auth/change_password.html', user=user), 400
+
+        if len(new_password) < 8:
+            flash('New password must be at least 8 characters long.', 'danger')
+            return render_template('auth/change_password.html', user=user), 400
+
+        if new_password == current_password:
+            flash('New password cannot be the same as your old password.', 'danger')
+            return render_template('auth/change_password.html', user=user), 400
+
+        if new_password in DEFAULT_PASSWORDS or new_password.lower() in DEFAULT_PASSWORDS:
+            flash('New password cannot be any of the default system passwords.', 'danger')
+            return render_template('auth/change_password.html', user=user), 400
+
+        if new_password != confirm_password:
+            flash('New password and confirm password do not match.', 'danger')
+            return render_template('auth/change_password.html', user=user), 400
+
+        # Update password and clear must_change_password
+        db.execute(
+            'UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?',
+            (generate_password_hash(new_password), user_id)
+        )
+        db.commit()
+        session['must_change_password'] = 0
+
+        log_action('CHANGE_PASSWORD', 'Authentication', f"User {user['username']} successfully updated password.")
+        flash('Password successfully updated! You can now continue.', 'success')
+
+        role_name = session.get('role_name')
+        if role_name == 'Receptionist':
+            return redirect(url_for('reception.dashboard'))
+        elif role_name == 'Cashier':
+            return redirect(url_for('billing.dashboard'))
+        elif role_name == 'Medical Records':
+            return redirect(url_for('records.queue'))
+        elif role_name == 'Physician':
+            return redirect(url_for('physician.queue'))
+        return redirect(url_for('dashboard'))
+
+    return render_template('auth/change_password.html', user=user)

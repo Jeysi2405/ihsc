@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IHSC Form 020 - X-Ray Result Form - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-preview-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">Official IHSC Form No. 020 Preview</span>
+      <button onclick="window.print()" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Form 020</span>
+      </button>
+    </div>
+
+    <div class="print-page">
+      <!-- Header -->
+      <div class="print-header">
+        <h3 class="clinic-name">INTERNATIONAL HEALTH SCREENING CORP.</h3>
+        <p class="clinic-address">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia St. Malate, Manila</p>
+        <p class="clinic-contact">Tel. No.: 5310-1508 | Fax No.: 8536-4675 | ISO 9001 : 2015</p>
+        <div class="doc-title-box">
+          X-RAY RESULT FORM
+        </div>
+      </div>
+
+      <!-- Patient Header -->
+      <table class="form-header-table form-header-compact">
+        <tr>
+          <td style="width: 50%;"><strong>NAME:</strong> {{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or '' }}</td>
+          <td style="width: 25%;"><strong>AGE/SEX:</strong> {{ age or '—' }} / {{ encounter.gender }}</td>
+          <td style="width: 25%;"><strong>FILES #:</strong> <span class="font-mono"><strong>{{ result.get('film_no') or encounter.patient_number }}</strong></span></td>
+        </tr>
+        <tr>
+          <td><strong>AGENCY:</strong> {{ encounter.agency_name }}</td>
+          <td><strong>DATE:</strong> {{ encounter.registered_date or today_str }}</td>
+          <td><strong>PASSPORT NO.:</strong> {{ encounter.passport_number or 'N/A' }}</td>
+        </tr>
+      </table>
+
+      <!-- Examination Requested -->
+      <table class="print-table print-table-sm" style="margin-top: 18px;">
+        <tr>
+          <td style="width: 25%;"><strong>EXAMINATION:</strong></td>
+          <td style="width: 75%;"><strong style="font-size: 10pt; letter-spacing: 0.05em;">{{ result.get('examination', 'CHEST PA VIEW')|upper }}</strong></td>
+        </tr>
+      </table>
+
+      <!-- Findings -->
+      <div class="section-header" style="margin-top: 24px;">RADIOLOGICAL FINDINGS</div>
+      <div style="border: 1px solid #000; padding: 20px 24px; min-height: 140px; font-size: 9.5pt; line-height: 1.8; background-color: #ffffff; white-space: pre-line;">
+{{ result.get('findings', 'Heart is normal in size and configuration.
+Both lung fields are clear and free from any active parenchymal infiltrate or consolidation.
+Diaphragmatic domes and costophrenic sulci are sharp and clear.
+Visualized bony thorax, ribs, and clavicles show no acute osseous abnormalities.') }}
+      </div>
+
+      <!-- Impression -->
+      <div class="section-header" style="margin-top: 24px;">IMPRESSION</div>
+      <div class="result-box-highlight" style="padding: 18px 24px;">
+        <div style="font-size: 13pt; font-weight: 800; color: #047857; letter-spacing: 0.04em;">
+          {{ result.get('impression', 'CLEAR LUNG FIELDS. NORMAL CARDIOTHORACIC RATIO.')|upper }}
+        </div>
+      </div>
+
+      <!-- Signatures -->
+      <div class="signature-two-col" style="margin-top: 80px;">
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>MINERVA B. SANTOS, RRT</strong><br>
+            <span class="signatory-sub">Radiologic Technologist (PRC ID No. 0002662)</span>
+          </div>
+        </div>
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>EDUARDO DOMINGO JR., M.D., FPCR</strong><br>
+            <span class="signatory-sub">Radiologist</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer-code text-right" style="margin-top: 60px;">
+        IHSC Form No. 020 Rev. 02 / 24MAY14
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

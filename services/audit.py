@@ -1,0 +1,26 @@
+from flask import request, session
+from database.db import get_db
+
+def get_client_ip():
+    """Extracts client IP safely, taking reverse proxies into consideration."""
+    forwarded_for = request.headers.get('X-Forwarded-For')
+    if forwarded_for:
+        # Take the first IP before any proxies
+        return forwarded_for.split(',')[0].strip()
+    return request.remote_addr or '127.0.0.1'
+
+def log_action(action_type, target_module, details):
+    """Writes an audit log entry for system actions."""
+    try:
+        user_id = session.get('user_id')
+        ip_address = get_client_ip()
+        db = get_db()
+        db.execute(
+            """INSERT INTO audit_logs (user_id, action_type, target_module, details, ip_address)
+               VALUES (?, ?, ?, ?, ?)""",
+            (user_id, str(action_type), str(target_module), str(details), ip_address)
+        )
+        db.commit()
+    except Exception:
+        # Never crash main clinical transactions if audit logging encounters a transient issue
+        pass

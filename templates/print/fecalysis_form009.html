@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IHSC Form 009 - Fecalysis Form - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-preview-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">Official IHSC Form No. 009 Preview</span>
+      <button onclick="window.print()" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Form 009</span>
+      </button>
+    </div>
+
+    <div class="print-page">
+      <!-- Header -->
+      <div class="print-header">
+        <h3 class="clinic-name">INTERNATIONAL HEALTH SCREENING CORP.</h3>
+        <p class="clinic-address">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia St. Malate, Manila</p>
+        <p class="clinic-contact">Tel. No.: 5310-1508 | Fax No.: 8536-4675 | ISO 9001 : 2015</p>
+        <div class="doc-title-box">
+          FECALYSIS FORM
+        </div>
+      </div>
+
+      <!-- Patient Header -->
+      <table class="form-header-table form-header-compact">
+        <tr>
+          <td style="width: 50%;"><strong>NAME:</strong> {{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or '' }}</td>
+          <td style="width: 25%;"><strong>AGE/SEX:</strong> {{ age or '—' }} / {{ encounter.gender }}</td>
+          <td style="width: 25%;"><strong>PATIENT NO.:</strong> <span class="font-mono"><strong>{{ encounter.patient_number }}</strong></span></td>
+        </tr>
+        <tr>
+          <td><strong>AGENCY:</strong> {{ encounter.agency_name }}</td>
+          <td><strong>DATE:</strong> {{ encounter.registered_date or today_str }}</td>
+          <td><strong>PASSPORT NO.:</strong> {{ encounter.passport_number or 'N/A' }}</td>
+        </tr>
+      </table>
+
+      <!-- Macroscopic & Microscopic Tables -->
+      <div class="form-two-col" style="margin-top: 16px;">
+        <div>
+          <div class="section-header">MACROSCOPIC EXAMINATION</div>
+          <table class="print-table">
+            <tr>
+              <td style="width: 45%;">Color:</td>
+              <td style="width: 55%;"><strong>{{ result.get('stool_color', 'Light Brown')|upper }}</strong></td>
+            </tr>
+            <tr>
+              <td>Consistency:</td>
+              <td><strong>{{ result.get('stool_consistency', 'Formed')|upper }}</strong></td>
+            </tr>
+          </table>
+        </div>
+
+        <div>
+          <div class="section-header">MICROSCOPIC EXAMINATION</div>
+          <table class="print-table">
+            <tr>
+              <td style="width: 45%;">Pus Cells (WBC):</td>
+              <td style="width: 55%;"><strong>{{ result.get('stool_pus', '0 - 2 / hpf') }}</strong></td>
+            </tr>
+            <tr>
+              <td>Red Blood Cells (RBC):</td>
+              <td><strong>{{ result.get('stool_rbc', '0 - 1 / hpf') }}</strong></td>
+            </tr>
+            <tr>
+              <td>Bacteria:</td>
+              <td><strong>{{ result.get('stool_bacteria', 'Rare / Few')|upper }}</strong></td>
+            </tr>
+            <tr>
+              <td>Fat Globules:</td>
+              <td><strong>{{ result.get('stool_fat', 'None Seen')|upper }}</strong></td>
+            </tr>
+            <tr>
+              <td>Occult Blood:</td>
+              <td><strong>{{ result.get('stool_occult_blood', 'NEGATIVE')|upper }}</strong></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Result Section -->
+      <div class="section-header" style="margin-top: 20px;">EXAMINATION RESULT / REMARKS</div>
+      <div class="result-box-highlight text-center" style="padding: 24px; margin: 16px 0;">
+        <div style="font-size: 9.5pt; color: #475569; margin-bottom: 6px;">Ova / Parasites Found:</div>
+        <strong style="font-size: 15pt; letter-spacing: 0.05em; color: #047857;">
+          {{ result.get('stool_result', 'NO OVA NOR PARASITES SEEN')|upper }}
+        </strong>
+      </div>
+
+      <!-- Signatures Section -->
+      <div class="signature-two-col" style="margin-top: 64px;">
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>MARIA VERNADETTE B. ARAGON, RMT</strong><br>
+            <span class="signatory-sub">Medical Technologist</span>
+          </div>
+        </div>
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>EXALTACION A. CARINGAL, M.D.</strong><br>
+            <span class="signatory-sub">Pathologist (PRC ID No. 41763)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer-code text-right" style="margin-top: 48px;">
+        IHSC Form No. 009 Rev. 02 / 24MAY14
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

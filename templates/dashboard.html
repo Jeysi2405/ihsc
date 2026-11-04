@@ -1,0 +1,1024 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - International Health Screening Corporation{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Dashboard Container */
+  .flat-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 1.85rem;
+    padding-bottom: 2.5rem;
+  }
+
+  /* 1. Header Bar */
+  .flat-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .flat-page-title {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--slate-900);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  /* 2. Interactive 5-Column Bento KPI Cards */
+  .flat-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.15rem;
+  }
+
+  .flat-kpi-cell {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--radius-md);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    padding: 1.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85rem;
+    min-height: 105px;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+    text-align: left;
+    position: relative;
+    user-select: none;
+  }
+
+  .flat-kpi-cell.clickable {
+    cursor: pointer;
+  }
+
+  .flat-kpi-cell.clickable:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.05);
+  }
+
+  .flat-kpi-cell.active {
+    background-color: var(--color-primary-light);
+    box-shadow: 0 0 0 2px var(--color-primary), var(--glass-shadow);
+  }
+
+  [data-theme="dark"] .flat-kpi-cell.active {
+    background-color: var(--color-primary-light);
+    box-shadow: 0 0 0 2px var(--color-primary), var(--glass-shadow);
+  }
+
+  [data-theme="dark"] .flat-kpi-icon-box svg,
+  [data-theme="dark"] .flat-kpi-icon-box .material-icon,
+  [data-theme="dark"] .empty-icon-box svg,
+  [data-theme="dark"] .empty-icon-box .material-icon {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+    stroke: #ffffff !important;
+  }
+
+    /* Background Box for KPI & Category Icons */
+  .flat-kpi-icon-box {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 8px !important;
+    background-color: var(--color-primary-light) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: var(--color-primary) !important;
+    box-shadow: inset 0 1px 2px rgba(37, 99, 235, 0.08) !important;
+    transition: transform var(--transition-fast), background-color var(--transition-fast) !important;
+    flex-shrink: 0;
+  }
+
+  .flat-kpi-cell:hover .flat-kpi-icon-box {
+    transform: scale(1.06);
+  }
+
+  .flat-kpi-cell.active .flat-kpi-icon-box {
+    background-color: var(--color-primary) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35) !important;
+  }
+
+  .flat-kpi-cell.active .flat-kpi-icon-box svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+  }
+
+  .flat-kpi-icon-box svg {
+    width: 22px !important;
+    height: 22px !important;
+    stroke-width: 2.2 !important;
+  }
+
+  [data-theme="dark"] .flat-kpi-icon-box {
+    background-color: rgba(37, 99, 235, 0.16) !important;
+    color: #60a5fa !important;
+  }
+
+  [data-theme="dark"] .flat-kpi-cell.active .flat-kpi-icon-box {
+    background-color: var(--color-primary) !important;
+    color: #ffffff !important;
+  }
+
+  .flat-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .flat-kpi-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--slate-600);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .flat-kpi-cell.active .flat-kpi-label {
+    color: var(--slate-900);
+  }
+
+  .flat-kpi-number {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--slate-900);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-family: var(--font-mono);
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .flat-kpi-action-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--slate-500);
+    border-top: 1px dashed var(--border-color);
+    padding-top: 0.55rem;
+    margin-top: 0.15rem;
+    transition: color 0.15s ease;
+  }
+
+  .flat-kpi-cell:hover .flat-kpi-action-hint {
+    color: var(--slate-900);
+  }
+
+  .flat-kpi-cell.active .flat-kpi-action-hint {
+    color: var(--primary-600);
+    font-weight: 700;
+  }
+
+  .active-indicator-pill {
+    display: none;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    color: var(--primary-600);
+  }
+
+  .flat-kpi-cell.active .active-indicator-pill {
+    display: inline-flex;
+  }
+
+  .flat-kpi-cell.active .hint-arrow {
+    display: none;
+  }
+
+  .active-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--primary-600);
+    display: inline-block;
+  }
+
+  /* 3. Interactive Patient Listing Panel */
+  .patient-listing-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .listing-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    background-color: transparent;
+  }
+
+  .listing-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+  }
+
+  .listing-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .listing-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.01em;
+  }
+
+  .listing-count-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--slate-100);
+    color: var(--slate-700);
+    border: 1px solid var(--border-color);
+    font-family: var(--font-mono);
+  }
+
+  .listing-sub {
+    font-size: 0.82rem;
+    color: var(--slate-500);
+    margin-top: 0.15rem;
+  }
+
+  .listing-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .flat-search-input {
+    padding: 0.55rem 0.95rem;
+    font-size: 0.84rem;
+    border: none !important;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary-light);
+    box-shadow: var(--glass-inner-shadow);
+    color: var(--color-text);
+    width: 270px;
+    transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .flat-search-input:focus {
+    outline: none;
+    background-color: #FFFFFF;
+    box-shadow: var(--focus-ring);
+  }
+
+  .flat-search-input:focus {
+    outline: none;
+    background-color: var(--bg-surface);
+    border-color: var(--primary-600);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+  }
+
+  [data-theme="dark"] .flat-search-input:focus {
+    border-color: var(--primary-600);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+  }
+
+  /* Table Panes */
+  .listing-pane {
+    display: none;
+  }
+
+  .listing-pane.active {
+    display: block;
+  }
+
+  .patient-table-wrap {
+    max-height: 480px;
+    overflow-y: auto;
+  }
+
+  .clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .clean-table thead th {
+    position: sticky;
+    top: 0;
+    background-color: var(--slate-50);
+    color: var(--slate-500);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    z-index: 10;
+  }
+
+  .clean-table tbody tr {
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    transition: background-color 0.1s ease;
+  }
+
+  .clean-table tbody tr:hover {
+    background-color: var(--slate-50);
+  }
+
+  .clean-table tbody td {
+    padding: 0.85rem 1.25rem;
+    color: var(--slate-700);
+    vertical-align: middle;
+  }
+
+  .patient-name-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .patient-avatar-mini {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--slate-100);
+    color: var(--slate-700);
+    border: 1px solid var(--border-color);
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .patient-name-text {
+    font-weight: 600;
+    color: var(--slate-900);
+  }
+
+  .code-chip {
+    background-color: var(--slate-100);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  /* Status Badges */
+  .badge-registered {
+    background-color: var(--slate-100);
+    color: var(--slate-700);
+    border: 1px solid var(--border-color);
+  }
+
+  .badge-inprogress {
+    background-color: var(--info-50);
+    color: var(--info-600);
+    border: 1px solid var(--info-100);
+  }
+
+  .badge-pending {
+    background-color: var(--warning-50);
+    color: var(--warning-600);
+    border: 1px solid var(--warning-100);
+  }
+
+  .badge-releasing {
+    background-color: var(--purple-50);
+    color: var(--purple-600);
+    border: 1px solid var(--purple-100);
+  }
+
+  .badge-released {
+    background-color: var(--success-50);
+    color: var(--success-600);
+    border: 1px solid var(--success-100);
+  }
+
+  /* Empty States */
+  .patient-empty-state {
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    color: var(--slate-500);
+  }
+
+  .empty-icon-box {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: var(--slate-400);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--slate-800);
+  }
+
+  .empty-desc {
+    font-size: 0.85rem;
+    color: var(--slate-500);
+    max-width: 380px;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 1280px) {
+    .flat-kpi-strip {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .flat-kpi-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .flat-search-input {
+      width: 100%;
+    }
+    .listing-header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .flat-kpi-strip {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="flat-dashboard">
+
+  <!-- 1. Header Bar -->
+  <header class="flat-header-bar">
+    <h1 class="flat-page-title">Welcome back, {{ current_user.full_name }}</h1>
+  </header>
+
+  <!-- 2. Clickable 5-Column Bento KPI Cards -->
+  <section class="flat-kpi-strip" aria-label="Key Clinical Metrics">
+
+    <!-- Card 1: Patient Today -->
+    <div class="flat-kpi-cell clickable {% if active_view == 'patient_today' %}active{% endif %}"
+         data-category="patient_today"
+         onclick="switchKpiCategory('patient_today', this)"
+         role="button" tabindex="0" aria-label="View Patient Today List">
+      <div class="flat-kpi-top">
+        <span class="flat-kpi-label">Patient Today</span>
+        <div class="flat-kpi-number">{{ stats.total_patients or 0 }}</div>
+        <div class="flat-kpi-icon-box" data-icon-role="patient_today" style="display: none;">
+          <svg class="flat-kpi-svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+        </div>
+      </div>
+      <div class="flat-kpi-action-hint">
+        <span class="hint-text">View Patients</span>
+        <span class="hint-arrow">&rarr;</span>
+        <span class="active-indicator-pill"><span class="active-dot"></span> Viewing</span>
+      </div>
+    </div>
+
+    <!-- Card 2: Active Queue -->
+    <div class="flat-kpi-cell clickable {% if active_view == 'active_queue' %}active{% endif %}"
+         data-category="active_queue"
+         onclick="switchKpiCategory('active_queue', this)"
+         role="button" tabindex="0" aria-label="View Active Queue List">
+      <div class="flat-kpi-top">
+        <span class="flat-kpi-label">Active Queue</span>
+        <div class="flat-kpi-number">{{ stats.in_progress or 0 }}</div>
+        <div class="flat-kpi-icon-box" data-icon-role="active_queue" style="display: none;">
+          <svg class="flat-kpi-svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+      </div>
+      <div class="flat-kpi-action-hint">
+        <span class="hint-text">View Queue</span>
+        <span class="hint-arrow">&rarr;</span>
+        <span class="active-indicator-pill"><span class="active-dot"></span> Viewing</span>
+      </div>
+    </div>
+
+    <!-- Card 3: Pending -->
+    <div class="flat-kpi-cell clickable {% if active_view == 'pending' %}active{% endif %}"
+         data-category="pending"
+         onclick="switchKpiCategory('pending', this)"
+         role="button" tabindex="0" aria-label="View Pending List">
+      <div class="flat-kpi-top">
+        <span class="flat-kpi-label">Pending</span>
+        <div class="flat-kpi-number">{{ stats.awaiting_review or 0 }}</div>
+        <div class="flat-kpi-icon-box" data-icon-role="pending" style="display: none;">
+          <svg class="flat-kpi-svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+      <div class="flat-kpi-action-hint">
+        <span class="hint-text">View Pending</span>
+        <span class="hint-arrow">&rarr;</span>
+        <span class="active-indicator-pill"><span class="active-dot"></span> Viewing</span>
+      </div>
+    </div>
+
+    <!-- Card 4: Releasing -->
+    <div class="flat-kpi-cell clickable {% if active_view == 'releasing' %}active{% endif %}"
+         data-category="releasing"
+         onclick="switchKpiCategory('releasing', this)"
+         role="button" tabindex="0" aria-label="View Releasing List">
+      <div class="flat-kpi-top">
+        <span class="flat-kpi-label">Releasing</span>
+        <div class="flat-kpi-number">{{ stats.ready_release or 0 }}</div>
+        <div class="flat-kpi-icon-box" data-icon-role="releasing" style="display: none;">
+          <svg class="flat-kpi-svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+      </div>
+      <div class="flat-kpi-action-hint">
+        <span class="hint-text">View Releasing</span>
+        <span class="hint-arrow">&rarr;</span>
+        <span class="active-indicator-pill"><span class="active-dot"></span> Viewing</span>
+      </div>
+    </div>
+
+    <!-- Card 5: Released Today -->
+    <div class="flat-kpi-cell clickable {% if active_view == 'released_today' %}active{% endif %}"
+         data-category="released_today"
+         onclick="switchKpiCategory('released_today', this)"
+         role="button" tabindex="0" aria-label="View Released Today List">
+      <div class="flat-kpi-top">
+        <span class="flat-kpi-label">Released Today</span>
+        <div class="flat-kpi-number">{{ stats.released or 0 }}</div>
+        <div class="flat-kpi-icon-box" data-icon-role="released_today" style="display: none;">
+          <svg class="flat-kpi-svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+          </svg>
+        </div>
+      </div>
+      <div class="flat-kpi-action-hint">
+        <span class="hint-text">View Released</span>
+        <span class="hint-arrow">&rarr;</span>
+        <span class="active-indicator-pill"><span class="active-dot"></span> Viewing</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- 3. Dynamic Patient Listing Panel -->
+  <section class="patient-listing-panel" id="patientListingPanel" aria-live="polite">
+
+    <!-- Listing Header -->
+    <div class="listing-header">
+      <div class="listing-title-group">
+        <div class="flat-kpi-icon-box icon-gray" id="listingCategoryIcon">
+          <svg class="flat-kpi-svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="listing-title-row">
+            <h2 class="listing-title" id="listingCategoryTitle">Patient Today</h2>
+            <span class="listing-count-badge" id="listingCategoryCount">{{ stats.total_patients or 0 }} Patients</span>
+          </div>
+          <p class="listing-sub" id="listingCategoryDesc">Patients registered for screening examination</p>
+        </div>
+      </div>
+
+      <div class="listing-controls">
+        <input type="text" id="patientFilterInput" class="flat-search-input"
+               placeholder="Filter by name, ID, agency..."
+               onkeyup="filterPatientTable()" aria-label="Filter patient list">
+      </div>
+    </div>
+
+    <!-- PANE 1: Patient Today -->
+    <div class="listing-pane {% if active_view == 'patient_today' %}active{% endif %}" id="pane-patient_today">
+      {% if kpi_data.patient_today %}
+      <div class="patient-table-wrap">
+        <table class="clean-table" id="table-patient_today">
+          <thead>
+            <tr>
+              <th>Patient ID</th>
+              <th>Patient Full Name</th>
+              <th>Gender / DOB</th>
+              <th>Agency / Client</th>
+              <th>Medical Package</th>
+              <th>Workflow Status</th>
+              <th>Registered Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in kpi_data.patient_today %}
+            <tr>
+              <td><code class="font-mono code-chip">{{ p.patient_number }}</code></td>
+              <td>
+                <div class="patient-name-cell">
+                  <span class="patient-avatar-mini">{{ (p.first_name or 'P')[0] }}</span>
+                  <span class="patient-name-text">{{ p.first_name }} {{ p.last_name }}</span>
+                </div>
+              </td>
+              <td>{{ p.gender }} <span class="text-muted-mono">({{ p.dob }})</span></td>
+              <td><strong>{{ p.agency_name }}</strong></td>
+              <td>{{ p.package_name }}</td>
+              <td>
+                {% if p.workflow_status in ['In Progress', 'Sample Submitted', 'Pending Result', 'For Medical Review'] %}
+                <span class="badge badge-inprogress">{{ p.workflow_status }}</span>
+                {% elif p.workflow_status in ['Awaiting Result Review', 'Awaiting Review'] %}
+                <span class="badge badge-pending">{{ p.workflow_status }}</span>
+                {% elif p.workflow_status == 'Ready for Release' %}
+                <span class="badge badge-releasing">{{ p.workflow_status }}</span>
+                {% elif p.workflow_status == 'Released' %}
+                <span class="badge badge-released">Released</span>
+                {% else %}
+                <span class="badge badge-registered">{{ p.workflow_status }}</span>
+                {% endif %}
+              </td>
+              <td class="font-mono text-muted-mono">{{ p.registered_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="patient-empty-state">
+        <div class="empty-icon-box">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <p class="empty-title">No Patients Registered Today</p>
+        <p class="empty-desc">New patient registrations will appear here in real-time as they are recorded at the reception portal.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- PANE 2: Active Queue -->
+    <div class="listing-pane {% if active_view == 'active_queue' %}active{% endif %}" id="pane-active_queue">
+      {% if kpi_data.active_queue %}
+      <div class="patient-table-wrap">
+        <table class="clean-table" id="table-active_queue">
+          <thead>
+            <tr>
+              <th>Patient ID</th>
+              <th>Patient Full Name</th>
+              <th>Gender / DOB</th>
+              <th>Agency / Client</th>
+              <th>Medical Package</th>
+              <th>Station Status</th>
+              <th>Intake Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in kpi_data.active_queue %}
+            <tr>
+              <td><code class="font-mono code-chip">{{ p.patient_number }}</code></td>
+              <td>
+                <div class="patient-name-cell">
+                  <span class="patient-avatar-mini">{{ (p.first_name or 'P')[0] }}</span>
+                  <span class="patient-name-text">{{ p.first_name }} {{ p.last_name }}</span>
+                </div>
+              </td>
+              <td>{{ p.gender }} <span class="text-muted-mono">({{ p.dob }})</span></td>
+              <td><strong>{{ p.agency_name }}</strong></td>
+              <td>{{ p.package_name }}</td>
+              <td><span class="badge badge-inprogress">{{ p.workflow_status }}</span></td>
+              <td class="font-mono text-muted-mono">{{ p.registered_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="patient-empty-state">
+        <div class="empty-icon-box">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <p class="empty-title">Queue is Currently Clear</p>
+        <p class="empty-desc">There are no patients currently undergoing active laboratory, radiology, or examination workstations.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- PANE 3: Pending Review -->
+    <div class="listing-pane {% if active_view == 'pending' %}active{% endif %}" id="pane-pending">
+      {% if kpi_data.pending %}
+      <div class="patient-table-wrap">
+        <table class="clean-table" id="table-pending">
+          <thead>
+            <tr>
+              <th>Patient ID</th>
+              <th>Patient Full Name</th>
+              <th>Gender / DOB</th>
+              <th>Agency / Client</th>
+              <th>Medical Package</th>
+              <th>Review Status</th>
+              <th>Queued Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in kpi_data.pending %}
+            <tr>
+              <td><code class="font-mono code-chip">{{ p.patient_number }}</code></td>
+              <td>
+                <div class="patient-name-cell">
+                  <span class="patient-avatar-mini">{{ (p.first_name or 'P')[0] }}</span>
+                  <span class="patient-name-text">{{ p.first_name }} {{ p.last_name }}</span>
+                </div>
+              </td>
+              <td>{{ p.gender }} <span class="text-muted-mono">({{ p.dob }})</span></td>
+              <td><strong>{{ p.agency_name }}</strong></td>
+              <td>{{ p.package_name }}</td>
+              <td><span class="badge badge-pending">{{ p.workflow_status }}</span></td>
+              <td class="font-mono text-muted-mono">{{ p.registered_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="patient-empty-state">
+        <div class="empty-icon-box">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <p class="empty-title">No Pending Reviews</p>
+        <p class="empty-desc">All completed clinical test results have been evaluated by attending physicians.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- PANE 4: Releasing -->
+    <div class="listing-pane {% if active_view == 'releasing' %}active{% endif %}" id="pane-releasing">
+      {% if kpi_data.releasing %}
+      <div class="patient-table-wrap">
+        <table class="clean-table" id="table-releasing">
+          <thead>
+            <tr>
+              <th>Patient ID</th>
+              <th>Patient Full Name</th>
+              <th>Gender / DOB</th>
+              <th>Agency / Client</th>
+              <th>Medical Package</th>
+              <th>Records Status</th>
+              <th>Ready Since</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in kpi_data.releasing %}
+            <tr>
+              <td><code class="font-mono code-chip">{{ p.patient_number }}</code></td>
+              <td>
+                <div class="patient-name-cell">
+                  <span class="patient-avatar-mini">{{ (p.first_name or 'P')[0] }}</span>
+                  <span class="patient-name-text">{{ p.first_name }} {{ p.last_name }}</span>
+                </div>
+              </td>
+              <td>{{ p.gender }} <span class="text-muted-mono">({{ p.dob }})</span></td>
+              <td><strong>{{ p.agency_name }}</strong></td>
+              <td>{{ p.package_name }}</td>
+              <td><span class="badge badge-releasing">{{ p.workflow_status }}</span></td>
+              <td class="font-mono text-muted-mono">{{ p.registered_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="patient-empty-state">
+        <div class="empty-icon-box">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <p class="empty-title">No Pending Releases</p>
+        <p class="empty-desc">There are no patient records currently awaiting certificate issuance at the Medical Records station.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- PANE 5: Released Today -->
+    <div class="listing-pane {% if active_view == 'released_today' %}active{% endif %}" id="pane-released_today">
+      {% if kpi_data.released_today %}
+      <div class="patient-table-wrap">
+        <table class="clean-table" id="table-released_today">
+          <thead>
+            <tr>
+              <th>Patient ID</th>
+              <th>Patient Full Name</th>
+              <th>Gender / DOB</th>
+              <th>Agency / Client</th>
+              <th>Medical Package</th>
+              <th>Release Status</th>
+              <th>Released Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in kpi_data.released_today %}
+            <tr>
+              <td><code class="font-mono code-chip">{{ p.patient_number }}</code></td>
+              <td>
+                <div class="patient-name-cell">
+                  <span class="patient-avatar-mini">{{ (p.first_name or 'P')[0] }}</span>
+                  <span class="patient-name-text">{{ p.first_name }} {{ p.last_name }}</span>
+                </div>
+              </td>
+              <td>{{ p.gender }} <span class="text-muted-mono">({{ p.dob }})</span></td>
+              <td><strong>{{ p.agency_name }}</strong></td>
+              <td>{{ p.package_name }}</td>
+              <td><span class="badge badge-released">Released</span></td>
+              <td class="font-mono text-muted-mono">{{ p.registered_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="patient-empty-state">
+        <div class="empty-icon-box">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+          </svg>
+        </div>
+        <p class="empty-title">No Certificates Released Today</p>
+        <p class="empty-desc">Completed and released patient certificates will be cataloged here.</p>
+      </div>
+      {% endif %}
+    </div>
+
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const categoryMeta = {
+    patient_today: {
+      title: "Patient Today",
+      desc: "Patients registered for screening examination",
+      countText: "Patients"
+    },
+    active_queue: {
+      title: "Active Queue",
+      desc: "Patients currently progressing through examination workstations",
+      countText: "In Queue"
+    },
+    pending: {
+      title: "Pending Medical Review",
+      desc: "Patients awaiting physician evaluation and fit-to-work decision",
+      countText: "Pending"
+    },
+    releasing: {
+      title: "Releasing Station",
+      desc: "Patients cleared and ready for certificate issuance",
+      countText: "Ready"
+    },
+    released_today: {
+      title: "Released Patients",
+      desc: "Patients whose final medical certificates have been released",
+      countText: "Released"
+    }
+  };
+
+  function switchKpiCategory(categoryKey, clickedEl) {
+    // 1. Update active styling on cards
+    document.querySelectorAll('.flat-kpi-cell').forEach(c => c.classList.remove('active'));
+    if (clickedEl) {
+      clickedEl.classList.add('active');
+    } else {
+      const card = document.querySelector(`.flat-kpi-cell[data-category="${categoryKey}"]`);
+      if (card) card.classList.add('active');
+    }
+
+    // 2. Activate table pane
+    document.querySelectorAll('.listing-pane').forEach(p => p.classList.remove('active'));
+    const targetPane = document.getElementById('pane-' + categoryKey);
+    if (targetPane) targetPane.classList.add('active');
+
+    // 3. Update header text and icon
+    const meta = categoryMeta[categoryKey];
+    if (meta) {
+      const titleEl = document.getElementById('listingCategoryTitle');
+      const descEl = document.getElementById('listingCategoryDesc');
+      const countEl = document.getElementById('listingCategoryCount');
+      if (titleEl) titleEl.textContent = meta.title;
+      if (descEl) descEl.textContent = meta.desc;
+
+      const activeCard = clickedEl || document.querySelector(`.flat-kpi-cell[data-category="${categoryKey}"]`);
+      if (activeCard) {
+        const iconSource = activeCard.querySelector('.flat-kpi-icon-box');
+        const headerIcon = document.getElementById('listingCategoryIcon');
+        if (iconSource && headerIcon) {
+          headerIcon.innerHTML = iconSource.innerHTML;
+        }
+        const numberVal = activeCard.querySelector('.flat-kpi-number');
+        if (countEl && numberVal) {
+          countEl.textContent = `${numberVal.textContent.trim()} ${meta.countText}`;
+        }
+      }
+    }
+
+    // 4. Reset search input
+    const filterInput = document.getElementById('patientFilterInput');
+    if (filterInput) {
+      filterInput.value = '';
+      filterPatientTable();
+    }
+
+    // 5. Update URL state without page reload
+    const url = new URL(window.location);
+    url.searchParams.set('view', categoryKey);
+    window.history.replaceState({}, '', url);
+
+    // Smooth scroll to listing panel on mobile if needed
+    if (window.innerWidth <= 768) {
+      const panel = document.getElementById('patientListingPanel');
+      if (panel) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }
+
+  function filterPatientTable() {
+    const input = document.getElementById('patientFilterInput');
+    if (!input) return;
+    const query = input.value.toLowerCase().trim();
+    const activePane = document.querySelector('.listing-pane.active');
+    if (!activePane) return;
+
+    const rows = activePane.querySelectorAll('tbody tr');
+    let visibleCount = 0;
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      const match = text.includes(query);
+      row.style.display = match ? '' : 'none';
+      if (match) visibleCount++;
+    });
+
+    const countEl = document.getElementById('listingCategoryCount');
+    if (countEl && query) {
+      countEl.textContent = `${visibleCount} of ${rows.length} Found`;
+    }
+  }
+
+  // Keyboard accessibility for cards (Enter / Space)
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.flat-kpi-cell.clickable').forEach(card => {
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          card.click();
+        }
+      });
+    });
+
+    // Sync header icon with the currently active card on initial load
+    const activeCard = document.querySelector('.flat-kpi-cell.active');
+    if (activeCard) {
+      const iconSource = activeCard.querySelector('.flat-kpi-icon-box');
+      const headerIcon = document.getElementById('listingCategoryIcon');
+      if (iconSource && headerIcon) {
+        headerIcon.innerHTML = iconSource.innerHTML;
+      }
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,899 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Control - International Health Screening Corporation{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ==========================================================================
+     SLEEK MINIMALIST HIGH-TECH DESIGN SYSTEM FOR ADMIN DASHBOARD
+     Inspiration: Linear / Vercel / Raycast Precision Engineering
+     Iconography: pqoqubbw/icons (Lucide Animated Micro-Interactions)
+     ========================================================================== */
+
+  .admin-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  /* Sleek Header Bar */
+  .admin-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .admin-page-title {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--slate-900);
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+  }
+
+  .admin-page-sub {
+    font-size: 0.85rem;
+    color: var(--slate-500);
+    margin-top: 0.25rem;
+    font-weight: 500;
+  }
+
+  /* --- SLEEK FLOATING TAB STRIP --- */
+  .admin-tab-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .admin-tab-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    text-align: left;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+  }
+
+  .admin-tab-card:hover {
+    border-color: var(--slate-400);
+    background-color: var(--slate-50);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+  }
+
+  .admin-tab-card:focus-visible {
+    outline: none;
+    box-shadow: var(--primary-ring);
+  }
+
+  /* Active State: Clean Ant Design Accent Border with Indicator */
+  .admin-tab-card.active {
+    border-color: var(--primary-600);
+    background-color: var(--primary-50);
+    box-shadow: 0 2px 8px var(--primary-glow), 0 0 0 1px var(--primary-600);
+  }
+
+  [data-theme="dark"] .admin-tab-card:hover {
+    border-color: var(--slate-400);
+    background-color: var(--bg-subtle-hover);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  }
+
+  [data-theme="dark"] .admin-tab-card.active {
+    background-color: var(--bg-surface-elevated);
+    border-color: var(--primary-500);
+    box-shadow: 0 2px 12px var(--primary-glow), 0 0 0 1px var(--primary-500);
+  }
+
+  .tab-card-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .tab-card-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.015em;
+  }
+
+  .admin-tab-card.active .tab-card-title {
+    color: var(--primary-600);
+  }
+
+  [data-theme="dark"] .admin-tab-card.active .tab-card-title {
+    color: var(--primary-400);
+  }
+
+  .tab-card-count {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--slate-500);
+  }
+
+  /* --- PQOQUBBW / LUCIDE ANIMATED ICON STYLING --- */
+  .animated-icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-md);
+    background-color: rgba(37, 99, 235, 0.08);
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  [data-theme="dark"] .animated-icon-box {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  [data-theme="dark"] .animated-icon-box svg {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+  }
+
+  .admin-tab-card:hover .animated-icon-box {
+    background-color: rgba(37, 99, 235, 0.16);
+    color: #2563eb;
+    transform: scale(1.06);
+  }
+
+  [data-theme="dark"] .admin-tab-card:hover .animated-icon-box {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+
+  [data-theme="dark"] .admin-tab-card:hover .animated-icon-box svg {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+  }
+
+  .admin-tab-card.active .animated-icon-box {
+    background-color: var(--primary-600);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  }
+
+  .admin-tab-card.active .animated-icon-box svg {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+  }
+
+  [data-theme="dark"] .admin-tab-card.active .animated-icon-box {
+    background-color: var(--primary-600);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+    border-color: var(--primary-600);
+  }
+
+  [data-theme="dark"] .admin-tab-card.active .animated-icon-box svg {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+  }
+
+  /* Lucide Animated Micro-Interactions on Tab Hover */
+  .lucide-animated-svg {
+    width: 22px;
+    height: 22px;
+    overflow: visible;
+  }
+
+  .admin-tab-card:hover .icon-anim-users .user-secondary {
+    transform: translateX(2.5px);
+    opacity: 0.85;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+  }
+
+  .admin-tab-card:hover .icon-anim-building .window-pulse {
+    stroke: var(--primary-500);
+    transition: stroke 0.2s ease;
+  }
+
+  .admin-tab-card:hover .icon-anim-package .package-lid {
+    transform: translateY(-2px);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Tab Content Containers */
+  .admin-tab-pane {
+    display: none;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .admin-tab-pane.active {
+    display: flex;
+    animation: sleekFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes sleekFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Sleek Panel & Table Containers */
+  .flat-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 1.5rem 1.75rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+
+  .flat-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .flat-panel-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.015em;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--slate-700);
+    margin-bottom: 0.4rem;
+  }
+
+  [data-theme="dark"] .form-label {
+    color: var(--slate-300);
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--slate-900);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+    transition: all var(--transition-fast);
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--primary-600);
+    box-shadow: var(--primary-ring);
+    background-color: var(--bg-surface);
+  }
+
+  [data-theme="dark"] .form-control {
+    background-color: var(--bg-body);
+    border-color: var(--border-strong);
+    color: #f8fafc;
+  }
+
+  [data-theme="dark"] .form-control:focus {
+    background-color: var(--bg-surface);
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+  }
+
+  [data-theme="dark"] select.form-control option {
+    background-color: var(--bg-surface-elevated);
+    color: #f8fafc;
+  }
+
+  .flat-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--border-color);
+  }
+
+  /* Sleek Table Card */
+  .flat-table-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+
+  .flat-table-bar {
+    padding: 1.15rem 1.5rem;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  [data-theme="dark"] .flat-table-bar {
+    background-color: var(--bg-surface);
+  }
+
+  .flat-table-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.01em;
+  }
+
+  .flat-filter-input {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.8125rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: var(--slate-50);
+    color: var(--slate-900);
+    width: 250px;
+    transition: all var(--transition-fast);
+  }
+
+  .flat-filter-input:focus {
+    outline: none;
+    border-color: var(--primary-600);
+    background-color: var(--bg-surface);
+    box-shadow: var(--primary-ring);
+  }
+
+  [data-theme="dark"] .flat-filter-input {
+    background-color: var(--bg-body);
+    border-color: var(--border-strong);
+    color: #f8fafc;
+  }
+
+  [data-theme="dark"] .flat-filter-input:focus {
+    background-color: var(--bg-surface);
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+  }
+
+  .clean-table-wrap {
+    border: none;
+    border-radius: 0;
+  }
+
+  /* Sleek Minimalist Table Styling */
+  .table thead th {
+    background-color: var(--slate-50);
+    color: var(--slate-500);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  [data-theme="dark"] .table thead th {
+    background-color: var(--bg-subtle);
+    color: var(--slate-400);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .table tbody tr {
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    transition: background-color var(--transition-fast);
+  }
+
+  .table tbody tr:hover {
+    background-color: var(--slate-50);
+  }
+
+  [data-theme="dark"] .table tbody tr:hover {
+    background-color: var(--bg-subtle-hover);
+  }
+
+  .table tbody td {
+    padding: 0.9rem 1.25rem;
+    font-size: 0.875rem;
+    color: var(--slate-700);
+    vertical-align: middle;
+  }
+
+  [data-theme="dark"] .table tbody td {
+    color: var(--slate-300);
+  }
+
+  .code-chip {
+    background-color: var(--slate-100);
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-color);
+    font-size: 0.8125rem;
+    color: var(--slate-800);
+  }
+
+  [data-theme="dark"] .code-chip {
+    background-color: var(--bg-subtle);
+    border-color: var(--border-color);
+    color: var(--slate-200);
+  }
+
+  .text-muted-mono {
+    color: var(--slate-500);
+  }
+
+  .col-end {
+    text-align: right;
+  }
+
+  .inline-form {
+    display: inline;
+  }
+
+  /* Sleek Action Buttons & Animated Trash Interaction */
+  .btn-trash-sleek {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #2563eb;
+    padding: 0.35rem 0.65rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all var(--transition-fast);
+  }
+
+  .btn-trash-sleek:hover {
+    color: #1d4ed8;
+    background-color: rgba(37, 99, 235, 0.08);
+    border-color: rgba(37, 99, 235, 0.2);
+  }
+
+  [data-theme="dark"] .btn-trash-sleek {
+    color: #ffffff;
+  }
+
+  [data-theme="dark"] .btn-trash-sleek:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .btn-trash-sleek:hover .trash-lid {
+    transform: rotate(-16deg) translateY(-2px);
+    transform-origin: left bottom;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .flat-empty {
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    color: var(--slate-500);
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  @media (max-width: 900px) {
+    .admin-tab-strip {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-workspace">
+
+  <!-- Page Header -->
+  <header class="admin-header-bar">
+    <div>
+      <h1 class="admin-page-title">Admin Control</h1>
+      <p class="admin-page-sub">Manage staff personnel, accredited recruitment agencies, and examination packages</p>
+    </div>
+  </header>
+
+  <!-- 3 Interactive Sleek Container Selector Tabs with Google Material Design Icons -->
+  <div class="admin-tab-strip" role="tablist">
+    <!-- Tab 1: Staff Account (Google Material Design manage_accounts) -->
+    <button type="button" class="admin-tab-card {% if active_tab == 'users' %}active{% endif %}"
+      onclick="switchAdminTab('users', this)">
+      <div class="tab-card-left">
+        <span class="tab-card-title">Staff Accounts</span>
+        <span class="tab-card-count">{{ users|length if users else 0 }} Registered Personnel</span>
+      </div>
+      <div class="animated-icon-box">
+        <svg class="material-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M16.5 12c1.38 0 2.49-1.12 2.49-2.5S17.88 7 16.5 7C15.12 7 14 8.12 14 9.5s1.12 2.5 2.5 2.5zM9 11c1.66 0 2.99-1.34 2.99-3S10.66 5 9 5C7.34 5 6 6.34 6 8s1.34 3 3 3zm7.5 3c-1.83 0-5.5.92-5.5 2.75V19h11v-2.25c0-1.83-3.67-2.75-5.5-2.75zM9 13c-2.33 0-7 1.17-7 3.5V19h7v-2.25c0-.85.33-1.64.91-2.28-.31-.05-.62-.07-.91-.07z"/>
+        </svg>
+      </div>
+    </button>
+
+    <!-- Tab 2: Agencies (Google Material Design domain) -->
+    <button type="button" class="admin-tab-card {% if active_tab == 'agencies' %}active{% endif %}"
+      onclick="switchAdminTab('agencies', this)">
+      <div class="tab-card-left">
+        <span class="tab-card-title">Agencies & Clients</span>
+        <span class="tab-card-count">{{ agencies|length if agencies else 0 }} Accredited Agencies</span>
+      </div>
+      <div class="animated-icon-box">
+        <svg class="material-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
+        </svg>
+      </div>
+    </button>
+
+    <!-- Tab 3: Packages (Google Material Design inventory_2) -->
+    <button type="button" class="admin-tab-card {% if active_tab == 'packages' %}active{% endif %}"
+      onclick="switchAdminTab('packages', this)">
+      <div class="tab-card-left">
+        <span class="tab-card-title">Medical Packages</span>
+        <span class="tab-card-count">{{ packages|length if packages else 0 }} Active Bundles</span>
+      </div>
+      <div class="animated-icon-box">
+        <svg class="material-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M20 2H4c-1.1 0-2 .9-2 2v3.01c0 .72.38 1.36.96 1.71C2.38 9.07 2 9.71 2 10.43V20c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-9.57c0-.72-.38-1.36-.96-1.71.58-.35.96-.99.96-1.71V4c0-1.1-.9-2-2-2zm-1 18H5c-.55 0-1-.45-1-1v-8h16v8c0 .55-.45 1-1 1zm1-11H4V4h16v5zm-5 4H9v2h6v-2z"/>
+        </svg>
+      </div>
+    </button>
+  </div>
+
+  <!-- ========================================================================
+       CONTAINER 1: ADD STAFF ACCOUNT
+       ======================================================================== -->
+  <section id="pane-users" class="admin-tab-pane {% if active_tab == 'users' %}active{% endif %}">
+    <div class="flat-panel">
+      <div class="flat-panel-header">
+        <div class="animated-icon-box" style="width: 34px; height: 34px;">
+          <svg class="material-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+        </div>
+        <span class="flat-panel-title">Register New Staff Account</span>
+      </div>
+
+      <form action="{{ url_for('admin.manage_users') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="grid-4">
+          <div>
+            <label for="username" class="form-label">Username</label>
+            <input type="text" id="username" name="username" class="form-control" placeholder="e.g. jdoe_lab" required>
+          </div>
+          <div>
+            <label for="password" class="form-label">Password</label>
+            <input type="password" id="password" name="password" class="form-control" placeholder="Set password" required>
+          </div>
+          <div>
+            <label for="full_name" class="form-label">Full Name &amp; Title</label>
+            <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g. Jane Doe, RMT" required>
+          </div>
+          <div>
+            <label for="role_id" class="form-label">Assigned Role</label>
+            <select id="role_id" name="role_id" class="form-control" required>
+              <option value="">Select Role</option>
+              {% for r in roles %}
+              <option value="{{ r.id }}">{{ r.role_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="flat-form-footer">
+          <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem;">
+            <svg class="material-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+            <span>Add Staff Account</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="flat-table-card">
+      <div class="flat-table-bar">
+        <span class="flat-table-title">Registered Personnel ({{ users|length if users else 0 }})</span>
+        {% if users %}
+        <input type="text" id="staffSearchInput" class="flat-filter-input" placeholder="Search staff..."
+          onkeyup="filterTableRows('staffSearchInput', 'staffUsersTable')">
+        {% endif %}
+      </div>
+
+      {% if users %}
+      <div class="table-wrapper clean-table-wrap">
+        <table class="table" id="staffUsersTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Full Name</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th class="col-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td class="font-mono text-muted-mono">#{{ u.id }}</td>
+              <td><strong>{{ u.full_name }}</strong></td>
+              <td><code class="font-mono code-chip">{{ u.username }}</code></td>
+              <td><span class="role-tag">{{ u.role_name }}</span></td>
+              <td>
+                {% if u.is_active %}
+                <span class="badge badge-completed">Active</span>
+                {% else %}
+                <span class="badge badge-danger">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="font-mono text-muted-mono">{{ u.created_at }}</td>
+              <td class="col-end">
+                <div style="display: inline-flex; align-items: center; gap: 0.45rem; justify-content: flex-end;">
+                  <form action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}" method="POST" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit"
+                       class="btn btn-sm {% if u.is_active %}btn-secondary{% else %}btn-primary{% endif %}">
+                      {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                    </button>
+                  </form>
+                  {% if u.id != current_user.user_id %}
+                  <form action="{{ url_for('admin.delete_user', user_id=u.id) }}" method="POST" class="inline-form"
+                    onsubmit="return confirm('Are you sure you want to delete staff account \'{{ u.full_name }}\'?');">
+                    <button type="submit" class="btn-trash-sleek" title="Delete Account">
+                      <svg class="material-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                      </svg>
+                      <span>Delete</span>
+                    </button>
+                  </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="flat-empty">No staff users registered yet.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       CONTAINER 2: ADD AGENCIES
+       ======================================================================== -->
+  <section id="pane-agencies" class="admin-tab-pane {% if active_tab == 'agencies' %}active{% endif %}">
+    <div class="flat-panel">
+      <div class="flat-panel-header">
+        <div class="animated-icon-box" style="width: 34px; height: 34px;">
+          <svg class="material-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
+          </svg>
+        </div>
+        <span class="flat-panel-title">Register New Agency / Client</span>
+      </div>
+
+      <form action="{{ url_for('admin.manage_agencies') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="grid-4">
+          <div>
+            <label for="agency_name" class="form-label">Agency / Employer Name</label>
+            <input type="text" id="agency_name" name="agency_name" class="form-control"
+              placeholder="e.g. Pacific Maritime Agency" required>
+          </div>
+          <div>
+            <label for="contact_person" class="form-label">Contact Person</label>
+            <input type="text" id="contact_person" name="contact_person" class="form-control"
+              placeholder="Representative Name">
+          </div>
+          <div>
+            <label for="email" class="form-label">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="official@agency.com">
+          </div>
+          <div>
+            <label for="phone" class="form-label">Phone Number</label>
+            <input type="text" id="phone" name="phone" class="form-control" placeholder="+63 2 8123 4567">
+          </div>
+        </div>
+        <div class="flat-form-footer">
+          <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem;">
+            <svg class="material-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
+            </svg>
+            <span>Register Agency</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="flat-table-card">
+      <div class="flat-table-bar">
+        <span class="flat-table-title">Accredited Directory ({{ agencies|length if agencies else 0 }})</span>
+        {% if agencies %}
+        <input type="text" id="agencySearchInput" class="flat-filter-input" placeholder="Search agencies..."
+          onkeyup="filterTableRows('agencySearchInput', 'agencyDirectoryTable')">
+        {% endif %}
+      </div>
+
+      {% if agencies %}
+      <div class="table-wrapper clean-table-wrap">
+        <table class="table" id="agencyDirectoryTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Agency Name</th>
+              <th>Contact Person</th>
+              <th>Email Address</th>
+              <th>Phone Number</th>
+              <th class="col-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in agencies %}
+            <tr>
+              <td class="font-mono text-muted-mono">#{{ a.id }}</td>
+              <td><strong>{{ a.agency_name }}</strong></td>
+              <td>{{ a.contact_person or '-' }}</td>
+              <td>{{ a.email or '-' }}</td>
+              <td class="font-mono">{{ a.phone or '-' }}</td>
+              <td class="col-end">
+                <form action="{{ url_for('admin.delete_agency', agency_id=a.id) }}" method="POST" class="inline-form"
+                  onsubmit="return confirm('Are you sure you want to delete agency \'{{ a.agency_name }}\'?');">
+                  <button type="submit" class="btn-trash-sleek" title="Delete Agency">
+                    <svg class="material-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                    </svg>
+                    <span>Delete</span>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="flat-empty">No recruitment agencies registered yet.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       CONTAINER 3: ADD PACKAGES
+       ======================================================================== -->
+  <section id="pane-packages" class="admin-tab-pane {% if active_tab == 'packages' %}active{% endif %}">
+    <div class="flat-panel">
+      <div class="flat-panel-header">
+        <div class="animated-icon-box" style="width: 34px; height: 34px;">
+          <svg class="material-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v3.01c0 .72.38 1.36.96 1.71C2.38 9.07 2 9.71 2 10.43V20c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-9.57c0-.72-.38-1.36-.96-1.71.58-.35.96-.99.96-1.71V4c0-1.1-.9-2-2-2zm-1 18H5c-.55 0-1-.45-1-1v-8h16v8c0 .55-.45 1-1 1zm1-11H4V4h16v5zm-5 4H9v2h6v-2z"/>
+          </svg>
+        </div>
+        <span class="flat-panel-title">Create Medical Package</span>
+      </div>
+
+      <form action="{{ url_for('admin.manage_packages') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="grid-3">
+          <div>
+            <label for="package_name" class="form-label">Package Name</label>
+            <input type="text" id="package_name" name="package_name" class="form-control"
+              placeholder="e.g. GCC Standard Package" required>
+          </div>
+          <div>
+            <label for="description" class="form-label">Description / Form Reference</label>
+            <input type="text" id="description" name="description" class="form-control"
+              placeholder="e.g. IHSC Form 005B Landbased">
+          </div>
+          <div>
+            <label for="price" class="form-label">Base Fee (PHP)</label>
+            <input type="number" id="price" step="0.01" name="price" class="form-control" value="0.00" required>
+          </div>
+        </div>
+        <div class="flat-form-footer">
+          <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem;">
+            <svg class="material-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20 2H4c-1.1 0-2 .9-2 2v3.01c0 .72.38 1.36.96 1.71C2.38 9.07 2 9.71 2 10.43V20c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-9.57c0-.72-.38-1.36-.96-1.71.58-.35.96-.99.96-1.71V4c0-1.1-.9-2-2-2zm-1 18H5c-.55 0-1-.45-1-1v-8h16v8c0 .55-.45 1-1 1zm1-11H4V4h16v5zm-5 4H9v2h6v-2z"/>
+            </svg>
+            <span>Save Medical Package</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="flat-table-card">
+      <div class="flat-table-bar">
+        <span class="flat-table-title">Active Packages ({{ packages|length if packages else 0 }})</span>
+        {% if packages %}
+        <input type="text" id="packageSearchInput" class="flat-filter-input" placeholder="Search packages..."
+          onkeyup="filterTableRows('packageSearchInput', 'packagesTable')">
+        {% endif %}
+      </div>
+
+      {% if packages %}
+      <div class="table-wrapper clean-table-wrap">
+        <table class="table" id="packagesTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Package Name</th>
+              <th>Description Reference</th>
+              <th>Base Price</th>
+              <th class="col-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in packages %}
+            <tr>
+              <td class="font-mono text-muted-mono">#{{ p.id }}</td>
+              <td><strong>{{ p.package_name }}</strong></td>
+              <td>{{ p.description or '-' }}</td>
+              <td class="font-mono"><strong>&#8369; {{ "%.2f"|format(p.price) }}</strong></td>
+              <td class="col-end">
+                <form action="{{ url_for('admin.delete_package', package_id=p.id) }}" method="POST" class="inline-form"
+                  onsubmit="return confirm('Are you sure you want to delete package \'{{ p.package_name }}\'?');">
+                  <button type="submit" class="btn-trash-sleek" title="Delete Package">
+                    <svg class="material-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                    </svg>
+                    <span>Delete</span>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="flat-empty">No medical packages configured yet.</div>
+      {% endif %}
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function switchAdminTab(tabName, btnElement) {
+    document.querySelectorAll('.admin-tab-pane').forEach(pane => pane.classList.remove('active'));
+    document.querySelectorAll('.admin-tab-card').forEach(btn => btn.classList.remove('active'));
+
+    const targetPane = document.getElementById('pane-' + tabName);
+    if (targetPane) targetPane.classList.add('active');
+    if (btnElement) btnElement.classList.add('active');
+
+    const url = new URL(window.location);
+    url.searchParams.set('tab', tabName);
+    window.history.replaceState({}, '', url);
+  }
+
+  function filterTableRows(inputId, tableId) {
+    const input = document.getElementById(inputId);
+    const table = document.getElementById(tableId);
+    if (!input || !table) return;
+    const q = input.value.toLowerCase().trim();
+    table.querySelectorAll('tbody tr').forEach(r => {
+      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}

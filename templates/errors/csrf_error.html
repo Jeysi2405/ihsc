@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}400 Session Expired / Security Alert - International Health Screening Corporation{% endblock %}
+
+{% block breadcrumbs %}
+<span class="breadcrumb-item">Security Alert</span>
+<span class="breadcrumb-separator">/</span>
+<span class="breadcrumb-item breadcrumb-active" aria-current="page">CSRF Validation</span>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .flat-error-wrap {
+    min-height: calc(100vh - 140px);
+    min-height: calc(100dvh - 140px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .unauth-container .flat-error-wrap {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .flat-error-box {
+    width: 100%;
+    max-width: 480px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.5rem, 5vw, 2.25rem) clamp(1rem, 4vw, 2rem);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  }
+
+  .flat-error-code {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--warning-700, #b45309);
+    background-color: var(--warning-50, #fffbeb);
+    border: 1px solid var(--warning-200, #fde68a);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-xs);
+    display: inline-block;
+    margin-bottom: 0.85rem;
+  }
+
+  .flat-error-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--slate-900);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+  }
+
+  .flat-error-desc {
+    font-size: 0.84rem;
+    color: var(--slate-600);
+    line-height: 1.55;
+    margin-bottom: 1.5rem;
+  }
+
+  .flat-error-meta {
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.75rem 0;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.74rem;
+  }
+
+  .meta-line {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .meta-key {
+    color: var(--slate-500);
+  }
+
+  .meta-val {
+    font-family: var(--font-mono);
+    color: var(--slate-900);
+  }
+
+  .flat-error-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+</style>
+{% endblock %}
+
+{% macro render_csrf_flat() %}
+<div class="flat-error-wrap">
+  <div class="flat-error-box">
+    <span class="flat-error-code">SECURITY TOKEN &bull; ACTION BLOCKED</span>
+    <h1 class="flat-error-title">Form Session Expired</h1>
+    <p class="flat-error-desc">
+      {{ reason or 'Your submission token was missing or expired. To protect patient data integrity and account security, the action was prevented.' }}
+      Please refresh your page and submit again.
+    </p>
+
+    <div class="flat-error-meta">
+      <div class="meta-line">
+        <span class="meta-key">Requested Route</span>
+        <span class="meta-val">{{ request.path }}</span>
+      </div>
+      <div class="meta-line">
+        <span class="meta-key">Security Shield</span>
+        <span class="meta-val">CSRF Protection Active</span>
+      </div>
+    </div>
+
+    <div class="flat-error-actions">
+      <button type="button" onclick="history.back()" class="btn btn-primary">Go Back &amp; Retry</button>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Return to Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}{{ render_csrf_flat() }}{% endblock %}
+{% block unauth_content %}{{ render_csrf_flat() }}{% endblock %}

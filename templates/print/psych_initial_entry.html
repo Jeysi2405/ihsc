@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Initial Data Entry Psychology Copy - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-slip-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">IHSC Form No. 002 &bull; Psychology Initial Data Entry</span>
+      <div style="display: flex; gap: 8px;">
+        <button onclick="window.print()" class="btn btn-primary">
+          <svg class="btn-icon-svg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>Print Slip</span>
+        </button>
+        <button onclick="window.close()" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+
+    <div class="print-slip-page">
+      <!-- Official Header -->
+      <div class="ihsc-slip-header">
+        <div class="ihsc-slip-title">INTERNATIONAL HEALTH SCREENING CORP.</div>
+        <div class="ihsc-slip-sub">Units 401-402 4th floor Altoha Building, 2100 Madre Ignacia Street, Malate, Manila</div>
+        <div class="ihsc-slip-sub"><a href="http://ihscphilippines.com" class="ihsc-slip-link">http://ihscphilippines.com</a></div>
+        <div class="ihsc-slip-sub">E-mail address : ihscphilippines@yahoo.co.uk</div>
+        <div class="ihsc-slip-sub">Tel . No.:5310-1508 Fax No.:8536-4675</div>
+        <div class="ihsc-slip-iso">ISO 9001:2015</div>
+      </div>
+
+      <!-- Document Title -->
+      <div class="psych-slip-title">INITIAL DATA ENTRY</div>
+
+      <!-- Date Line -->
+      <div class="psych-slip-date">
+        <span class="slip-meta-lbl">Date:</span>
+        <span class="slip-meta-fill" style="width: 140px; text-align: center;">{{ encounter.registered_date or today_str }}</span>
+      </div>
+
+      <!-- 18 Lined Form Fields -->
+      <div class="psych-entry-list">
+        <div class="psych-row">
+          <span class="psych-lbl">Surname:</span>
+          <span class="psych-val">{{ encounter.last_name or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">First Name:</span>
+          <span class="psych-val">{{ encounter.first_name or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Middle Name:</span>
+          <span class="psych-val">{{ encounter.middle_name or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Agency/Company:</span>
+          <span class="psych-val">{{ encounter.agency_name or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Occupation:</span>
+          <span class="psych-val">{{ encounter.occupation or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Rank(for seafarer):</span>
+          <span class="psych-val">{{ encounter.seafarer_rank or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Host/Flag State:</span>
+          <span class="psych-val">{{ encounter.flag_state or '' }}</span>
+        </div>
+        <div class="psych-row psych-row-triplet">
+          <div class="psych-sub-item" style="width: 28%;">
+            <span class="psych-lbl" style="min-width: 32px;">Sex:</span>
+            <span class="psych-val" style="text-align: center;">{{ encounter.gender or '' }}</span>
+          </div>
+          <div class="psych-sub-item" style="width: 28%;">
+            <span class="psych-lbl" style="min-width: 32px;">Age:</span>
+            <span class="psych-val" style="text-align: center;">{{ age or '' }}</span>
+          </div>
+          <div class="psych-sub-item" style="flex: 1;">
+            <span class="psych-lbl" style="min-width: 75px;">Civil Status:</span>
+            <span class="psych-val" style="text-align: center;">{{ encounter.civil_status or '' }}</span>
+          </div>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Religion:</span>
+          <span class="psych-val">{{ encounter.religion or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Nationality:</span>
+          <span class="psych-val">{{ encounter.nationality or 'FILIPINO' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Date of Birth:</span>
+          <span class="psych-val">{{ encounter.dob or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Place of Birth:</span>
+          <span class="psych-val">{{ encounter.place_of_birth or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Passport No.:</span>
+          <span class="psych-val">{{ encounter.passport_number or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Seaman’s Book No:</span>
+          <span class="psych-val">{{ encounter.seamans_book_no or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Contact Number:</span>
+          <span class="psych-val">{{ encounter.contact_number or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Email address:</span>
+          <span class="psych-val">{{ encounter.email_address or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl">Permanent Address:</span>
+          <span class="psych-val">{{ encounter.permanent_address or '' }}</span>
+        </div>
+        <div class="psych-row">
+          <span class="psych-lbl" style="visibility: hidden;">&nbsp;</span>
+          <span class="psych-val"></span>
+        </div>
+      </div>
+
+      <!-- Form Footer Identifier -->
+      <div class="slip-footer-code">IHSC Form No. 002 Rev.03/ 19JUL21</div>
+    </div>
+  </div>
+</body>
+
+</html>

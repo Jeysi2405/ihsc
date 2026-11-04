@@ -1,0 +1,413 @@
+/* ==========================================================================
+   IHSC Low-Spec Hardware-Adaptive Theme Architecture (low-spec-theme.css)
+   Role: Principal Frontend Performance Engineer
+   Design Target: Minimalist Flat UI with Signature Dark Blue Palette
+   Active Mode: Light Mode (Clinical Titanium & Pure Canvas — Dark Mode Options Removed)
+   Performance Target: 60 FPS on Constrained Windows Hardware (Strict RAM/CPU/GPU)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Typography (Universal Default System Typography)
+   -------------------------------------------------------------------------- */
+/* High-performance, zero-latency system typography stack */
+
+/* --------------------------------------------------------------------------
+   2. Design Tokens & CSS Custom Properties
+   Strictly Light Mode foundation with Dark Blue Brand Color Palette.
+   -------------------------------------------------------------------------- */
+:root {
+  /* Color Scheme Signaling: Strictly Light Mode */
+  color-scheme: light;
+
+  /* --- Ant Design 5 Brand Color Tokens --- */
+  --color-dark-blue: #1e3a8a;      /* Ant Design Classic Sider Navy */
+  --color-panel-surface: #141414;  /* Ant Design Dark Surface */
+  --color-accent: #2563eb;         /* Ant Design Daybreak Blue */
+  --color-accent-hover: #3b82f6;   /* Ant Design Blue Hover */
+  --color-accent-subtle: #eff6ff;  /* Ant Design Blue Light Bg */
+  --color-accent-focus: rgba(37, 99, 235, 0.15);
+
+  /* --- Ant Design Surfaces --- */
+  --bg-primary: #f8fafc;           /* Ant Design Pro Layout Canvas */
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #f8fafc;
+  --bg-surface-elevated: #ffffff;
+
+  /* --- Solid Panel Fallbacks --- */
+  --panel-bg-solid: #ffffff;
+  --panel-bg-glass: rgba(255, 255, 255, 0.95);
+  --panel-border: #e2e8f0;
+  --glass-border: #e2e8f0;
+
+  /* --- Dark Component Tokens --- */
+  --navy-bg: #001529;
+  --navy-surface: #141414;
+  --navy-surface-hover: #1f1f1f;
+  --navy-border: #303030;
+
+  /* --- Universal Inter Font Typography Stack --- */
+  --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-family-mono: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* --- Typographic Scale & Rhythm --- */
+  --text-2xs: 0.6875rem;   /* 11px */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px - Ant Design Base */
+  --text-base: 0.875rem;   /* 14px */
+  --text-md: 1rem;         /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 1.875rem;    /* 30px */
+
+  /* Line Heights */
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5714;
+  --leading-relaxed: 1.65;
+
+  /* Letter Spacing */
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.01em;
+  --tracking-wider: 0.02em;
+
+  /* Font Weights */
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 600;
+
+  /* Typography Text Tokens */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+
+  /* --- Ant Design Hairline Borders & Dividers --- */
+  --border-color: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-subtle: #e2e8f0;
+
+  /* --- Ant Design Functional Semantics --- */
+  --status-success: #16a34a;
+  --status-warning: #f59e0b;
+  --status-danger: #dc2626;
+  --status-info: #2563eb;
+
+  /* --- Ant Design Elevation Shadows --- */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 9px 28px 8px rgba(0, 0, 0, 0.05), 0 6px 16px 0 rgba(0, 0, 0, 0.08);
+  --shadow-glass: 0 6px 16px 0 rgba(0, 0, 0, 0.08);
+
+  /* Ant Design Radii - Enhanced Modern Rounded Architecture */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Global Reset & Default System Typography Hierarchy
+   -------------------------------------------------------------------------- */
+body, button, input, select, textarea {
+  font-family: var(--font-family-base) !important;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
+  line-height: var(--leading-normal);
+  letter-spacing: var(--tracking-normal);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Headings Hierarchy */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-base);
+  color: var(--text-primary);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  margin-top: 0;
+}
+
+h1 { font-size: var(--text-3xl); font-weight: 700; letter-spacing: -0.025em; }
+h2 { font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; }
+h3 { font-size: var(--text-xl); font-weight: 600; }
+h4 { font-size: var(--text-lg); font-weight: 600; }
+h5 { font-size: var(--text-md); font-weight: 600; }
+h6 { font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: var(--tracking-wider); }
+
+p {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+/* Data, Numbers & Monospace Precision */
+.font-mono,
+.tabular-nums,
+code,
+pre,
+.patient-number,
+.stat-number,
+.queue-token,
+.invoice-number,
+.flat-kpi-number,
+.billing-kpi-number,
+.dev-kpi-number,
+.exec-kpi-number,
+.sidebar-clock-time,
+.sidebar-clock-date {
+  font-family: var(--font-family-mono) !important;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+/* Form Controls & Labels Typography */
+label,
+.form-label {
+  font-family: var(--font-family-base);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-secondary);
+  display: inline-block;
+  margin-bottom: 0.35rem;
+}
+
+input, select, textarea {
+  font-size: var(--text-base);
+  color: var(--text-primary);
+  line-height: var(--leading-normal);
+}
+
+/* Badges & Status Indicators */
+.badge,
+.badge-flat,
+.status-pill {
+  font-family: var(--font-family-base);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  line-height: 1;
+}
+
+/* --------------------------------------------------------------------------
+   4. High-Performance Clean Modern Surfaces (Fast, Crisp, High Quality)
+   - Zero-overhead rendering: Clean solid surfaces with crisp hairline borders
+   - Eliminates expensive backdrop-filter shaders for permanent 60 FPS speed
+   - Subtle single-layer elevation that looks premium without taxing hardware
+   -------------------------------------------------------------------------- */
+.glass-panel,
+.panel-modern {
+  background-color: var(--panel-bg-solid);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-md);
+  position: relative;
+  box-shadow: var(--shadow-sm);
+  contain: layout style; /* Performance containment: minimizes reflow impact */
+}
+
+/* Dark Navy Component Variant */
+.glass-panel.glass-panel-navy,
+.navy-surface .glass-panel,
+.dark-blue-surface .glass-panel {
+  background-color: var(--navy-surface);
+  border: 1px solid var(--navy-border);
+  color: var(--text-inverse);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* --------------------------------------------------------------------------
+   5. Hardware Low-Spec Mode (.low-spec-mode)
+   Engineered for 60 FPS on low-end CPUs, weak GPUs, and memory-constrained rigs.
+   - Strips ALL backdrop-filter (eliminates GPU shader pipeline lag completely)
+   - Strips ALL box-shadow and text-shadow (eliminates rasterization cost)
+   - Strips transitions & animations (eliminates continuous layout recalculations)
+   - Enforces solid backgrounds and single-layer hairline borders
+   -------------------------------------------------------------------------- */
+body.low-spec-mode,
+html.low-spec-mode body {
+  /* Zero out shadows globally */
+  --shadow-sm: none !important;
+  --shadow-md: none !important;
+  --shadow-lg: none !important;
+  --shadow-glass: none !important;
+}
+
+body.low-spec-mode *,
+body.low-spec-mode *::before,
+body.low-spec-mode *::after {
+  /* Eliminate expensive GPU blur filters */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  filter: none !important;
+
+  /* Eliminate expensive GPU shadow rasterization */
+  box-shadow: none !important;
+  text-shadow: none !important;
+
+  /* Eliminate animations & transitions for instant 60 FPS responsiveness */
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Strict solid fallback enforcement in Low-Spec Mode */
+body.low-spec-mode .glass-panel {
+  background-color: var(--panel-bg-solid) !important;
+  border: 1px solid var(--panel-border) !important;
+}
+
+body.low-spec-mode .glass-panel.glass-panel-navy,
+body.low-spec-mode .navy-surface .glass-panel,
+body.low-spec-mode .dark-blue-surface .glass-panel {
+  background-color: var(--navy-surface) !important;
+  border: 1px solid var(--navy-border) !important;
+}
+
+/* Eliminate hover translation transforms on low-spec hardware */
+body.low-spec-mode .flat-kpi-cell.clickable:hover,
+body.low-spec-mode .card:hover,
+body.low-spec-mode .btn:hover,
+body.low-spec-mode .nav-item:hover {
+  transform: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Minimalist Flat UI Component Styles
+   -------------------------------------------------------------------------- */
+
+/* Flat Cards */
+.card-flat {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+/* Dark Navy Flat Card */
+.card-flat-navy {
+  background-color: var(--color-panel-surface);
+  color: var(--text-inverse);
+  border: 1px solid var(--navy-border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.card-flat-navy .card-title {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.card-flat-navy .card-subtitle {
+  color: #94a3b8;
+}
+
+/* Flat Buttons with Signature Dark Blue & Accent Palette */
+.btn-flat-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--color-accent);
+  color: #ffffff;
+  border: 1px solid transparent;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.btn-flat-primary:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.btn-flat-navy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--color-panel-surface);
+  color: #ffffff;
+  border: 1px solid var(--navy-border);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-flat-navy:hover {
+  background-color: var(--navy-surface-hover);
+}
+
+.btn-flat-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-flat-outline:hover {
+  background-color: var(--bg-surface-subtle);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Flat Badges */
+.badge-flat {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.badge-flat-blue {
+  background-color: var(--color-accent-subtle);
+  color: var(--color-accent);
+  border: 1px solid var(--primary-200);
+}
+
+.badge-flat-navy {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+
+/* --------------------------------------------------------------------------
+   8. Rendering Pipeline Optimization Utilities
+   -------------------------------------------------------------------------- */
+.perf-contain {
+  contain: content;
+}
+
+.perf-virtual-list {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 52px;
+}

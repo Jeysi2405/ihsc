@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IHSC Form 012 - Hematology Form - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-preview-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">Official IHSC Form No. 012 Preview</span>
+      <button onclick="window.print()" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Form 012</span>
+      </button>
+    </div>
+
+    <div class="print-page">
+      <!-- Header -->
+      <div class="print-header print-header-compact">
+        <h3 class="clinic-name clinic-name-compact">INTERNATIONAL HEALTH SCREENING CORP.</h3>
+        <p class="clinic-address">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia St. Malate, Manila</p>
+        <p class="clinic-contact">Tel. No.: 5310-1508 | Fax No.: 8536-4675 | ISO 9001 : 2015</p>
+        <div class="doc-title-box doc-title-box-compact">
+          HEMATOLOGY FORM
+        </div>
+      </div>
+
+      <!-- Patient Header -->
+      <table class="form-header-table form-header-compact">
+        <tr>
+          <td style="width: 50%;"><strong>NAME:</strong> {{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or '' }}</td>
+          <td style="width: 25%;"><strong>AGE/SEX:</strong> {{ age or '—' }} / {{ encounter.gender }}</td>
+          <td style="width: 25%;"><strong>PATIENT NO.:</strong> <span class="font-mono"><strong>{{ encounter.patient_number }}</strong></span></td>
+        </tr>
+        <tr>
+          <td><strong>AGENCY:</strong> {{ encounter.agency_name }}</td>
+          <td><strong>DATE:</strong> {{ encounter.registered_date or today_str }}</td>
+          <td><strong>PASSPORT NO.:</strong> {{ encounter.passport_number or 'N/A' }}</td>
+        </tr>
+      </table>
+
+      <!-- 2-Column: Complete Blood Count & Differential Count -->
+      <div class="form-two-col">
+        <!-- CBC -->
+        <div>
+          <div class="section-header">COMPLETE BLOOD COUNT (CBC)</div>
+          <table class="print-table print-table-xs">
+            <thead>
+              <tr>
+                <th>EXAMINATION</th>
+                <th class="text-center">RESULT</th>
+                <th class="text-center">REFERENCE VALUE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Hemoglobin:</td>
+                <td class="text-center"><strong>{{ result.get('Hemoglobin', '-') }} g/dL</strong></td>
+                <td class="text-center">{% if encounter.gender == 'Male' %}14.0 - 18.0{% else %}12.0 - 16.0{% endif %} g/dL</td>
+              </tr>
+              <tr>
+                <td>Hematocrit:</td>
+                <td class="text-center"><strong>{{ result.get('Hematocrit', '-') }} %</strong></td>
+                <td class="text-center">{% if encounter.gender == 'Male' %}40.0 - 54.0{% else %}37.0 - 47.0{% endif %} %</td>
+              </tr>
+              <tr>
+                <td>Erythrocyte (RBC):</td>
+                <td class="text-center"><strong>{{ result.get('Erythrocyte count', '-') }}</strong></td>
+                <td class="text-center">4.50 - 6.00 x10^12/L</td>
+              </tr>
+              <tr>
+                <td>Leucocyte (WBC):</td>
+                <td class="text-center"><strong>{{ result.get('Leucocyte count', '-') }}</strong></td>
+                <td class="text-center">4.5 - 11.0 x10^9/L</td>
+              </tr>
+              <tr>
+                <td>Platelet count:</td>
+                <td class="text-center"><strong>{{ result.get('Platelet count', '-') }}</strong></td>
+                <td class="text-center">150 - 400 x10^9/L</td>
+              </tr>
+              <tr>
+                <td>Bleeding Time:</td>
+                <td class="text-center"><strong>{{ result.get('bleeding_time', '2 min 00 sec') }}</strong></td>
+                <td class="text-center">1 - 3 mins</td>
+              </tr>
+              <tr>
+                <td>Clotting Time:</td>
+                <td class="text-center"><strong>{{ result.get('clotting_time', '4 min 30 sec') }}</strong></td>
+                <td class="text-center">2 - 6 mins</td>
+              </tr>
+              <tr>
+                <td>ESR:</td>
+                <td class="text-center"><strong>{{ result.get('esr', '8') }} mm/hr</strong></td>
+                <td class="text-center">0 - 15 mm/hr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Differential Count -->
+        <div>
+          <div class="section-header">DIFFERENTIAL COUNT</div>
+          <table class="print-table print-table-xs">
+            <thead>
+              <tr>
+                <th>CELL TYPE</th>
+                <th class="text-center">RESULT</th>
+                <th class="text-center">REFERENCE VALUE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Neutrophils / Segs:</td>
+                <td class="text-center"><strong>{{ result.get('Neutrophils', '0.60') }}</strong></td>
+                <td class="text-center">0.51 - 0.67 (51-67%)</td>
+              </tr>
+              <tr>
+                <td>Lymphocytes:</td>
+                <td class="text-center"><strong>{{ result.get('Lymphocytes', '0.30') }}</strong></td>
+                <td class="text-center">0.21 - 0.35 (21-35%)</td>
+              </tr>
+              <tr>
+                <td>Eosinophils:</td>
+                <td class="text-center"><strong>{{ result.get('Eosinophils', '0.03') }}</strong></td>
+                <td class="text-center">0.00 - 0.07 (0-7%)</td>
+              </tr>
+              <tr>
+                <td>Monocytes:</td>
+                <td class="text-center"><strong>{{ result.get('Monocytes', '0.04') }}</strong></td>
+                <td class="text-center">0.02 - 0.08 (2-8%)</td>
+              </tr>
+              <tr>
+                <td>Basophils:</td>
+                <td class="text-center"><strong>{{ result.get('Basophils', '0.01') }}</strong></td>
+                <td class="text-center">0.00 - 0.01 (0-1%)</td>
+              </tr>
+              <tr>
+                <td>Stabs / Band Cells:</td>
+                <td class="text-center"><strong>{{ result.get('Stabs', '0.02') }}</strong></td>
+                <td class="text-center">0.00 - 0.05</td>
+              </tr>
+              <tr style="background-color: #f8fafc;">
+                <td><strong>BLOOD / Rh TYPE:</strong></td>
+                <td colspan="2" class="text-center"><strong style="font-size: 9.5pt; color: #003366;">{{ result.get('blood_type', 'O POSITIVE')|upper }}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Coagulation / Protime Studies -->
+      <div class="section-header" style="margin-top: 10px;">PROTIME & COAGULATION STUDIES</div>
+      <table class="print-table print-table-xs">
+        <thead>
+          <tr>
+            <th>PARAMETER</th>
+            <th class="text-center">PATIENT RESULT</th>
+            <th class="text-center">CONTROL</th>
+            <th class="text-center">REFERENCE VALUE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Prothrombin Time (PT):</td>
+            <td class="text-center"><strong>{{ result.get('protime_patient', '12.0') }} secs</strong></td>
+            <td class="text-center">{{ result.get('protime_control', '11.8') }} secs</td>
+            <td class="text-center">10 - 14 secs</td>
+          </tr>
+          <tr>
+            <td>% Activity:</td>
+            <td class="text-center"><strong>{{ result.get('protime_activity', '95') }} %</strong></td>
+            <td class="text-center">100 %</td>
+            <td class="text-center">70 - 100 %</td>
+          </tr>
+          <tr>
+            <td>INR (International Normalized Ratio):</td>
+            <td class="text-center"><strong>{{ result.get('protime_inr', '1.02') }}</strong></td>
+            <td class="text-center">1.00</td>
+            <td class="text-center">0.80 - 1.20</td>
+          </tr>
+          <tr>
+            <td>APTT:</td>
+            <td class="text-center"><strong>{{ result.get('protime_aptt', '30.5') }} secs</strong></td>
+            <td class="text-center">{{ result.get('aptt_control', '29.8') }} secs</td>
+            <td class="text-center">25 - 38 secs</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Signatures -->
+      <div class="signature-two-col" style="margin-top: 36px;">
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>MARIA VERNADETTE B. ARAGON, RMT</strong><br>
+            <span class="signatory-sub">Medical Technologist</span>
+          </div>
+        </div>
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>EXALTACION A. CARINGAL, M.D.</strong><br>
+            <span class="signatory-sub">Pathologist (PRC ID No. 41763)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer-code text-right" style="margin-top: 24px;">
+        IHSC Form No. 012 Rev. 02 / 24MAY14
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

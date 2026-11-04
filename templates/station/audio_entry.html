@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Audiometry Result Entry - {{ encounter.patient_number }}{% endblock %}
+
+{% block breadcrumbs %}
+<span class="breadcrumb-item">Station Portal</span>
+<span class="breadcrumb-separator" aria-hidden="true">/</span>
+<a href="{{ url_for('station.station_queue', station_code='AUDIO') }}" class="breadcrumb-item">Audiometry Queue</a>
+<span class="breadcrumb-separator" aria-hidden="true">/</span>
+<span class="breadcrumb-item breadcrumb-active" aria-current="page">Result Entry</span>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .audio-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .audio-threshold-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .audio-threshold-table th,
+  .audio-threshold-table td {
+    padding: 0.5rem 0.35rem;
+    text-align: center;
+    border: 1px solid var(--border-color);
+  }
+
+  .audio-threshold-table th {
+    background-color: var(--slate-50);
+    font-weight: 700;
+    color: var(--slate-700);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+  }
+
+  .audio-threshold-table input[type="number"] {
+    width: 52px;
+    padding: 0.25rem 0.3rem;
+    text-align: center;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    color: var(--slate-900);
+  }
+
+  .audio-threshold-table input[type="number"]:focus {
+    outline: none;
+    border-color: var(--primary-600);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="patient-exam-banner">
+  <div class="patient-exam-identity">
+    <div class="patient-avatar-pill">
+      {{ encounter.first_name[0] if encounter.first_name else 'P' }}{{ encounter.last_name[0] if encounter.last_name else 'T' }}
+    </div>
+    <div class="patient-exam-details">
+      <h1 class="patient-exam-name">
+        <span>{{ encounter.last_name }}, {{ encounter.first_name }}</span>
+        <code class="font-mono">{{ encounter.patient_number }}</code>
+      </h1>
+      <div class="patient-exam-meta">
+        <span>{{ encounter.gender }} &bull; DOB: {{ encounter.dob }}</span>
+        <span>&bull;</span>
+        <span class="package-tag">{{ encounter.package_name or 'Standard Medical Package' }}</span>
+        <span>&bull;</span>
+        <span>{{ encounter.agency_name or 'Direct' }} ({{ encounter.destination_country or 'Domestic' }})</span>
+      </div>
+    </div>
+  </div>
+  <div class="patient-exam-actions">
+    <a href="{{ url_for('station.print_official_form', form_code='form022', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm"
+      style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
+      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+      </svg>
+      <span>Print Form 022</span>
+    </a>
+    <a href="{{ url_for('station.station_queue', station_code='AUDIO') }}" class="btn btn-secondary btn-sm"
+      style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      <span>Back to Audio Queue</span>
+    </a>
+  </div>
+</div>
+
+<form action="{{ url_for('station.audio_entry', encounter_id=encounter.encounter_id) }}" method="POST">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="bento-card" style="margin-bottom: var(--space-4);">
+    <div class="bento-card-header">
+      <div class="bento-card-title">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+        <span>Pure Tone Audiometric Threshold (dB HL) &bull; Form 022</span>
+      </div>
+      <span class="badge badge-info" style="font-size: 0.75rem;">SAFETY RANGE: 0–25 dB HL</span>
+    </div>
+    <div class="bento-card-body">
+      <div class="audio-table-wrapper" style="margin-bottom: var(--space-4);">
+        <table class="audio-threshold-table">
+          <thead>
+            <tr>
+              <th style="text-align: left; padding-left: 0.75rem;">Conduction Channel</th>
+              <th>250 Hz</th>
+              <th>500 Hz</th>
+              <th>1k Hz</th>
+              <th>2k Hz</th>
+              <th>3k Hz</th>
+              <th>4k Hz</th>
+              <th>6k Hz</th>
+              <th>8k Hz</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align: left; padding-left: 0.75rem; font-weight: 700; color: #dc2626;">
+                <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: #dc2626; margin-right: 0.35rem;"></span>
+                Air - Right (O)
+              </td>
+              <td><input type="number" name="air_r_250" value="{{ result_data.get('air_r_250', '15') }}"></td>
+              <td><input type="number" name="air_r_500" value="{{ result_data.get('air_r_500', '15') }}"></td>
+              <td><input type="number" name="air_r_1000" value="{{ result_data.get('air_r_1000', '15') }}"></td>
+              <td><input type="number" name="air_r_2000" value="{{ result_data.get('air_r_2000', '15') }}"></td>
+              <td><input type="number" name="air_r_3000" value="{{ result_data.get('air_r_3000', '20') }}"></td>
+              <td><input type="number" name="air_r_4000" value="{{ result_data.get('air_r_4000', '20') }}"></td>
+              <td><input type="number" name="air_r_6000" value="{{ result_data.get('air_r_6000', '20') }}"></td>
+              <td><input type="number" name="air_r_8000" value="{{ result_data.get('air_r_8000', '20') }}"></td>
+            </tr>
+            <tr>
+              <td style="text-align: left; padding-left: 0.75rem; font-weight: 700; color: #2563eb;">
+                <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: #2563eb; margin-right: 0.35rem;"></span>
+                Air - Left (X)
+              </td>
+              <td><input type="number" name="air_l_250" value="{{ result_data.get('air_l_250', '15') }}"></td>
+              <td><input type="number" name="air_l_500" value="{{ result_data.get('air_l_500', '15') }}"></td>
+              <td><input type="number" name="air_l_1000" value="{{ result_data.get('air_l_1000', '15') }}"></td>
+              <td><input type="number" name="air_l_2000" value="{{ result_data.get('air_l_2000', '15') }}"></td>
+              <td><input type="number" name="air_l_3000" value="{{ result_data.get('air_l_3000', '15') }}"></td>
+              <td><input type="number" name="air_l_4000" value="{{ result_data.get('air_l_4000', '20') }}"></td>
+              <td><input type="number" name="air_l_6000" value="{{ result_data.get('air_l_6000', '20') }}"></td>
+              <td><input type="number" name="air_l_8000" value="{{ result_data.get('air_l_8000', '20') }}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2" style="gap: var(--space-4); margin-bottom: var(--space-4);">
+        <div>
+          <label for="right_ear" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
+            Right Ear Hearing Acuity *
+          </label>
+          <select id="right_ear" name="right_ear" class="form-control">
+            <option value="Normal Hearing" {% if result_data.get('right_ear')=='Normal Hearing' %}selected{% endif %}>Normal Hearing</option>
+            <option value="Mild Hearing Loss" {% if result_data.get('right_ear')=='Mild Hearing Loss' %}selected{% endif %}>Mild Hearing Loss</option>
+            <option value="Moderate/Severe Loss" {% if result_data.get('right_ear')=='Moderate/Severe Loss' %}selected{% endif %}>Moderate / Severe Impairment</option>
+          </select>
+        </div>
+        <div>
+          <label for="left_ear" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
+            Left Ear Hearing Acuity *
+          </label>
+          <select id="left_ear" name="left_ear" class="form-control">
+            <option value="Normal Hearing" {% if result_data.get('left_ear')=='Normal Hearing' %}selected{% endif %}>Normal Hearing</option>
+            <option value="Mild Hearing Loss" {% if result_data.get('left_ear')=='Mild Hearing Loss' %}selected{% endif %}>Mild Hearing Loss</option>
+            <option value="Moderate/Severe Loss" {% if result_data.get('left_ear')=='Moderate/Severe Loss' %}selected{% endif %}>Moderate / Severe Impairment</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom: var(--space-4);">
+        <label for="audio_remarks" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
+          Audiological Findings & Remarks
+        </label>
+        <input type="text" id="audio_remarks" name="audio_remarks" value="{{ result_data.get('audio_remarks', 'BILATERAL NORMAL HEARING ACUITY. PURE TONE THRESHOLDS WITHIN NORMAL OCCUPATIONAL LIMITS (0-25 dB HL).') }}" class="form-control">
+      </div>
+
+      <div class="grid-2" style="gap: var(--space-4);">
+        <div>
+          <label for="speech_clarity" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
+            Speech Clarity *
+          </label>
+          <select id="speech_clarity" name="speech_clarity" class="form-control">
+            <option value="Normal" {% if result_data.get('speech_clarity')=='Normal' %}selected{% endif %}>Normal / Clear</option>
+            <option value="Impaired" {% if result_data.get('speech_clarity')=='Impaired' %}selected{% endif %}>Impaired / Speech Defect</option>
+          </select>
+        </div>
+        <div>
+          <label for="overall_status" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
+            Station Evaluation Status *
+          </label>
+          <select id="overall_status" name="overall_status" class="form-control" style="font-weight: 700;">
+            <option value="Within Range" {% if result_data.get('overall_status')=='Within Range' %}selected{% endif %}>Within Normal Limits</option>
+            <option value="For Medical Review" {% if result_data.get('overall_status')=='For Medical Review' %}selected{% endif %}>For Medical Review</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sticky-exam-footer">
+    <div class="sticky-exam-footer-inner">
+      <a href="{{ url_for('station.station_queue', station_code='AUDIO') }}" class="btn btn-secondary">
+        Cancel & Back
+      </a>
+      <button type="submit" class="btn btn-primary btn-lg" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600;">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>Save Audiometry Result & Complete Station</span>
+      </button>
+    </div>
+  </div>
+</form>
+{% endblock %}

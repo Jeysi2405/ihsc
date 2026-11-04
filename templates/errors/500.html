@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}500 Server Error - International Health Screening Corporation{% endblock %}
+
+{% block breadcrumbs %}
+<span class="breadcrumb-item">System Alert</span>
+<span class="breadcrumb-separator">/</span>
+<span class="breadcrumb-item breadcrumb-active" aria-current="page">500 Server Error</span>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .flat-error-wrap {
+    min-height: calc(100vh - 140px);
+    min-height: calc(100dvh - 140px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .unauth-container .flat-error-wrap {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .flat-error-box {
+    width: 100%;
+    max-width: 480px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.5rem, 5vw, 2.25rem) clamp(1rem, 4vw, 2rem);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+  }
+
+  .flat-error-code {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #b91c1c;
+    background-color: #fef2f2;
+    border: 1px solid #fee2e2;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-xs);
+    display: inline-block;
+    margin-bottom: 0.85rem;
+  }
+
+  .flat-error-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+  }
+
+  .flat-error-desc {
+    font-size: 0.84rem;
+    color: var(--slate-500);
+    line-height: 1.55;
+    margin-bottom: 1.5rem;
+  }
+
+  .flat-error-meta {
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.75rem 0;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.74rem;
+  }
+
+  .meta-line {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .meta-key {
+    color: var(--slate-500);
+  }
+
+  .meta-val {
+    font-family: var(--font-mono);
+    color: var(--slate-900);
+  }
+
+  .flat-error-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+</style>
+{% endblock %}
+
+{% macro render_500_flat() %}
+<div class="flat-error-wrap">
+  <div class="flat-error-box">
+    <span class="flat-error-code">HTTP 500 &bull; INTERNAL SERVER ERROR</span>
+    <h1 class="flat-error-title">Unexpected Server Exception</h1>
+    <p class="flat-error-desc">
+      An unexpected error occurred while processing this clinical operation. The incident has been safely logged without exposing sensitive medical data.
+    </p>
+
+    <div class="flat-error-meta">
+      <div class="meta-line">
+        <span class="meta-key">Request URI</span>
+        <span class="meta-val">{{ request.path }}</span>
+      </div>
+      <div class="meta-line">
+        <span class="meta-key">Audit Security</span>
+        <span class="meta-val">Protected / Redacted</span>
+      </div>
+    </div>
+
+    <div class="flat-error-actions">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Return to Overview</a>
+      <button type="button" onclick="history.back()" class="btn btn-secondary">Go Back</button>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}{{ render_500_flat() }}{% endblock %}
+{% block unauth_content %}{{ render_500_flat() }}{% endblock %}

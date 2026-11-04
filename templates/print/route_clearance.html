@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clearance Routing Slip - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+  <style>
+    .slip-qr-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0 6px 0;
+      text-align: center;
+    }
+    .slip-qr-img {
+      width: 76px;
+      height: 76px;
+      image-rendering: pixelated;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: crisp-edges;
+      display: block;
+      margin: 0 auto;
+    }
+    .slip-qr-text {
+      font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+      font-size: 8pt;
+      font-weight: 700;
+      color: #000;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+    @media print {
+      .slip-qr-img {
+        width: 76px !important;
+        height: 76px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="print-slip-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">IHSC Form No. 004 &bull; Routing Slip</span>
+      <div style="display: flex; gap: 8px;">
+        <button onclick="window.print()" class="btn btn-primary">
+          <svg class="btn-icon-svg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>Print Slip</span>
+        </button>
+        <button onclick="window.close()" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+
+    <div class="print-slip-page">
+      <!-- Official Header -->
+      <div class="ihsc-slip-header">
+        <div class="ihsc-slip-title">INTERNATIONAL HEALTH SCREENING CORP.</div>
+        <div class="ihsc-slip-sub">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia Street, Malate, Manila</div>
+        <div class="ihsc-slip-sub"><a href="http://ihscphilippines.com" class="ihsc-slip-link">http://ihscphilippines.com</a></div>
+        <div class="ihsc-slip-sub">E-mail address : ihscphilippines@yahoo.co.uk</div>
+        <div class="ihsc-slip-sub">Tel . No.:5310-1508 Fax No.:8536-4675</div>
+        <div class="ihsc-slip-iso">ISO 9001:2015</div>
+      </div>
+
+      <!-- Title & QR Code -->
+      <div class="clearance-slip-title" style="margin-bottom: 4px;">C L E A R A N C E</div>
+
+      {% if qr_code_base64 %}
+      <div class="slip-qr-container">
+        <img src="{{ qr_code_base64 }}" alt="Patient QR Code" class="slip-qr-img">
+        <span class="slip-qr-text">{{ encounter.patient_number }}</span>
+      </div>
+      {% endif %}
+
+      <!-- Metadata Fields -->
+      <div class="slip-meta-block">
+        <div class="slip-meta-row">
+          <span class="slip-meta-lbl">Patient:</span>
+          <span class="slip-meta-fill" style="flex: 1;">{{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or '' }}</span>
+        </div>
+        <div class="slip-meta-row" style="margin-top: 4px;">
+          <span class="slip-meta-lbl">Age:</span>
+          <span class="slip-meta-fill" style="width: 45px; text-align: center;">{{ age or '' }}</span>
+          <span class="slip-meta-lbl" style="margin-left: 10px;">Agency:</span>
+          <span class="slip-meta-fill" style="flex: 1;">{{ encounter.agency_name or '' }}</span>
+          <span class="slip-meta-lbl" style="margin-left: 10px;">Date:</span>
+          <span class="slip-meta-fill" style="width: 80px; text-align: center;">{{ encounter.registered_date or today_str }}</span>
+        </div>
+      </div>
+
+      <!-- Station Clearance Table -->
+      <table class="slip-clearance-table">
+        <thead>
+          <tr>
+            <th style="width: 62%;"></th>
+            <th style="width: 38%; text-align: center;">Signature</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="st-cell-main">1. Registration</td>
+            <td class="st-cell-sig">{% if clearances.get('RECEPTION') %}<span class="sig-verified">PASSED</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td class="st-cell-main">2. Cashier</td>
+            <td class="st-cell-sig">{% if clearances.get('CASHIER') or encounter.payment_status == 'Paid' %}<span class="sig-verified">PAID</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td class="st-cell-main">3. Picture</td>
+            <td class="st-cell-sig">{% if clearances.get('PICTURE') %}<span class="sig-verified">PASSED</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td class="st-cell-main">4. Laboratory(Blood)</td>
+            <td class="st-cell-sig">
+              {% if clearances.get('LAB') %}
+                {% if clearances.get('LAB').status == 'Passed' %}
+                  <span class="sig-verified">PASSED</span>
+                {% elif clearances.get('LAB').status == 'Pending' %}
+                  <span class="sig-verified">SAMPLE SUBMITTED</span>
+                {% else %}
+                  <span class="sig-verified">{{ clearances.get('LAB').status }}</span>
+                {% endif %}
+              {% elif encounter.workflow_status in ['Sample Submitted', 'Pending Result'] %}
+                <span class="sig-verified">SAMPLE SUBMITTED</span>
+              {% elif encounter.workflow_status in ['Completed', 'Ready for Release', 'Released'] %}
+                <span class="sig-verified">PASSED</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td class="st-cell-sub">a. Urine</td>
+            <td class="st-cell-sig">
+              {% if clearances.get('LAB') or encounter.workflow_status in ['Sample Submitted', 'Pending Result', 'For Medical Review', 'Completed', 'Ready for Release', 'Released'] %}
+                <span class="sig-verified">SAMPLE SUBMITTED</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td class="st-cell-sub">b. Stool</td>
+            <td class="st-cell-sig">
+              {% if clearances.get('LAB') or encounter.workflow_status in ['Sample Submitted', 'Pending Result', 'For Medical Review', 'Completed', 'Ready for Release', 'Released'] %}
+                <span class="sig-verified">SAMPLE SUBMITTED</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td class="st-cell-sub">c. Other Test</td>
+            <td class="st-cell-sig">
+              {% if clearances.get('LAB') or encounter.workflow_status in ['Sample Submitted', 'Pending Result', 'For Medical Review', 'Completed', 'Ready for Release', 'Released'] %}
+                <span class="sig-verified">SAMPLE SUBMITTED</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td class="st-cell-main">5. P.E(M.D.)</td>
+            <td class="st-cell-sig">{% if clearances.get('PHYSICIAN') or clearances.get('PE') %}<span class="sig-verified">PASSED</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td class="st-cell-main">6. Vital Sign/Audio/ECG</td>
+            <td class="st-cell-sig">{% if clearances.get('VITALS') and clearances.get('AUDIO') and clearances.get('ECG') %}<span class="sig-verified">PASSED</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td class="st-cell-main">7. DENTAL</td>
+            <td class="st-cell-sig">{% if clearances.get('DENTAL') %}<span class="sig-verified">PASSED</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td class="st-cell-main">8. Psycho Test</td>
+            <td class="st-cell-sig">{% if clearances.get('PSYCH') %}<span class="sig-verified">PASSED</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td class="st-cell-main">9. X-ray</td>
+            <td class="st-cell-sig">{% if clearances.get('XRAY') %}<span class="sig-verified">PASSED</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td class="st-cell-main">10. Optical/Ishihara</td>
+            <td class="st-cell-sig">{% if clearances.get('OPTICAL') %}<span class="sig-verified">PASSED</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td class="st-cell-main">11. Releasing</td>
+            <td class="st-cell-sig">{% if encounter.workflow_status == 'Completed' %}<span class="sig-verified">RELEASED</span>{% endif %}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Form Footer Identifier -->
+      <div class="slip-footer-code">IHSC Form No. 004 Rev.02/ 24MAY14</div>
+    </div>
+  </div>
+</body>
+
+</html>

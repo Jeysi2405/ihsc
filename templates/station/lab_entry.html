@@ -1,0 +1,585 @@
+{% extends "base.html" %}
+
+{% block title %}Lab Result Entry - {{ encounter.patient_number }}{% endblock %}
+
+{% block breadcrumbs %}
+<span class="breadcrumb-item">Station Portal</span>
+<span class="breadcrumb-separator" aria-hidden="true">/</span>
+<a href="{{ url_for('station.lab_queue') }}" class="breadcrumb-item">Laboratory Queue</a>
+<span class="breadcrumb-separator" aria-hidden="true">/</span>
+<span class="breadcrumb-item breadcrumb-active" aria-current="page">Form 007 Data Input</span>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+  }
+
+  @media (max-width: 1024px) {
+    .lab-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .lab-section {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    margin-bottom: var(--space-4);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+
+  .lab-section-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--primary-700);
+    margin-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.45rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 1.2fr;
+    gap: var(--space-2);
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+
+  .field-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--slate-700);
+  }
+
+  .form-control-sm {
+    padding: 0.42rem 0.75rem;
+    font-size: 0.8125rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color) !important;
+    background-color: #FFFFFF;
+    color: var(--slate-900);
+    width: 100%;
+    outline: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .form-control-sm:focus {
+    border-color: var(--primary-600) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+  }
+
+  .input-flagged {
+    border-color: #dc2626 !important;
+    background-color: #fef2f2 !important;
+    color: #b91c1c !important;
+    font-weight: 700;
+  }
+
+  .input-ok {
+    border-color: #10b981 !important;
+    background-color: #ecfdf5 !important;
+  }
+
+  .ref-hint {
+    font-size: 0.725rem;
+    color: var(--slate-500);
+    font-family: 'Inter', var(--font-mono);
+    font-feature-settings: "tnum" 1, "zero" 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mandate-banner {
+    background-color: var(--slate-50);
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+  }
+
+  .lab-subgrid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  @media (max-width: 640px) {
+    .mandate-banner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .lab-subgrid-2 {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+    .field-row {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+      align-items: stretch;
+    }
+    .field-row .ref-hint {
+      font-size: 0.75rem;
+      margin-top: 0.1rem;
+      margin-bottom: 0.35rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="patient-exam-banner">
+  <div class="patient-exam-identity">
+    <div class="patient-avatar-pill">
+      {{ encounter.first_name[0] if encounter.first_name else 'P' }}{{ encounter.last_name[0] if encounter.last_name else 'T' }}
+    </div>
+    <div class="patient-exam-details">
+      <h1 class="patient-exam-name">
+        <span>{{ encounter.last_name }}, {{ encounter.first_name }}</span>
+        <code class="font-mono">{{ encounter.patient_number }}</code>
+      </h1>
+      <div class="patient-exam-meta">
+        <span>{{ encounter.gender }} &bull; DOB: {{ encounter.dob }}</span>
+        <span>&bull;</span>
+        <span class="package-tag">{{ encounter.package_name or 'Standard Medical Package' }}</span>
+        <span>&bull;</span>
+        <span>{{ encounter.agency_name or 'Direct' }} ({{ encounter.destination_country or 'Domestic' }})</span>
+      </div>
+    </div>
+  </div>
+  <div class="patient-exam-actions">
+    <a href="{{ url_for('station.lab_queue') }}" class="btn btn-secondary btn-sm"
+      style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      <span>Back to Lab Queue</span>
+    </a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+  <div class="card-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+    <div class="card-header-title-group">
+      <h2 class="card-title">Laboratory Form 007 Pathology Data Input</h2>
+      <p class="card-subtitle">Encode official diagnostic test findings and standard SI clinical values</p>
+    </div>
+  </div>
+
+  <!-- Agency Drug Test Requirements Dynamic Toggle Bar -->
+  <div class="mandate-banner">
+    <div>
+      <strong style="font-size: 0.8125rem; color: var(--slate-900);">Agency / Country Mandate:</strong>
+      <span style="font-size: 0.8125rem; color: var(--slate-600); margin-left: 0.35rem;">{{ encounter.agency_name }}
+        &bull; {{ encounter.destination_country }}</span>
+    </div>
+    <label
+      style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; font-weight: 600; cursor: pointer; color: var(--slate-800);">
+      <input type="checkbox" id="toggleDrugTest" onchange="toggleDrugTestFields()" {% if
+        result_data.get('drug_test_required')=='1' %}checked{% endif %}
+        style="accent-color: var(--primary-600); width: 16px; height: 16px;">
+      <span>Enable Mandatory Drug Test Section</span>
+    </label>
+  </div>
+
+  <!-- Official Printable Forms Quick Access Bar -->
+  <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.75rem 1rem; margin-bottom: var(--space-5);">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem;">
+      <span style="font-size: 0.8125rem; font-weight: 700; color: var(--slate-800); text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 0.4rem;">
+        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        Official IHSC Printable Forms:
+      </span>
+      <span style="font-size: 0.75rem; color: var(--slate-500);">Open & print certified official physical forms</span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+      <a href="{{ url_for('station.print_official_form', form_code='form007', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-primary btn-sm">Form 007 (Master Lab)</a>
+      <a href="{{ url_for('station.print_official_form', form_code='form008', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 008 (HIV Cert)</a>
+      <a href="{{ url_for('station.print_official_form', form_code='form009', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 009 (Fecalysis)</a>
+      <a href="{{ url_for('station.print_official_form', form_code='form010', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 010 (Serology)</a>
+      <a href="{{ url_for('station.print_official_form', form_code='form011', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 011 (Urinalysis)</a>
+      <a href="{{ url_for('station.print_official_form', form_code='form012', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 012 (Hematology)</a>
+      <a href="{{ url_for('station.print_official_form', form_code='form013', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 013 (Microbiology)</a>
+      <a href="{{ url_for('station.print_official_form', form_code='form014', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 014 (Blood Chem)</a>
+      <a href="{{ url_for('station.print_official_form', form_code='form015', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 015 (Alcohol)</a>
+      <a href="{{ url_for('station.print_official_form', form_code='form016', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 016 (Hepatitis)</a>
+      {% if encounter.gender == 'Female' %}
+      <a href="{{ url_for('station.print_official_form', form_code='form018', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm" style="color: #be185d; border-color: #fbcfe8;">Form 018 (Pregnancy)</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <form action="{{ url_for('station.lab_entry', encounter_id=encounter.encounter_id) }}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="drug_test_required" id="drug_test_required_val"
+      value="{{ result_data.get('drug_test_required', '0') }}">
+
+    <div class="lab-grid">
+      <!-- LEFT COLUMN -->
+      <div>
+        <!-- URINALYSIS -->
+        <div class="lab-section">
+          <div class="lab-section-title">Urinalysis</div>
+          <div class="lab-subgrid-2">
+            <div>
+              <div class="field-row"><span class="field-label">Color</span><input type="text" name="urine_color"
+                  value="{{ result_data.get('urine_color', 'yellow') }}" class="form-control-sm"><span></span></div>
+              <div class="field-row"><span class="field-label">Transparency</span><input type="text"
+                  name="urine_transparency" value="{{ result_data.get('urine_transparency', 'clear') }}"
+                  class="form-control-sm"><span></span></div>
+              <div class="field-row"><span class="field-label">pH</span><input type="text" name="urine_ph"
+                  value="{{ result_data.get('urine_ph', '6.0') }}" class="form-control-sm"><span></span></div>
+              <div class="field-row"><span class="field-label">Sp. Gravity</span><input type="text"
+                  name="urine_spgravity" value="{{ result_data.get('urine_spgravity', '1.020') }}"
+                  class="form-control-sm"><span></span></div>
+              <div class="field-row"><span class="field-label">Sugar</span><input type="text" name="urine_sugar"
+                  value="{{ result_data.get('urine_sugar', 'NEGATIVE') }}" class="form-control-sm"><span></span></div>
+              <div class="field-row"><span class="field-label">Albumin</span><input type="text" name="urine_albumin"
+                  value="{{ result_data.get('urine_albumin', 'NEGATIVE') }}" class="form-control-sm"><span></span></div>
+            </div>
+            <div>
+              <div class="field-row"><span class="field-label">Pus cells</span><input type="text" name="urine_pus"
+                  value="{{ result_data.get('urine_pus', '0-2/hpf') }}" class="form-control-sm"><span></span></div>
+              <div class="field-row"><span class="field-label">RBC</span><input type="text" name="urine_rbc"
+                  value="{{ result_data.get('urine_rbc', '0-1/hpf') }}" class="form-control-sm"><span></span></div>
+              <div class="field-row"><span class="field-label">Epithelial</span><input type="text"
+                  name="urine_epithelial" value="{{ result_data.get('urine_epithelial', 'few') }}"
+                  class="form-control-sm"><span></span></div>
+              <div class="field-row"><span class="field-label">Bacteria</span><input type="text" name="urine_bacteria"
+                  value="{{ result_data.get('urine_bacteria', 'few') }}" class="form-control-sm"><span></span></div>
+              <div class="field-row"><span class="field-label">Mucus Threads</span><input type="text" name="urine_mucus"
+                  value="{{ result_data.get('urine_mucus', 'rare') }}" class="form-control-sm"><span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HEMATOLOGY (CBC) -->
+        <div class="lab-section">
+          <div class="lab-section-title">Hematology (Complete Blood Count)</div>
+          <div class="field-row">
+            <span class="field-label">Hemoglobin</span>
+            <input type="number" step="0.1" name="Hemoglobin" value="{{ result_data.get('Hemoglobin', '') }}"
+              class="form-control-sm lab-bound-check" data-param="Hemoglobin">
+            <span class="ref-hint">{{ ref_bounds.get('Hemoglobin', {}).get('min', '') }}-{{ ref_bounds.get('Hemoglobin',
+              {}).get('max', '') }} g/dL</span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">Hematocrit</span>
+            <input type="number" step="0.1" name="Hematocrit" value="{{ result_data.get('Hematocrit', '') }}"
+              class="form-control-sm lab-bound-check" data-param="Hematocrit">
+            <span class="ref-hint">{{ ref_bounds.get('Hematocrit', {}).get('min', '') }}-{{ ref_bounds.get('Hematocrit',
+              {}).get('max', '') }} %</span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">Erythrocyte count</span>
+            <input type="number" step="0.01" name="Erythrocyte count"
+              value="{{ result_data.get('Erythrocyte count', '') }}" class="form-control-sm lab-bound-check"
+              data-param="Erythrocyte count">
+            <span class="ref-hint">10^12/L</span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">Leucocyte count</span>
+            <input type="number" step="0.1" name="Leucocyte count" value="{{ result_data.get('Leucocyte count', '') }}"
+              class="form-control-sm lab-bound-check" data-param="Leucocyte count">
+            <span class="ref-hint">4.5-11.0 10^9/L</span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">Platelet count</span>
+            <input type="number" step="1" name="Platelet count" value="{{ result_data.get('Platelet count', '') }}"
+              class="form-control-sm lab-bound-check" data-param="Platelet count">
+            <span class="ref-hint">150-400 10^9/L</span>
+          </div>
+        </div>
+
+        <!-- FECALYSIS & SEROLOGY -->
+        <div class="lab-section">
+          <div class="lab-section-title">Fecalysis & Serology</div>
+          <div class="field-row"><span class="field-label">Stool Color / Form</span><input type="text"
+              name="stool_consistency" value="{{ result_data.get('stool_consistency', 'light brown / formed') }}"
+              class="form-control-sm"><span></span></div>
+          <div class="field-row"><span class="field-label">Parasite Result</span><input type="text" name="stool_result"
+              value="{{ result_data.get('stool_result', 'No Ova Nor Parasites Seen') }}"
+              class="form-control-sm"><span></span></div>
+          <div class="field-row"><span class="field-label">VDRL / RPR</span><input type="text" name="serology_vdrl"
+              value="{{ result_data.get('serology_vdrl', 'NON-REACTIVE') }}" class="form-control-sm"><span></span></div>
+          <div class="field-row"><span class="field-label">HBsAg</span><input type="text" name="serology_hbsag"
+              value="{{ result_data.get('serology_hbsag', 'NON-REACTIVE') }}" class="form-control-sm"><span></span>
+          </div>
+          <div class="field-row"><span class="field-label">HIV Ab</span><input type="text" name="serology_hiv"
+              value="{{ result_data.get('serology_hiv', 'NON-REACTIVE') }}" class="form-control-sm"><span></span></div>
+        </div>
+
+        {% if encounter.gender == 'Female' %}
+        <!-- PREGNANCY TEST (FEMALE ONLY) -->
+        <div class="lab-section" style="border-left: 4px solid #be185d; background-color: #fdf2f8;">
+          <div class="lab-section-title" style="color: #be185d; border-bottom-color: #fbcfe8;">Pregnancy Test (Mandatory
+            Prior to X-Ray)</div>
+          <div class="field-row">
+            <span class="field-label" style="color: #9d174d;">Pregnancy Result</span>
+            <select name="pregnancy_result" class="form-control-sm" style="font-weight: bold; border-color: #f472b6;">
+              <option value="NEGATIVE" {% if result_data.get('pregnancy_result')=='NEGATIVE' %}selected{% endif %}>
+                NEGATIVE</option>
+              <option value="POSITIVE" {% if result_data.get('pregnancy_result')=='POSITIVE' %}selected{% endif %}>
+                POSITIVE</option>
+            </select>
+            <span></span>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- MICROBIOLOGY (FORM 013) -->
+        <div class="lab-section">
+          <div class="lab-section-title">Microbiology (Form 013)</div>
+          <div class="field-row">
+            <span class="field-label">Specimen</span>
+            <input type="text" name="micro_specimen" value="{{ result_data.get('micro_specimen', 'Sputum / Respiratory') }}" class="form-control-sm">
+            <span></span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">Exam Requested</span>
+            <input type="text" name="micro_exam" value="{{ result_data.get('micro_exam', 'AFB Smear / Gram Stain') }}" class="form-control-sm">
+            <span></span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">Direct Smear</span>
+            <input type="text" name="micro_findings" value="{{ result_data.get('micro_findings', 'NO ACID FAST BACILLI SEEN') }}" class="form-control-sm">
+            <span></span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">Culture Result</span>
+            <input type="text" name="micro_culture" value="{{ result_data.get('micro_culture', 'NO GROWTH AFTER 48 HOURS OF INCUBATION') }}" class="form-control-sm">
+            <span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div>
+        <!-- DIFFERENTIAL COUNT -->
+        <div class="lab-section">
+          <div class="lab-section-title">Differential Count</div>
+          <div class="field-row"><span class="field-label">Neutrophils</span><input type="number" step="0.01"
+              name="Neutrophils" value="{{ result_data.get('Neutrophils', '0.60') }}"
+              class="form-control-sm lab-bound-check" data-param="Neutrophils"><span class="ref-hint">0.51-0.67</span>
+          </div>
+          <div class="field-row"><span class="field-label">Lymphocytes</span><input type="number" step="0.01"
+              name="Lymphocytes" value="{{ result_data.get('Lymphocytes', '0.30') }}"
+              class="form-control-sm lab-bound-check" data-param="Lymphocytes"><span class="ref-hint">0.21-0.35</span>
+          </div>
+          <div class="field-row"><span class="field-label">Eosinophils</span><input type="number" step="0.01"
+              name="Eosinophils" value="{{ result_data.get('Eosinophils', '0.03') }}"
+              class="form-control-sm lab-bound-check" data-param="Eosinophils"><span class="ref-hint">0.00-0.07</span>
+          </div>
+          <div class="field-row"><span class="field-label">Blood / Rh Type</span><input type="text" name="blood_type"
+              value="{{ result_data.get('blood_type', 'O Positive') }}" class="form-control-sm"><span></span></div>
+        </div>
+
+        <!-- COAGULATION / PROTIME (FORM 012) -->
+        <div class="lab-section">
+          <div class="lab-section-title">Coagulation / Protime (Form 012)</div>
+          <div class="field-row">
+            <span class="field-label">PT Patient</span>
+            <input type="number" step="0.1" name="protime_patient" value="{{ result_data.get('protime_patient', '12.0') }}" class="form-control-sm">
+            <span class="ref-hint">10-14 secs</span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">% Activity</span>
+            <input type="number" step="1" name="protime_activity" value="{{ result_data.get('protime_activity', '95') }}" class="form-control-sm">
+            <span class="ref-hint">70-100%</span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">INR</span>
+            <input type="number" step="0.01" name="protime_inr" value="{{ result_data.get('protime_inr', '1.02') }}" class="form-control-sm">
+            <span class="ref-hint">0.8-1.2</span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">APTT</span>
+            <input type="number" step="0.1" name="protime_aptt" value="{{ result_data.get('protime_aptt', '30.5') }}" class="form-control-sm">
+            <span class="ref-hint">25-38 secs</span>
+          </div>
+        </div>
+
+        <!-- BLOOD CHEMISTRY -->
+        <div class="lab-section">
+          <div class="lab-section-title">Blood Chemistry (S.I. Units)</div>
+          <div class="field-row"><span class="field-label">FBS</span><input type="number" step="0.01" name="FBS"
+              value="{{ result_data.get('FBS', '') }}" class="form-control-sm lab-bound-check" data-param="FBS"><span
+              class="ref-hint">4.20-6.40 mmol/L</span></div>
+          <div class="field-row"><span class="field-label">BUN</span><input type="number" step="0.01" name="BUN"
+              value="{{ result_data.get('BUN', '') }}" class="form-control-sm lab-bound-check" data-param="BUN"><span
+              class="ref-hint">1.66-8.30 mmol/L</span></div>
+          <div class="field-row"><span class="field-label">Creatinine</span><input type="number" step="0.1"
+              name="CREATININE" value="{{ result_data.get('CREATININE', '') }}" class="form-control-sm lab-bound-check"
+              data-param="CREATININE"><span class="ref-hint">62-124 umol/L</span></div>
+          <div class="field-row"><span class="field-label">SGOT (AST)</span><input type="number" step="0.1"
+              name="SGOT (AST)" value="{{ result_data.get('SGOT (AST)', '') }}" class="form-control-sm lab-bound-check"
+              data-param="SGOT (AST)"><span class="ref-hint">U/L</span></div>
+          <div class="field-row"><span class="field-label">SGPT (ALT)</span><input type="number" step="0.1"
+              name="SGPT (ALT)" value="{{ result_data.get('SGPT (ALT)', '') }}" class="form-control-sm lab-bound-check"
+              data-param="SGPT (ALT)"><span class="ref-hint">U/L</span></div>
+          <div class="field-row"><span class="field-label">Cholesterol</span><input type="number" step="0.01"
+              name="Cholesterol" value="{{ result_data.get('Cholesterol', '') }}"
+              class="form-control-sm lab-bound-check" data-param="Cholesterol"><span class="ref-hint">3.62-5.20
+              mmol/L</span></div>
+          <div class="field-row"><span class="field-label">Triglycerides</span><input type="number" step="0.01"
+              name="Triglyceride" value="{{ result_data.get('Triglyceride', '') }}"
+              class="form-control-sm lab-bound-check" data-param="Triglyceride"><span class="ref-hint">0.40-1.86
+              mmol/L</span></div>
+          <div class="field-row"><span class="field-label">Uric Acid</span><input type="number" step="1"
+              name="Uric Acid" value="{{ result_data.get('Uric Acid', '') }}" class="form-control-sm lab-bound-check"
+              data-param="Uric Acid"><span class="ref-hint">143-417 umol/L</span></div>
+        </div>
+
+        <!-- HEPATITIS PANEL (FORM 016) -->
+        <div class="lab-section">
+          <div class="lab-section-title">Hepatitis Panel (Form 016)</div>
+          <div class="field-row">
+            <span class="field-label">Anti-HBs</span>
+            <select name="hep_ahbs_result" class="form-control-sm">
+              <option value="NON-REACTIVE" {% if result_data.get('hep_ahbs_result')=='NON-REACTIVE' %}selected{% endif %}>NON-REACTIVE</option>
+              <option value="REACTIVE" {% if result_data.get('hep_ahbs_result')=='REACTIVE' %}selected{% endif %}>REACTIVE</option>
+            </select>
+            <span class="ref-hint">Antibody</span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">HBe-Ag</span>
+            <select name="hep_hbeag_result" class="form-control-sm">
+              <option value="NON-REACTIVE" {% if result_data.get('hep_hbeag_result')=='NON-REACTIVE' %}selected{% endif %}>NON-REACTIVE</option>
+              <option value="REACTIVE" {% if result_data.get('hep_hbeag_result')=='REACTIVE' %}selected{% endif %}>REACTIVE</option>
+            </select>
+            <span class="ref-hint">e-Antigen</span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">Anti-HBc IgM</span>
+            <select name="hep_ahbc_result" class="form-control-sm">
+              <option value="NON-REACTIVE" {% if result_data.get('hep_ahbc_result')=='NON-REACTIVE' %}selected{% endif %}>NON-REACTIVE</option>
+              <option value="REACTIVE" {% if result_data.get('hep_ahbc_result')=='REACTIVE' %}selected{% endif %}>REACTIVE</option>
+            </select>
+            <span class="ref-hint">Core IgM</span>
+          </div>
+        </div>
+
+        <!-- ALCOHOL TEST (FORM 015) -->
+        <div class="lab-section">
+          <div class="lab-section-title">Alcohol Test (Form 015)</div>
+          <div class="field-row">
+            <span class="field-label">BAC %</span>
+            <input type="text" name="alcohol_bac" value="{{ result_data.get('alcohol_bac', '0.00 % BAC') }}" class="form-control-sm">
+            <span class="ref-hint">Cutoff 0.02%</span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">Remarks</span>
+            <select name="alcohol_remarks" class="form-control-sm">
+              <option value="NEGATIVE FOR ETHYL ALCOHOL" {% if result_data.get('alcohol_remarks')=='NEGATIVE FOR ETHYL ALCOHOL' %}selected{% endif %}>NEGATIVE FOR ETHYL ALCOHOL</option>
+              <option value="POSITIVE FOR ETHYL ALCOHOL" {% if result_data.get('alcohol_remarks')=='POSITIVE FOR ETHYL ALCOHOL' %}selected{% endif %}>POSITIVE FOR ETHYL ALCOHOL</option>
+            </select>
+            <span></span>
+          </div>
+        </div>
+
+        <!-- CONDITIONAL DRUG TESTING SECTION -->
+        <div id="drugTestSection" class="lab-section"
+          style="display: none; border: 2px solid var(--primary-500); background: var(--primary-50);">
+          <div class="lab-section-title" style="color: var(--primary-800); border-bottom-color: var(--primary-200);">
+            Mandatory Drug Test Screening</div>
+          <div class="field-row">
+            <span class="field-label">Cannabinoids (THC)</span>
+            <select name="drug_thc" class="form-control-sm">
+              <option value="NEGATIVE" {% if result_data.get('drug_thc')=='NEGATIVE' %}selected{% endif %}>NEGATIVE
+              </option>
+              <option value="POSITIVE" {% if result_data.get('drug_thc')=='POSITIVE' %}selected{% endif %}>POSITIVE
+              </option>
+            </select>
+            <span></span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">Methamphetamine (MET)</span>
+            <select name="drug_met" class="form-control-sm">
+              <option value="NEGATIVE" {% if result_data.get('drug_met')=='NEGATIVE' %}selected{% endif %}>NEGATIVE
+              </option>
+              <option value="POSITIVE" {% if result_data.get('drug_met')=='POSITIVE' %}selected{% endif %}>POSITIVE
+              </option>
+            </select>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sticky-exam-footer">
+      <a href="{{ url_for('station.lab_queue') }}" class="btn btn-secondary" style="text-decoration: none;">
+        Cancel & Return to Queue
+      </a>
+      <button type="submit" class="btn btn-primary btn-lg"
+        style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.75rem; font-weight: 700;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>Save Laboratory Results & Evaluate Bounds</span>
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const refBounds = JSON.parse('{{ ref_bounds_json | safe }}');
+
+  function evaluateField(input) {
+    const paramName = input.getAttribute('data-param');
+    const val = parseFloat(input.value);
+
+    if (isNaN(val) || !refBounds[paramName]) {
+      input.classList.remove('input-flagged', 'input-ok');
+      return;
+    }
+
+    const ref = refBounds[paramName];
+    let isFlagged = false;
+
+    if (ref.min !== null && val < ref.min) isFlagged = true;
+    if (ref.max !== null && val > ref.max) isFlagged = true;
+
+    if (isFlagged) {
+      input.classList.add('input-flagged');
+      input.classList.remove('input-ok');
+    } else {
+      input.classList.add('input-ok');
+      input.classList.remove('input-flagged');
+    }
+  }
+
+  document.querySelectorAll('.lab-bound-check').forEach(function (input) {
+    evaluateField(input);
+    input.addEventListener('keyup', function () { evaluateField(this); });
+    input.addEventListener('change', function () { evaluateField(this); });
+  });
+
+  function toggleDrugTestFields() {
+    const checkbox = document.getElementById('toggleDrugTest');
+    const section = document.getElementById('drugTestSection');
+    const hiddenVal = document.getElementById('drug_test_required_val');
+
+    if (checkbox.checked) {
+      section.style.display = 'block';
+      hiddenVal.value = '1';
+    } else {
+      section.style.display = 'none';
+      hiddenVal.value = '0';
+    }
+  }
+
+  toggleDrugTestFields();
+</script>
+{% endblock %}

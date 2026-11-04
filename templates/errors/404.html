@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}404 Page Not Found - International Health Screening Corporation{% endblock %}
+
+{% block breadcrumbs %}
+<span class="breadcrumb-item">System Alert</span>
+<span class="breadcrumb-separator">/</span>
+<span class="breadcrumb-item breadcrumb-active" aria-current="page">404 Not Found</span>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .flat-error-wrap {
+    min-height: calc(100vh - 140px);
+    min-height: calc(100dvh - 140px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .unauth-container .flat-error-wrap {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .flat-error-box {
+    width: 100%;
+    max-width: 460px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.5rem, 5vw, 2.25rem) clamp(1rem, 4vw, 2rem);
+  }
+
+  .flat-error-code {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--slate-700);
+    background-color: var(--slate-100);
+    border: 1px solid var(--border-color);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-xs);
+    display: inline-block;
+    margin-bottom: 0.85rem;
+  }
+
+  .flat-error-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--slate-900);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+  }
+
+  .flat-error-desc {
+    font-size: 0.8rem;
+    color: var(--slate-500);
+    line-height: 1.55;
+    margin-bottom: 1.5rem;
+  }
+
+  .flat-error-meta {
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.75rem 0;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.74rem;
+  }
+
+  .meta-line {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .meta-key {
+    color: var(--slate-500);
+  }
+
+  .meta-val {
+    font-family: var(--font-mono);
+    color: var(--slate-900);
+  }
+
+  .flat-error-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+</style>
+{% endblock %}
+
+{% macro render_404_flat() %}
+<div class="flat-error-wrap">
+  <div class="flat-error-box">
+    <span class="flat-error-code">HTTP 404 &bull; NOT FOUND</span>
+    <h1 class="flat-error-title">Resource Not Found</h1>
+    <p class="flat-error-desc">
+      The requested station module, patient encounter, or clinical page could not be found or may have been moved.
+    </p>
+
+    <div class="flat-error-meta">
+      <div class="meta-line">
+        <span class="meta-key">Requested Path</span>
+        <span class="meta-val">{{ request.path }}</span>
+      </div>
+      <div class="meta-line">
+        <span class="meta-key">Portal Status</span>
+        <span class="meta-val">Operational</span>
+      </div>
+    </div>
+
+    <div class="flat-error-actions">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Return to Overview</a>
+      <button type="button" onclick="history.back()" class="btn btn-secondary">Go Back</button>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}{{ render_404_flat() }}{% endblock %}
+{% block unauth_content %}{{ render_404_flat() }}{% endblock %}

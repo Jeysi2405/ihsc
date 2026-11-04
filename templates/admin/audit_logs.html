@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}System Logs - International Health Screening Corporation{% endblock %}
+
+{% block extra_css %}
+<style>
+  .flat-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.65rem;
+    padding-bottom: 2rem;
+  }
+
+  .flat-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .flat-header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .flat-kpi-icon-box,
+  .icon-gray {
+    width: auto;
+    height: auto;
+    padding: 0;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0;
+    box-shadow: none !important;
+    color: var(--slate-600);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .flat-kpi-svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  [data-theme="dark"] .flat-kpi-icon-box,
+  [data-theme="dark"] .icon-gray,
+  [data-theme="dark"] .flat-kpi-svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+  }
+
+  .flat-heading {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--slate-900);
+    letter-spacing: -0.03em;
+  }
+
+  .flat-sub {
+    font-size: 0.9rem;
+    color: var(--slate-500);
+    margin-top: 0.15rem;
+  }
+
+  .flat-table-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+  }
+
+  .flat-table-bar {
+    padding: 1.15rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .flat-table-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--slate-900);
+  }
+
+  .flat-filter-input {
+    padding: 0.5rem 0.9rem;
+    font-size: 0.88rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: var(--slate-50);
+    color: var(--slate-900);
+    width: 260px;
+  }
+
+  .flat-filter-input:focus {
+    outline: none;
+    border-color: var(--slate-900);
+    background-color: var(--bg-surface);
+  }
+
+  .clean-table-wrap {
+    border: none;
+    border-radius: 0;
+  }
+
+  .text-muted-mono {
+    color: var(--slate-500);
+  }
+
+  .flat-empty {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    color: var(--slate-500);
+    font-size: 0.92rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="workspace-layout">
+
+  <div class="workspace-header">
+    <div class="workspace-title-group">
+      <h1 class="workspace-title">System Logs</h1>
+      <p class="workspace-subtitle">Chronological ledger of operator actions and security audit trail</p>
+    </div>
+    <div class="workspace-actions">
+      <span class="role-tag">Audit Trail</span>
+    </div>
+  </div>
+
+  <div class="flat-table-card">
+    <div class="flat-table-bar">
+      <span class="flat-table-title">System Event Stream ({{ logs|length if logs else 0 }})</span>
+      {% if logs %}
+      <input type="text" id="auditLogSearchInput" class="flat-filter-input" placeholder="Search operator, action, IP..."
+        onkeyup="filterFullAuditLogs()">
+      {% endif %}
+    </div>
+
+    {% if logs %}
+    <div class="table-wrapper clean-table-wrap">
+      <table class="table" id="fullAuditLogsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Timestamp</th>
+            <th>Operator</th>
+            <th>Action</th>
+            <th>Module</th>
+            <th>Details</th>
+            <th>IP Address</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td class="font-mono text-muted-mono">#{{ log.id }}</td>
+            <td class="font-mono text-muted-mono">{{ log.timestamp }}</td>
+            <td><strong>{{ log.username or 'System' }}</strong></td>
+            <td><span class="badge badge-completed">{{ log.action_type }}</span></td>
+            <td><span class="role-tag">{{ log.target_module }}</span></td>
+            <td>{{ log.details }}</td>
+            <td class="font-mono text-muted-mono">{{ log.ip_address or '127.0.0.1' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="flat-empty">No system logs recorded yet.</div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function filterFullAuditLogs() {
+    const input = document.getElementById('auditLogSearchInput');
+    const table = document.getElementById('fullAuditLogsTable');
+    if (!input || !table) return;
+    const q = input.value.toLowerCase().trim();
+    table.querySelectorAll('tbody tr').forEach(r => {
+      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}

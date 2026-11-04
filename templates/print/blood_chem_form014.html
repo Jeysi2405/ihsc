@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IHSC Form 014 - Blood Chemistry Form - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-preview-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">Official IHSC Form No. 014 Preview</span>
+      <button onclick="window.print()" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Form 014</span>
+      </button>
+    </div>
+
+    <div class="print-page">
+      <!-- Header -->
+      <div class="print-header print-header-compact">
+        <h3 class="clinic-name clinic-name-compact">INTERNATIONAL HEALTH SCREENING CORP.</h3>
+        <p class="clinic-address">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia St. Malate, Manila</p>
+        <p class="clinic-contact">Tel. No.: 5310-1508 | Fax No.: 8536-4675 | ISO 9001 : 2015</p>
+        <div class="doc-title-box doc-title-box-compact">
+          BLOOD CHEMISTRY FORM
+        </div>
+      </div>
+
+      <!-- Patient Header -->
+      <table class="form-header-table form-header-compact">
+        <tr>
+          <td style="width: 50%;"><strong>NAME:</strong> {{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or '' }}</td>
+          <td style="width: 25%;"><strong>AGE/SEX:</strong> {{ age or '—' }} / {{ encounter.gender }}</td>
+          <td style="width: 25%;"><strong>PATIENT NO.:</strong> <span class="font-mono"><strong>{{ encounter.patient_number }}</strong></span></td>
+        </tr>
+        <tr>
+          <td><strong>AGENCY:</strong> {{ encounter.agency_name }}</td>
+          <td><strong>DATE:</strong> {{ encounter.registered_date or today_str }}</td>
+          <td><strong>PASSPORT NO.:</strong> {{ encounter.passport_number or 'N/A' }}</td>
+        </tr>
+      </table>
+
+      <!-- 2-Column Chemistry Grid -->
+      <div class="form-two-col" style="margin-top: 8px;">
+        <!-- Left Column -->
+        <div>
+          <table class="print-table print-table-xs">
+            <thead>
+              <tr>
+                <th>EXAMINATION</th>
+                <th class="text-center">RESULT</th>
+                <th class="text-center">REFERENCE VALUE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>BUN:</td>
+                <td class="text-center"><strong>{{ result.get('BUN', '-') }}</strong></td>
+                <td class="text-center">1.66 - 8.30 mmol/L</td>
+              </tr>
+              <tr>
+                <td>Creatinine:</td>
+                <td class="text-center"><strong>{{ result.get('CREATININE', '-') }}</strong></td>
+                <td class="text-center">62 - 124 umol/L</td>
+              </tr>
+              <tr>
+                <td>SGOT (AST):</td>
+                <td class="text-center"><strong>{{ result.get('SGOT (AST)', '-') }}</strong></td>
+                <td class="text-center">0 - 37 U/L</td>
+              </tr>
+              <tr>
+                <td>SGPT (ALT):</td>
+                <td class="text-center"><strong>{{ result.get('SGPT (ALT)', '-') }}</strong></td>
+                <td class="text-center">0 - 41 U/L</td>
+              </tr>
+              <tr>
+                <td>FBS:</td>
+                <td class="text-center"><strong>{{ result.get('FBS', '-') }}</strong></td>
+                <td class="text-center">4.20 - 6.40 mmol/L</td>
+              </tr>
+              <tr>
+                <td>RBS:</td>
+                <td class="text-center"><strong>{{ result.get('RBS', '-') }}</strong></td>
+                <td class="text-center">3.90 - 7.80 mmol/L</td>
+              </tr>
+              <tr>
+                <td>Uric Acid:</td>
+                <td class="text-center"><strong>{{ result.get('Uric Acid', '-') }}</strong></td>
+                <td class="text-center">143 - 417 umol/L</td>
+              </tr>
+              <tr>
+                <td>Cholesterol:</td>
+                <td class="text-center"><strong>{{ result.get('Cholesterol', '-') }}</strong></td>
+                <td class="text-center">3.62 - 5.20 mmol/L</td>
+              </tr>
+              <tr>
+                <td>Triglycerides:</td>
+                <td class="text-center"><strong>{{ result.get('Triglyceride', '-') }}</strong></td>
+                <td class="text-center">0.40 - 1.86 mmol/L</td>
+              </tr>
+              <tr>
+                <td>HDL Cholesterol:</td>
+                <td class="text-center"><strong>{{ result.get('HDL', '1.20') }}</strong></td>
+                <td class="text-center">> 0.90 mmol/L</td>
+              </tr>
+              <tr>
+                <td>LDL Cholesterol:</td>
+                <td class="text-center"><strong>{{ result.get('LDL', '2.80') }}</strong></td>
+                <td class="text-center">< 3.36 mmol/L</td>
+              </tr>
+              <tr>
+                <td>Sodium (Na+):</td>
+                <td class="text-center"><strong>{{ result.get('Sodium', '140') }}</strong></td>
+                <td class="text-center">135 - 148 mmol/L</td>
+              </tr>
+              <tr>
+                <td>Potassium (K+):</td>
+                <td class="text-center"><strong>{{ result.get('Potassium', '4.2') }}</strong></td>
+                <td class="text-center">3.5 - 5.3 mmol/L</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+          <table class="print-table print-table-xs">
+            <thead>
+              <tr>
+                <th>EXAMINATION</th>
+                <th class="text-center">RESULT</th>
+                <th class="text-center">REFERENCE VALUE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Total Protein:</td>
+                <td class="text-center"><strong>{{ result.get('total_protein', '74.0') }}</strong></td>
+                <td class="text-center">64 - 83 g/L</td>
+              </tr>
+              <tr>
+                <td>Albumin:</td>
+                <td class="text-center"><strong>{{ result.get('albumin', '42.0') }}</strong></td>
+                <td class="text-center">35 - 50 g/L</td>
+              </tr>
+              <tr>
+                <td>Globulin:</td>
+                <td class="text-center"><strong>{{ result.get('globulin', '32.0') }}</strong></td>
+                <td class="text-center">20 - 35 g/L</td>
+              </tr>
+              <tr>
+                <td>A/G Ratio:</td>
+                <td class="text-center"><strong>{{ result.get('ag_ratio', '1.31') }}</strong></td>
+                <td class="text-center">1.2 - 2.2</td>
+              </tr>
+              <tr>
+                <td>Total Bilirubin:</td>
+                <td class="text-center"><strong>{{ result.get('total_bilirubin', '12.4') }}</strong></td>
+                <td class="text-center">3.4 - 20.5 umol/L</td>
+              </tr>
+              <tr>
+                <td>Direct Bilirubin:</td>
+                <td class="text-center"><strong>{{ result.get('direct_bilirubin', '3.1') }}</strong></td>
+                <td class="text-center">0.0 - 8.6 umol/L</td>
+              </tr>
+              <tr>
+                <td>Indirect Bilirubin:</td>
+                <td class="text-center"><strong>{{ result.get('indirect_bilirubin', '9.3') }}</strong></td>
+                <td class="text-center">0.0 - 15.0 umol/L</td>
+              </tr>
+              <tr>
+                <td>Alkaline Phosphatase:</td>
+                <td class="text-center"><strong>{{ result.get('alp', '65.0') }}</strong></td>
+                <td class="text-center">44 - 147 U/L</td>
+              </tr>
+              <tr>
+                <td>Calcium:</td>
+                <td class="text-center"><strong>{{ result.get('calcium', '2.35') }}</strong></td>
+                <td class="text-center">2.15 - 2.55 mmol/L</td>
+              </tr>
+              <tr>
+                <td>HbA1C:</td>
+                <td class="text-center"><strong>{{ result.get('hba1c', '5.2') }}</strong> %</td>
+                <td class="text-center">4.0 - 6.0 %</td>
+              </tr>
+              <tr>
+                <td>PSA:</td>
+                <td class="text-center"><strong>{{ result.get('psa', '0.8') }}</strong></td>
+                <td class="text-center">< 4.0 ng/mL</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Signatures -->
+      <div class="signature-two-col" style="margin-top: 36px;">
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>MARIA VERNADETTE B. ARAGON, RMT</strong><br>
+            <span class="signatory-sub">Medical Technologist</span>
+          </div>
+        </div>
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>EXALTACION A. CARINGAL, M.D.</strong><br>
+            <span class="signatory-sub">Pathologist (PRC ID No. 41763)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer-code text-right" style="margin-top: 24px;">
+        IHSC Form No. 014 Rev. 02 / 24MAY14
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

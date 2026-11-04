@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IHSC Form 015 - Alcohol Test - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-preview-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">Official IHSC Form No. 015 Preview</span>
+      <button onclick="window.print()" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Form 015</span>
+      </button>
+    </div>
+
+    <div class="print-page">
+      <!-- Header -->
+      <div class="print-header">
+        <h3 class="clinic-name">INTERNATIONAL HEALTH SCREENING CORP.</h3>
+        <p class="clinic-address">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia St. Malate, Manila</p>
+        <p class="clinic-contact">Tel. No.: 5310-1508 | Fax No.: 8536-4675 | ISO 9001 : 2015</p>
+        <div class="doc-title-box">
+          ALCOHOL TEST
+        </div>
+      </div>
+
+      <!-- Patient Header -->
+      <table class="form-header-table form-header-compact">
+        <tr>
+          <td style="width: 50%;"><strong>NAME:</strong> {{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or '' }}</td>
+          <td style="width: 25%;"><strong>AGE/SEX:</strong> {{ age or '—' }} / {{ encounter.gender }}</td>
+          <td style="width: 25%;"><strong>PATIENT NO.:</strong> <span class="font-mono"><strong>{{ encounter.patient_number }}</strong></span></td>
+        </tr>
+        <tr>
+          <td><strong>AGENCY:</strong> {{ encounter.agency_name }}</td>
+          <td><strong>DATE:</strong> {{ encounter.registered_date or today_str }}</td>
+          <td><strong>PASSPORT NO.:</strong> {{ encounter.passport_number or 'N/A' }}</td>
+        </tr>
+      </table>
+
+      <!-- Test Parameters -->
+      <table class="print-table print-table-sm" style="margin-top: 16px;">
+        <tr>
+          <td style="width: 35%;"><strong>PURPOSE OF TEST:</strong></td>
+          <td style="width: 65%;"><strong>{{ result.get('alcohol_purpose', 'Pre-Employment Medical Examination (PEME)')|upper }}</strong></td>
+        </tr>
+        <tr>
+          <td><strong>DATE & TIME RECEIVED:</strong></td>
+          <td><strong>{{ encounter.registered_date or today_str }} 08:30 AM</strong></td>
+        </tr>
+        <tr>
+          <td><strong>SPECIMEN:</strong></td>
+          <td><strong>{{ result.get('alcohol_specimen', 'Saliva / Breath')|upper }}</strong></td>
+        </tr>
+        <tr>
+          <td><strong>METHOD:</strong></td>
+          <td><strong>{{ result.get('alcohol_method', 'Enzymatic Assay / Rapid Alcohol Test')|upper }}</strong></td>
+        </tr>
+      </table>
+
+      <!-- Findings Display -->
+      <div class="section-header" style="margin-top: 24px;">TEST FINDINGS & QUANTITATIVE RESULT</div>
+      <div class="result-box-highlight text-center" style="padding: 24px; margin: 16px 0;">
+        <div style="font-size: 10pt; color: #475569; margin-bottom: 6px;">Blood Alcohol Concentration (BAC):</div>
+        <div style="font-size: 22pt; font-weight: 900; color: #047857; letter-spacing: 0.05em;">
+          {{ result.get('alcohol_bac', '0.00 % BAC') }}
+        </div>
+        <div style="font-size: 11pt; font-weight: 700; color: #047857; margin-top: 8px;">
+          {{ result.get('alcohol_remarks', 'NEGATIVE FOR ETHYL ALCOHOL')|upper }}
+        </div>
+      </div>
+
+      <!-- Interpretation Notes -->
+      <div style="font-size: 8pt; color: #475569; line-height: 1.5; margin-top: 14px; border: 1px solid #cbd5e1; padding: 10px 14px; background: #f8fafc;">
+        <strong>NOTE:</strong> The above test measures the presence of ethanol / ethyl alcohol. A concentration of 0.00% indicates that alcohol was not detected at or above the screening threshold.
+      </div>
+
+      <!-- Signatures -->
+      <div class="signature-two-col" style="margin-top: 64px;">
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>MARIA VERNADETTE B. ARAGON, RMT</strong><br>
+            <span class="signatory-sub">Medical Technologist</span>
+          </div>
+        </div>
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>EXALTACION A. CARINGAL, M.D.</strong><br>
+            <span class="signatory-sub">Pathologist (PRC ID No. 41763)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer-code text-right" style="margin-top: 50px;">
+        IHSC Form No. 015 Rev. 02 / 24MAY14
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Executive Analytics Report - International Health Screening Corp.</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-preview-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">Executive Summary Analytics Report Preview</span>
+      <button onclick="window.print()" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Executive Report</span>
+      </button>
+    </div>
+
+    <div class="print-page">
+      <!-- Official Clinic Header -->
+      <div class="print-header">
+        <h2 class="clinic-name">INTERNATIONAL HEALTH SCREENING CORP.</h2>
+        <p class="clinic-address">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia St. Malate, Manila</p>
+        <p class="clinic-contact">Tel. No.: 5310-1508 | Fax No.: 8536-4675 | ISO 9001 : 2015</p>
+        <div class="doc-title-box">
+          EXECUTIVE CLINIC OPERATIONS & REVENUE SUMMARY
+        </div>
+      </div>
+
+      <div class="report-meta-row">
+        <strong>TIMEFRAME FILTER:</strong> {{ date_filter|upper }} &bull;
+        <strong>REPORT GENERATED:</strong> <code class="font-mono">2026-10-13</code>
+      </div>
+
+      <div class="section-header">HIGH-LEVEL KEY PERFORMANCE INDICATORS</div>
+      <table class="print-table kpi-table">
+        <thead>
+          <tr>
+            <th style="width: 25%;">Total Encounters</th>
+            <th style="width: 25%;">Overall Fit Rate</th>
+            <th style="width: 25%;">Released Certificates</th>
+            <th style="width: 25%;">Total Projected Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-center"><strong>{{ metrics.total_encounters }}</strong></td>
+            <td class="text-center">
+              <strong>{{ "%.1f"|format(metrics.fit_rate) }}%</strong>
+              ({{ metrics.fit_count }} Fit / {{ metrics.unfit_count }} Unfit)
+            </td>
+            <td class="text-center"><strong>{{ metrics.released_count }}</strong></td>
+            <td class="text-center"><strong>₱ {{ "%.2f"|format(metrics.total_revenue) }}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="section-header">RECRUITMENT AGENCY VOLUME & CLEARANCE BREAKDOWN</div>
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th>Agency / Client Name</th>
+            <th class="text-center">Total Volume</th>
+            <th class="text-center">Fit for Duty</th>
+            <th class="text-center">Unfit</th>
+            <th class="text-center">Released</th>
+            <th class="text-right">Generated Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in agency_summary %}
+          <tr>
+            <td><strong>{{ a.agency_name }}</strong></td>
+            <td class="text-center">{{ a.total_patients }}</td>
+            <td class="text-center">{{ a.fit_patients }}</td>
+            <td class="text-center">{{ a.unfit_patients }}</td>
+            <td class="text-center">{{ a.released_patients }}</td>
+            <td class="text-right"><strong>₱ {{ "%.2f"|format(a.agency_revenue or 0.0) }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- Executive Signatures -->
+      <div class="signature-section">
+        <div class="signature-block">
+          <div class="signature-line">
+            <strong>GENERAL MANAGER</strong><br>
+            <span class="signatory-sub">Executive Clinic Management</span>
+          </div>
+        </div>
+        <div class="signature-block">
+          <div class="signature-line">
+            <strong>MEDICAL DIRECTOR</strong><br>
+            <span class="signatory-sub">International Health Screening Corp.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

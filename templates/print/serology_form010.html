@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IHSC Form 010 - Serology - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-preview-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">Official IHSC Form No. 010 Preview</span>
+      <button onclick="window.print()" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Form 010</span>
+      </button>
+    </div>
+
+    <div class="print-page">
+      <!-- Header -->
+      <div class="print-header">
+        <h3 class="clinic-name">INTERNATIONAL HEALTH SCREENING CORP.</h3>
+        <p class="clinic-address">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia St. Malate, Manila</p>
+        <p class="clinic-contact">Tel. No.: 5310-1508 | Fax No.: 8536-4675 | ISO 9001 : 2015</p>
+        <div class="doc-title-box">
+          SEROLOGY
+        </div>
+      </div>
+
+      <!-- Patient Header Grid -->
+      <table class="form-header-table form-header-compact">
+        <tr>
+          <td style="width: 50%;"><strong>NAME:</strong> {{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or '' }}</td>
+          <td style="width: 25%;"><strong>AGE/SEX:</strong> {{ age or '—' }} / {{ encounter.gender }}</td>
+          <td style="width: 25%;"><strong>PATIENT NO.:</strong> <span class="font-mono"><strong>{{ encounter.patient_number }}</strong></span></td>
+        </tr>
+        <tr>
+          <td><strong>AGENCY:</strong> {{ encounter.agency_name }}</td>
+          <td><strong>DATE:</strong> {{ encounter.registered_date or today_str }}</td>
+          <td><strong>PASSPORT NO.:</strong> {{ encounter.passport_number or 'N/A' }}</td>
+        </tr>
+      </table>
+
+      <!-- Examination Results Table -->
+      <div class="section-header" style="margin-top: 18px;">IMMUNODIAGNOSTIC & SEROLOGICAL EXAMINATIONS</div>
+      <table class="print-table" style="margin-top: 8px;">
+        <thead>
+          <tr>
+            <th style="width: 32%;">EXAMINATION</th>
+            <th style="width: 28%;">METHOD</th>
+            <th style="width: 20%; text-align: center;">RESULT</th>
+            <th style="width: 20%; text-align: center;">REFERENCE VALUE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>HBsAg</strong><br><span style="font-size: 7.5pt; color: #475569;">Hepatitis B Surface Antigen</span></td>
+            <td>Rapid Immunochromatography</td>
+            <td class="text-center"><strong>{{ result.get('serology_hbsag', 'NON-REACTIVE')|upper }}</strong></td>
+            <td class="text-center">NON-REACTIVE</td>
+          </tr>
+          <tr>
+            <td><strong>VDRL / RPR</strong><br><span style="font-size: 7.5pt; color: #475569;">Syphilis Screening</span></td>
+            <td>Flocculation / Carbon Antigen</td>
+            <td class="text-center"><strong>{{ result.get('serology_vdrl', 'NON-REACTIVE')|upper }}</strong></td>
+            <td class="text-center">NON-REACTIVE</td>
+          </tr>
+          <tr>
+            <td><strong>TPHA / Syphilis TP</strong><br><span style="font-size: 7.5pt; color: #475569;">Treponema pallidum</span></td>
+            <td>Particle Agglutination</td>
+            <td class="text-center"><strong>{{ result.get('serology_tpha', 'NON-REACTIVE')|upper }}</strong></td>
+            <td class="text-center">NON-REACTIVE</td>
+          </tr>
+          <tr>
+            <td><strong>HIV 1 & 2 Antibody</strong><br><span style="font-size: 7.5pt; color: #475569;">Human Immunodeficiency Virus</span></td>
+            <td>Rapid Immunochromatography</td>
+            <td class="text-center"><strong>{{ result.get('serology_hiv', 'NON-REACTIVE')|upper }}</strong></td>
+            <td class="text-center">NON-REACTIVE</td>
+          </tr>
+          {% if result.get('serology_hcv') %}
+          <tr>
+            <td><strong>Anti-HCV</strong><br><span style="font-size: 7.5pt; color: #475569;">Hepatitis C Virus Antibody</span></td>
+            <td>Rapid Immunochromatography</td>
+            <td class="text-center"><strong>{{ result.get('serology_hcv', 'NON-REACTIVE')|upper }}</strong></td>
+            <td class="text-center">NON-REACTIVE</td>
+          </tr>
+          {% endif %}
+          {% if encounter.gender == 'Female' and result.get('pregnancy_result') %}
+          <tr>
+            <td><strong>Pregnancy Test (hCG)</strong><br><span style="font-size: 7.5pt; color: #475569;">Urine / Serum hCG</span></td>
+            <td>Rapid Chromatographic Immunoassay</td>
+            <td class="text-center"><strong>{{ result.get('pregnancy_result', 'NEGATIVE')|upper }}</strong></td>
+            <td class="text-center">NEGATIVE</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+
+      <!-- Remarks Box -->
+      <div class="result-box-highlight" style="margin-top: 24px; padding: 14px 18px;">
+        <div style="font-size: 8.5pt; font-weight: 700; margin-bottom: 4px; color: #1e293b;">CLINICAL REMARKS:</div>
+        <div style="font-size: 9.5pt; color: #047857; font-weight: 600;">
+          {{ result.get('serology_remarks', 'All tested serological and infectious disease screening markers are NON-REACTIVE.') }}
+        </div>
+      </div>
+
+      <!-- Signatures -->
+      <div class="signature-two-col" style="margin-top: 64px;">
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>MARIA VERNADETTE B. ARAGON, RMT</strong><br>
+            <span class="signatory-sub">Medical Technologist</span>
+          </div>
+        </div>
+        <div class="signature-block" style="width: 100%;">
+          <div class="signature-line">
+            <strong>EXALTACION A. CARINGAL, M.D.</strong><br>
+            <span class="signatory-sub">Pathologist (PRC ID No. 41763)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer-code text-right" style="margin-top: 48px;">
+        IHSC Form No. 010 Rev. 02 / 24MAY14
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

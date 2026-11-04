@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>Login - Staff Portal</title>
+
+  <!-- Website Tab Favicon: Enhanced Round IHSC Logo -->
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32x32.png') }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/favicon-192x192.png') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.6">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/low-spec-theme.css') }}?v=2.4">
+
+  <!-- Enforce Light Mode (Zero FOUC) -->
+  <script>
+    document.documentElement.setAttribute('data-theme', 'light');
+  </script>
+
+  <style>
+    /* ==========================================================================
+       Default System Typography & Centered Staff Portal Design
+       ========================================================================== */
+    body, button, input, select, textarea, .auth-body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+    }
+
+    .auth-body {
+      background-color: var(--bg-body);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(1.5rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(1.5rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+      color: var(--slate-900);
+      position: relative;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Floating Theme Switcher Toggle */
+    .auth-theme-toggle {
+      position: absolute;
+      top: max(1rem, env(safe-area-inset-top, 0px));
+      right: max(1rem, env(safe-area-inset-right, 0px));
+      background-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      color: var(--slate-700);
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      z-index: 10;
+    }
+
+    .auth-theme-toggle:hover {
+      background-color: transparent !important;
+      color: var(--slate-900);
+      border: none !important;
+    }
+
+    svg,
+    svg path,
+    svg circle,
+    svg rect,
+    svg line,
+    svg polyline,
+    svg polygon {
+      stroke-width: 2.5px !important;
+    }
+
+    /* Centered Single-Column Card */
+    .auth-wrapper {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .auth-card {
+      width: 100%;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: clamp(1.5rem, 5vw, 2.75rem) clamp(1.15rem, 4vw, 2.25rem);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    @media (max-width: 480px) {
+      .auth-input {
+        font-size: 16px !important; /* Prevents iOS Safari input focus auto-zoom */
+        min-height: 44px;
+      }
+      .btn-flat-submit {
+        min-height: 44px;
+      }
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .auth-logo-wrapper {
+      margin-bottom: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-logo {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      border: none !important;
+      background: transparent !important;
+      padding: 0;
+      box-shadow: none !important;
+      filter: none !important;
+      transition: transform 0.2s ease;
+    }
+
+    [data-theme="dark"] .auth-logo {
+      content: url('/static/images/ihsc_favicon_white.png') !important;
+    }
+
+    .auth-logo:hover {
+      transform: scale(1.04);
+    }
+
+    .auth-brand-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-accent, #3b82f6);
+      margin-bottom: 0.35rem;
+    }
+
+    .auth-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--color-dark-blue, #0a1128);
+      letter-spacing: -0.03em;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .auth-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted, #64748b);
+      margin: 0.35rem 0 0 0;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 0.45rem;
+      letter-spacing: -0.01em;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 0.82rem 1.25rem;
+      font-size: 0.88rem;
+      color: var(--slate-900);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .auth-input.has-toggle {
+      padding-right: 3rem;
+    }
+
+    .auth-input:focus {
+      outline: none;
+      border-color: #035afc;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    [data-theme="dark"] .auth-input:focus {
+      border-color: #035afc;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.32);
+    }
+
+    .toggle-password-btn {
+      position: absolute;
+      right: 1.15rem;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--slate-500);
+      display: flex;
+      align-items: center;
+      padding: 0.25rem;
+    }
+
+    .toggle-password-btn:hover {
+      color: var(--slate-900);
+    }
+
+    .is-hidden {
+      display: none;
+    }
+
+    .btn-flat-submit {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.85rem 1.5rem;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border: none !important;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      letter-spacing: -0.01em;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-flat-submit:hover {
+      background: linear-gradient(135deg, #0247cc 0%, #023aa6 100%);
+      border-color: #0247cc;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-flat-submit:active {
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       Welcome Splash Screen Overlay & Animation
+       ========================================================================== */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: var(--bg-body);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s ease;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .welcome-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .welcome-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+      max-width: 520px;
+      transform: scale(0.92);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .welcome-overlay.show .welcome-content {
+      transform: scale(1);
+    }
+
+    .welcome-logo-wrap {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      padding: 0;
+    }
+
+    .welcome-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border: none !important;
+      box-shadow: none !important;
+      filter: none !important;
+    }
+
+    .welcome-company-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--slate-900);
+      text-transform: uppercase;
+      margin-bottom: 0.45rem;
+      line-height: 1.3;
+    }
+
+    .welcome-system-tag {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary-600);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .welcome-greeting {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 0.75rem;
+    }
+
+    .welcome-spinner {
+      width: 28px;
+      height: 28px;
+      border: 2.5px solid var(--border-color);
+      border-top-color: var(--primary-600);
+      border-radius: 50%;
+      animation: spinLoader 0.75s linear infinite;
+      margin-top: 0.5rem;
+    }
+
+    @keyframes spinLoader {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      }
+      50% {
+        box-shadow: 0 16px 45px rgba(37, 99, 235, 0.32);
+      }
+    }
+    /* Custom Red Validation Tooltip */
+    .field-tooltip {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 1.25rem;
+      background: #dc2626;
+      color: #ffffff;
+      padding: 0.35rem 0.75rem 0.35rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 4px 14px rgba(255, 77, 79, 0.35);
+      z-index: 50;
+      white-space: nowrap;
+      pointer-events: none;
+      animation: tooltipPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .field-tooltip::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 16px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: #dc2626 transparent transparent transparent;
+    }
+
+    .tooltip-icon {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #dc2626;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      font-family: inherit;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .auth-input.has-error {
+      border-color: #dc2626 !important;
+      background-color: #fff2f0 !important;
+      box-shadow: 0 0 0 3px rgba(255, 77, 79, 0.18) !important;
+    }
+
+    [data-theme="dark"] .auth-input.has-error {
+      border-color: #dc2626 !important;
+      background-color: #2a1215 !important;
+      box-shadow: 0 0 0 3px rgba(255, 77, 79, 0.3) !important;
+    }
+
+    @keyframes tooltipPop {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body class="auth-body">
+
+
+  <!-- Flash Notification Stack -->
+  <div class="global-flash-container" id="globalFlashContainer" aria-live="polite">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="saas-toast {{ category }}" role="alert" data-category="{{ category }}">
+      <div class="saas-toast-content">
+        {% if category == 'success' %}
+        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+        {% elif category in ['danger', 'error'] %}
+        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+        </svg>
+        {% elif category == 'warning' %}
+        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+        </svg>
+        {% else %}
+        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+        </svg>
+        {% endif %}
+        <span class="saas-toast-text">{{ message }}</span>
+      </div>
+      <button type="button" class="saas-toast-close" onclick="dismissToast(this)" aria-label="Dismiss notification">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="flash-progress-bar"></div>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+  </div>
+  <script>
+    (function () {
+      window.dismissToast = function (el) {
+        if (!el) return;
+        var toast = el.closest ? el.closest('.saas-toast') : el;
+        if (!toast || toast.dataset.dismissing === 'true') return;
+        toast.dataset.dismissing = 'true';
+        toast.style.setProperty('animation', 'none', 'important');
+        toast.style.setProperty('transition', 'opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)', 'important');
+        toast.style.setProperty('opacity', '0', 'important');
+        toast.style.setProperty('transform', 'translateY(-16px) scale(0.95)', 'important');
+        toast.style.setProperty('pointer-events', 'none', 'important');
+        setTimeout(function () {
+          try { toast.remove(); } catch (e) {
+            if (toast.parentElement) toast.parentElement.removeChild(toast);
+          }
+        }, 260);
+      };
+
+      function scheduleDismiss() {
+        document.querySelectorAll('.saas-toast').forEach(function (toast) {
+          if (toast.dataset.autoDismissSet) return;
+          toast.dataset.autoDismissSet = 'true';
+          var timer = setTimeout(function () {
+            window.dismissToast(toast);
+          }, 3500);
+          var maxTimer = setTimeout(function () {
+            window.dismissToast(toast);
+          }, 6500);
+          toast.addEventListener('click', function () {
+            clearTimeout(timer);
+            clearTimeout(maxTimer);
+            window.dismissToast(toast);
+          });
+          toast.addEventListener('mouseenter', function () {
+            clearTimeout(timer);
+          });
+          toast.addEventListener('mouseleave', function () {
+            if (toast.dataset.dismissing !== 'true') {
+              timer = setTimeout(function () {
+                window.dismissToast(toast);
+              }, 1000);
+            }
+          });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', scheduleDismiss);
+      } else {
+        scheduleDismiss();
+      }
+      scheduleDismiss();
+    })();
+  </script>
+
+  <!-- Centered Login Card -->
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <header class="auth-header">
+        <div class="auth-logo-wrapper">
+          <img src="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}"
+            alt="International Health Screening Corporation Logo"
+            class="auth-logo"
+            width="96"
+            height="96"
+            onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/ihsc_logo.png') }}';">
+        </div>
+        <div class="auth-brand-eyebrow">International Health Screening Corp.</div>
+        <h1 class="auth-title">Staff Portal</h1>
+      </header>
+
+      <form id="staffLoginForm" novalidate action="{{ url_for('auth.login', next=request.args.get('next', '')) }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label for="username" class="form-label">Username</label>
+          <div class="input-wrapper">
+            <input type="text" id="username" name="username" class="auth-input" placeholder="Enter username"
+              required autofocus autocomplete="username">
+            <div class="field-tooltip" id="username-tooltip">
+              <div class="tooltip-icon">!</div>
+              <span>Please fill out this field.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="password" name="password" class="auth-input has-toggle"
+              placeholder="••••••••" required autocomplete="current-password">
+            <div class="field-tooltip" id="password-tooltip">
+              <div class="tooltip-icon">!</div>
+              <span>Please fill out this field.</span>
+            </div>
+            <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility()"
+              aria-label="Toggle password">
+              <svg id="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg id="eye-off-icon" class="is-hidden" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8">
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                </path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-flat-submit" id="loginSubmitBtn">
+          <span>Login</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Welcome Animation Overlay with IHSC Logo, Name, and System Name -->
+  <div class="welcome-overlay" id="welcomeOverlay" aria-hidden="true">
+    <div class="welcome-content">
+      <div class="welcome-logo-wrap">
+        <img src="{{ url_for('static', filename='images/ihsc_logo.png') }}" alt="IHSC Logo">
+      </div>
+      <h2 class="welcome-company-title">International Health Screening Corporation</h2>
+      <div class="welcome-system-tag">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+        </svg>
+        Clinic Management System
+      </div>
+      <div class="welcome-greeting" id="welcomeGreeting">Welcome to IHSC</div>
+      <div class="welcome-spinner" aria-label="Loading workspace"></div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=2.4"></script>
+  <script>
+    function togglePasswordVisibility() {
+      const passwordInput = document.getElementById('password');
+      const eyeIcon = document.getElementById('eye-icon');
+      const eyeOffIcon = document.getElementById('eye-off-icon');
+
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        eyeIcon.classList.add('is-hidden');
+        eyeOffIcon.classList.remove('is-hidden');
+      } else {
+        passwordInput.type = 'password';
+        eyeIcon.classList.remove('is-hidden');
+        eyeOffIcon.classList.add('is-hidden');
+      }
+    }
+
+    // Handle Form Submit and Show Welcome Animation
+    const loginForm = document.getElementById('staffLoginForm');
+    const welcomeOverlay = document.getElementById('welcomeOverlay');
+    const welcomeGreeting = document.getElementById('welcomeGreeting');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    let isSubmitting = false;
+
+    function hideTooltips() {
+      document.querySelectorAll('.field-tooltip').forEach(t => t.style.display = 'none');
+      document.querySelectorAll('.auth-input').forEach(i => i.classList.remove('has-error'));
+    }
+
+    function showTooltip(inputEl, tooltipId, message) {
+      hideTooltips();
+      inputEl.classList.add('has-error');
+      const tooltip = document.getElementById(tooltipId);
+      if (tooltip) {
+        if (message) {
+          const span = tooltip.querySelector('span');
+          if (span) span.textContent = message;
+        }
+        tooltip.style.display = 'flex';
+      }
+      inputEl.focus();
+    }
+
+    [usernameInput, passwordInput].forEach(inp => {
+      inp.addEventListener('input', () => {
+        if (inp.value.trim()) {
+          inp.classList.remove('has-error');
+          const tip = inp.closest('.input-wrapper').querySelector('.field-tooltip');
+          if (tip) tip.style.display = 'none';
+        }
+      });
+    });
+
+    loginForm.addEventListener('submit', function (e) {
+      if (isSubmitting) return;
+
+      const userVal = usernameInput.value.trim();
+      const passVal = passwordInput.value.trim();
+
+      if (!userVal) {
+        e.preventDefault();
+        showTooltip(usernameInput, 'username-tooltip', 'Please fill out this field.');
+        return;
+      }
+
+      if (!passVal) {
+        e.preventDefault();
+        showTooltip(passwordInput, 'password-tooltip', 'Please fill out this field.');
+        return;
+      }
+
+      hideTooltips();
+
+      e.preventDefault();
+      isSubmitting = true;
+
+      // Update greeting with username
+      if (userVal) {
+        welcomeGreeting.textContent = `Welcome, ${userVal}`;
+      }
+
+      // Display animation overlay
+      welcomeOverlay.classList.add('show');
+      welcomeOverlay.setAttribute('aria-hidden', 'false');
+
+      // Random loading duration between 0.5s and 2.5s (500ms - 2500ms)
+      const randomLoadingTime = Math.floor(Math.random() * (2500 - 500 + 1)) + 500;
+
+      // Submit form smoothly after the randomized welcome animation
+      setTimeout(() => {
+        loginForm.submit();
+      }, randomLoadingTime);
+    });
+  </script>
+</body>
+
+</html>

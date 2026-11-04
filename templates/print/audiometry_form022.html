@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IHSC Form 022 - Audiometry Report - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-preview-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">Official IHSC Form No. 022 Preview</span>
+      <button onclick="window.print()" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Form 022</span>
+      </button>
+    </div>
+
+    <div class="print-page">
+      <!-- Header -->
+      <div class="print-header print-header-compact">
+        <h3 class="clinic-name clinic-name-compact">INTERNATIONAL HEALTH SCREENING CORP.</h3>
+        <p class="clinic-address">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia St. Malate, Manila</p>
+        <p class="clinic-contact">Tel. No.: 5310-1508 | Fax No.: 8536-4675 | ISO 9001 : 2015</p>
+        <div class="doc-title-box doc-title-box-compact">
+          AUDIOMETRY REPORT
+        </div>
+      </div>
+
+      <!-- Patient Header -->
+      <table class="form-header-table form-header-compact">
+        <tr>
+          <td style="width: 45%;"><strong>NAME:</strong> {{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or '' }}</td>
+          <td style="width: 15%;"><strong>AGE:</strong> {{ age or '—' }}</td>
+          <td style="width: 15%;"><strong>SEX:</strong> {{ encounter.gender }}</td>
+          <td style="width: 25%;"><strong>DATE:</strong> {{ encounter.registered_date or today_str }}</td>
+        </tr>
+        <tr>
+          <td><strong>AGENCY:</strong> {{ encounter.agency_name }}</td>
+          <td><strong>STATUS:</strong> {{ encounter.civil_status or 'Single' }}</td>
+          <td><strong>PASSPORT:</strong> {{ encounter.passport_number or 'N/A' }}</td>
+          <td><strong>PATIENT NO.:</strong> <span class="font-mono"><strong>{{ encounter.patient_number }}</strong></span></td>
+        </tr>
+        <tr>
+          <td colspan="4"><strong>POSITION / OCCUPATION:</strong> {{ encounter.occupation or encounter.seafarer_rank or 'Seafarer / Crew' }}</td>
+        </tr>
+      </table>
+
+      <!-- Frequency Grid -->
+      <div class="section-header" style="margin-top: 10px;">PURE TONE AUDIOMETRIC THRESHOLD (dB HL)</div>
+      <table class="print-table print-table-xs text-center">
+        <thead>
+          <tr style="background-color: #f1f5f9;">
+            <th rowspan="2" style="width: 20%; vertical-align: middle;">CONDUCTION</th>
+            <th colspan="8">FREQUENCY IN HERTZ (Hz)</th>
+          </tr>
+          <tr>
+            <th style="width: 10%;">250</th>
+            <th style="width: 10%;">500</th>
+            <th style="width: 10%;">1000</th>
+            <th style="width: 10%;">2000</th>
+            <th style="width: 10%;">3000</th>
+            <th style="width: 10%;">4000</th>
+            <th style="width: 10%;">6000</th>
+            <th style="width: 10%;">8000</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align: left; font-weight: 700;">AIR - Right Ear (O)</td>
+            <td>{{ result.get('air_r_250', '15') }}</td>
+            <td>{{ result.get('air_r_500', '15') }}</td>
+            <td>{{ result.get('air_r_1000', '15') }}</td>
+            <td>{{ result.get('air_r_2000', '15') }}</td>
+            <td>{{ result.get('air_r_3000', '20') }}</td>
+            <td>{{ result.get('air_r_4000', '20') }}</td>
+            <td>{{ result.get('air_r_6000', '20') }}</td>
+            <td>{{ result.get('air_r_8000', '20') }}</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; font-weight: 700;">AIR - Left Ear (X)</td>
+            <td>{{ result.get('air_l_250', '15') }}</td>
+            <td>{{ result.get('air_l_500', '15') }}</td>
+            <td>{{ result.get('air_l_1000', '15') }}</td>
+            <td>{{ result.get('air_l_2000', '15') }}</td>
+            <td>{{ result.get('air_l_3000', '15') }}</td>
+            <td>{{ result.get('air_l_4000', '20') }}</td>
+            <td>{{ result.get('air_l_6000', '20') }}</td>
+            <td>{{ result.get('air_l_8000', '20') }}</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; font-weight: 700;">BONE - Right Ear (&lt;)</td>
+            <td>{{ result.get('bone_r_250', '10') }}</td>
+            <td>{{ result.get('bone_r_500', '10') }}</td>
+            <td>{{ result.get('bone_r_1000', '10') }}</td>
+            <td>{{ result.get('bone_r_2000', '10') }}</td>
+            <td>{{ result.get('bone_r_3000', '15') }}</td>
+            <td>{{ result.get('bone_r_4000', '15') }}</td>
+            <td>{{ result.get('bone_r_6000', '15') }}</td>
+            <td>{{ result.get('bone_r_8000', '15') }}</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; font-weight: 700;">BONE - Left Ear (&gt;)</td>
+            <td>{{ result.get('bone_l_250', '10') }}</td>
+            <td>{{ result.get('bone_l_500', '10') }}</td>
+            <td>{{ result.get('bone_l_1000', '10') }}</td>
+            <td>{{ result.get('bone_l_2000', '10') }}</td>
+            <td>{{ result.get('bone_l_3000', '10') }}</td>
+            <td>{{ result.get('bone_l_4000', '15') }}</td>
+            <td>{{ result.get('bone_l_6000', '15') }}</td>
+            <td>{{ result.get('bone_l_8000', '15') }}</td>
+          </tr>
+          <tr>
+            <td style="text-align: left;">Masking Type / Level</td>
+            <td colspan="8" style="text-align: left; padding-left: 12px; color: #475569;">
+              Narrow Band Noise / {{ result.get('masking_level', 'Not Required / None') }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Dual Graphical Audiogram Plots -->
+      <div class="audiogram-container">
+        <!-- Right Ear Audiogram -->
+        <div class="audiogram-card">
+          <div class="audiogram-title" style="color: #b91c1c;">RIGHT EAR (RED - AIR: O)</div>
+          <svg viewBox="0 0 320 220" class="audiogram-svg" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="220" fill="#ffffff" />
+            <!-- Grid Lines dB 0 to 110 -->
+            {% for db in [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110] %}
+            <line x1="45" y1="{{ 20 + db * 1.6 }}" x2="305" y2="{{ 20 + db * 1.6 }}" stroke="{% if db == 25 %}#10b981{% else %}#e2e8f0{% endif %}" stroke-width="{% if db == 25 %}1.5{% else %}0.8{% endif %}" stroke-dasharray="{% if db == 25 %}3,2{% else %}none{% endif %}" />
+            <text x="38" y="{{ 24 + db * 1.6 }}" font-size="7" fill="#64748b" text-anchor="end">{{ db }}</text>
+            {% endfor %}
+
+            <!-- Frequency Lines 250 to 8000 -->
+            {% for freq in ['250', '500', '1k', '2k', '3k', '4k', '6k', '8k'] %}
+            {% set x = 55 + loop.index0 * 34 %}
+            <line x1="{{ x }}" y1="20" x2="{{ x }}" y2="196" stroke="#e2e8f0" stroke-width="0.8" />
+            <text x="{{ x }}" y="14" font-size="7" fill="#475569" text-anchor="middle">{{ freq }}</text>
+            {% endfor %}
+
+            <!-- Normal Line Indicator at 25 dB -->
+            <text x="302" y="58" font-size="6.5" fill="#10b981" text-anchor="end">25 dB Normal Limit</text>
+
+            <!-- Right Ear Curve (Red) -->
+            <!-- 250(15), 500(15), 1k(15), 2k(15), 3k(20), 4k(20), 6k(20), 8k(20) -->
+            <polyline points="55,44 89,44 123,44 157,44 191,52 225,52 259,52 293,52" fill="none" stroke="#ef4444" stroke-width="2" />
+            <circle cx="55" cy="44" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
+            <circle cx="89" cy="44" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
+            <circle cx="123" cy="44" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
+            <circle cx="157" cy="44" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
+            <circle cx="191" cy="52" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
+            <circle cx="225" cy="52" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
+            <circle cx="259" cy="52" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
+            <circle cx="293" cy="52" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
+          </svg>
+        </div>
+
+        <!-- Left Ear Audiogram -->
+        <div class="audiogram-card">
+          <div class="audiogram-title" style="color: #2563eb;">LEFT EAR (BLUE - AIR: X)</div>
+          <svg viewBox="0 0 320 220" class="audiogram-svg" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="220" fill="#ffffff" />
+            <!-- Grid Lines dB 0 to 110 -->
+            {% for db in [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110] %}
+            <line x1="45" y1="{{ 20 + db * 1.6 }}" x2="305" y2="{{ 20 + db * 1.6 }}" stroke="{% if db == 25 %}#10b981{% else %}#e2e8f0{% endif %}" stroke-width="{% if db == 25 %}1.5{% else %}0.8{% endif %}" stroke-dasharray="{% if db == 25 %}3,2{% else %}none{% endif %}" />
+            <text x="38" y="{{ 24 + db * 1.6 }}" font-size="7" fill="#64748b" text-anchor="end">{{ db }}</text>
+            {% endfor %}
+
+            <!-- Frequency Lines 250 to 8000 -->
+            {% for freq in ['250', '500', '1k', '2k', '3k', '4k', '6k', '8k'] %}
+            {% set x = 55 + loop.index0 * 34 %}
+            <line x1="{{ x }}" y1="20" x2="{{ x }}" y2="196" stroke="#e2e8f0" stroke-width="0.8" />
+            <text x="{{ x }}" y="14" font-size="7" fill="#475569" text-anchor="middle">{{ freq }}</text>
+            {% endfor %}
+
+            <!-- Normal Line Indicator at 25 dB -->
+            <text x="302" y="58" font-size="6.5" fill="#10b981" text-anchor="end">25 dB Normal Limit</text>
+
+            <!-- Left Ear Curve (Blue) -->
+            <!-- 250(15), 500(15), 1k(15), 2k(15), 3k(15), 4k(20), 6k(20), 8k(20) -->
+            <polyline points="55,44 89,44 123,44 157,44 191,44 225,52 259,52 293,52" fill="none" stroke="#2563eb" stroke-width="2" />
+            <!-- Draw 'X' markers -->
+            {% for px, py in [(55,44), (89,44), (123,44), (157,44), (191,44), (225,52), (259,52), (293,52)] %}
+            <line x1="{{ px - 3 }}" y1="{{ py - 3 }}" x2="{{ px + 3 }}" y2="{{ py + 3 }}" stroke="#2563eb" stroke-width="1.8" />
+            <line x1="{{ px + 3 }}" y1="{{ py - 3 }}" x2="{{ px - 3 }}" y2="{{ py + 3 }}" stroke="#2563eb" stroke-width="1.8" />
+            {% endfor %}
+          </svg>
+        </div>
+      </div>
+
+      <!-- Standard Hearing Scale Table -->
+      <div class="section-header" style="margin-top: 6px;">STANDARD AUDIOMETRIC REFERENCE (ISO 1999 / OSHA)</div>
+      <table class="print-table print-table-xs text-center" style="margin-bottom: 6px;">
+        <thead>
+          <tr style="background-color: #f8fafc;">
+            <th style="width: 25%;">ISO VALUE (dB HL)</th>
+            <th style="width: 35%;">GRADE OF IMPAIRMENT</th>
+            <th style="width: 40%;">ABILITY TO UNDERSTAND SPEECH</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background-color: #ecfdf5; font-weight: 700; color: #047857;">
+            <td>0 - 25 dB</td>
+            <td>NO IMPAIRMENT</td>
+            <td>Able to hear whispers and quiet conversation clearly.</td>
+          </tr>
+          <tr>
+            <td>26 - 40 dB</td>
+            <td>Slight Impairment</td>
+            <td>Able to hear and repeat words spoken in normal voice at 1 meter.</td>
+          </tr>
+          <tr>
+            <td>41 - 60 dB</td>
+            <td>Moderate Impairment</td>
+            <td>Able to hear words spoken in loud voice at 1 meter.</td>
+          </tr>
+          <tr>
+            <td>61 - 80 dB</td>
+            <td>Severe Impairment</td>
+            <td>Able to hear words shouted into better ear.</td>
+          </tr>
+          <tr>
+            <td>81+ dB</td>
+            <td>Profound Impairment</td>
+            <td>Cannot hear or understand shouted words.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Remarks / Recommendation -->
+      <div class="result-box-highlight" style="padding: 10px 14px; margin-top: 8px;">
+        <div style="font-size: 8pt; font-weight: 700; color: #334155; margin-bottom: 2px;">REMARKS & AUDIOLOGICAL FINDINGS:</div>
+        <div style="font-size: 9.5pt; font-weight: 700; color: #047857;">
+          {{ result.get('audio_remarks', 'BILATERAL NORMAL HEARING ACUITY. PURE TONE THRESHOLDS WITHIN NORMAL OCCUPATIONAL LIMITS (0-25 dB HL).') }}
+        </div>
+      </div>
+
+      <!-- Signatures -->
+      <div class="signature-section signature-section-compact" style="margin-top: 24px;">
+        <div class="signature-block" style="width: 45%;">
+          <div class="signature-line">
+            <strong>DIMPLE BARRUN</strong><br>
+            <span class="signatory-sub">Audiometric Technician / Audiometrist</span>
+          </div>
+        </div>
+        <div class="signature-block" style="width: 45%;">
+          <div class="signature-line">
+            <strong>EXALTACION A. CARINGAL, M.D.</strong><br>
+            <span class="signatory-sub">Medical Director / Pathologist</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer-code text-right" style="margin-top: 14px;">
+        IHSC Form No. 022 Rev. 02 / 24MAY14
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

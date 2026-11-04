@@ -1,0 +1,520 @@
+{% extends "base.html" %}
+
+{% block title %}Executive Reports - International Health Screening Corporation{% endblock %}
+
+{% block extra_css %}
+<style>
+  .exec-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding-bottom: 2.5rem;
+  }
+
+  /* 1. Header Bar */
+  .exec-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .exec-header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .exec-title {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--slate-900);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .exec-subtitle {
+    font-size: 0.88rem;
+    color: var(--slate-500);
+    margin-top: 0.15rem;
+  }
+
+  .exec-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* 2. Filter Bar */
+  .exec-filter-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+
+  .filter-label-group {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--slate-700);
+  }
+
+  .filter-pill-group {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-pill {
+    padding: 0.38rem 0.85rem;
+    border-radius: var(--radius-md);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    color: var(--slate-600);
+    transition: all 0.12s ease;
+  }
+
+  .filter-pill:hover {
+    background-color: var(--slate-100);
+    color: var(--slate-900);
+  }
+
+  .filter-pill.active {
+    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
+    color: #ffffff;
+    border-color: var(--primary-600);
+    box-shadow: 0 2px 8px var(--primary-glow);
+  }
+
+  [data-theme="dark"] .filter-pill.active {
+    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
+    border-color: var(--primary-600);
+    color: #ffffff;
+    box-shadow: 0 2px 10px var(--primary-glow);
+  }
+
+  .filter-pill.active svg,
+  .filter-pill.active .material-icon {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+    stroke: #ffffff !important;
+  }
+
+  /* 3. Bento KPI Cards Grid */
+  .exec-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.15rem;
+  }
+
+  .exec-kpi-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.35rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  }
+
+  .exec-kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+  }
+
+  .exec-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .exec-kpi-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--slate-600);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .exec-kpi-number {
+    font-size: 2.15rem;
+    font-weight: 800;
+    color: var(--slate-900);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-family: var(--font-mono);
+  }
+
+  .exec-kpi-sub {
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--slate-500);
+  }
+
+  /* 4. Table Panels */
+  .exec-section-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02);
+  }
+
+  .exec-section-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    background-color: var(--bg-surface);
+  }
+
+  .exec-section-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .exec-section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.01em;
+  }
+
+  .exec-badge-count {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--slate-100);
+    color: var(--slate-700);
+    border: 1px solid var(--border-color);
+    font-family: var(--font-mono);
+  }
+
+  .exec-table-wrap {
+    overflow-x: auto;
+  }
+
+  .clean-exec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    text-align: left;
+  }
+
+  .clean-exec-table thead th {
+    background-color: var(--slate-50);
+    color: var(--slate-500);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    white-space: nowrap;
+  }
+
+  .clean-exec-table tbody tr {
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    transition: background-color 0.12s ease;
+  }
+
+  .clean-exec-table tbody tr:hover {
+    background-color: var(--slate-50);
+  }
+
+  .clean-exec-table tbody td {
+    padding: 0.9rem 1.25rem;
+    color: var(--slate-700);
+    vertical-align: middle;
+  }
+
+  .text-right {
+    text-align: right;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .currency-val {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--slate-900);
+  }
+
+  .badge-fit-metric {
+    background-color: var(--success-50);
+    color: var(--success-600);
+    border: 1px solid var(--success-100);
+  }
+
+  .badge-unfit-metric {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fee2e2;
+  }
+
+  .badge-neutral-metric {
+    background-color: var(--slate-100);
+    color: var(--slate-600);
+    border: 1px solid var(--border-color);
+  }
+
+  .exec-empty-msg {
+    padding: 2.75rem 1.5rem;
+    text-align: center;
+    color: var(--slate-500);
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 1200px) {
+    .exec-kpi-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .exec-header-bar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .exec-header-actions {
+      width: 100%;
+    }
+    .exec-header-actions .btn {
+      flex: 1;
+      justify-content: center;
+    }
+    .exec-kpi-grid {
+      grid-template-columns: 1fr;
+    }
+    .exec-filter-card {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.75rem;
+    }
+    .filter-pill-group {
+      width: 100%;
+    }
+    .filter-pill {
+      flex: 1;
+      text-align: center;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="workspace-layout">
+
+  <!-- 1. Sleek Workspace Header Bar (Uniform with Admin Dashboard) -->
+  <div class="workspace-header">
+    <div class="workspace-title-group">
+      <h1 class="workspace-title">Executive Reports & Analytics</h1>
+      <p class="workspace-subtitle">Clinic operational throughput, fitness clearance ratios, and revenue analytics</p>
+    </div>
+
+    <div class="workspace-actions">
+      <a href="{{ url_for('reports.print_executive_report', date_filter=date_filter) }}" target="_blank"
+        class="btn btn-primary" title="Print Executive Report">
+        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="margin-right: 0.4rem;">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Executive Report</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 2. Timeframe Filter Card -->
+  <div class="card" style="padding: 0.85rem 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+    <div class="filter-label-group">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+      <span>Reporting Timeframe:</span>
+    </div>
+
+    <div class="filter-tabs">
+      <a href="{{ url_for('reports.dashboard', date_filter='all') }}"
+        class="filter-tab-btn {% if date_filter == 'all' %}active{% endif %}">All Time</a>
+      <a href="{{ url_for('reports.dashboard', date_filter='today') }}"
+        class="filter-tab-btn {% if date_filter == 'today' %}active{% endif %}">Today</a>
+      <a href="{{ url_for('reports.dashboard', date_filter='this_week') }}"
+        class="filter-tab-btn {% if date_filter == 'this_week' %}active{% endif %}">Past 7 Days</a>
+      <a href="{{ url_for('reports.dashboard', date_filter='this_month') }}"
+        class="filter-tab-btn {% if date_filter == 'this_month' %}active{% endif %}">Past 30 Days</a>
+    </div>
+  </div>
+
+  <!-- 3. Executive KPI Cards Grid -->
+  <section class="kpi-metric-strip-4" aria-label="Executive Key Performance Indicators" style="margin-bottom: 1.5rem;">
+
+    <!-- Card 1: Total Registered PEME -->
+    <div class="kpi-metric-card">
+      <div class="kpi-meta">
+        <span class="kpi-title">Registered PEME</span>
+        <span class="kpi-sub">Total patient intake encounters</span>
+      </div>
+      <div class="kpi-number">{{ metrics.total_encounters }}</div>
+    </div>
+
+    <!-- Card 2: Overall Fit Rate -->
+    <div class="kpi-metric-card">
+      <div class="kpi-meta">
+        <span class="kpi-title">Fit Clearance Rate</span>
+        <span class="kpi-sub">{{ metrics.fit_count }} Fit &bull; {{ metrics.unfit_count }} Unfit</span>
+      </div>
+      <div class="kpi-number" style="color: #059669;">{{ "%.1f"|format(metrics.fit_rate) }}%</div>
+    </div>
+
+    <!-- Card 3: Finalized Released Records -->
+    <div class="kpi-metric-card">
+      <div class="kpi-meta">
+        <span class="kpi-title">Released Records</span>
+        <span class="kpi-sub">Certificates officially issued</span>
+      </div>
+      <div class="kpi-number">{{ metrics.released_count }}</div>
+    </div>
+
+    <!-- Card 4: Total Projected Revenue -->
+    <div class="kpi-metric-card">
+      <div class="kpi-meta">
+        <span class="kpi-title">Gross Revenue</span>
+        <span class="kpi-sub">Gross billing estimate</span>
+      </div>
+      <div class="kpi-number" style="color: var(--primary-600); font-size: 1.65rem;">&#8369; {{ "%.2f"|format(metrics.total_revenue) }}</div>
+    </div>
+
+  </section>
+
+  <!-- 4. Agency Performance Table Card -->
+  <div class="exec-section-card">
+    <div class="exec-section-header">
+      <div class="exec-section-title-group">
+        <div class="flat-kpi-icon-box icon-gray">
+          <svg class="flat-kpi-svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="exec-section-title">Recruitment Agency Volume & Clearance Breakdown</h2>
+        </div>
+      </div>
+      <span class="exec-badge-count">{{ agency_summary|length if agency_summary else 0 }} Agencies</span>
+    </div>
+
+    {% if agency_summary %}
+    <div class="exec-table-wrap">
+      <table class="clean-exec-table">
+        <thead>
+          <tr>
+            <th>Agency / Client Name</th>
+            <th class="text-center">Total Encounters</th>
+            <th class="text-center">Fit for Duty</th>
+            <th class="text-center">Unfit</th>
+            <th class="text-center">Released Records</th>
+            <th class="text-right">Generated Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in agency_summary %}
+          <tr>
+            <td><strong>{{ a.agency_name }}</strong></td>
+            <td class="text-center font-mono"><strong>{{ a.total_patients }}</strong></td>
+            <td class="text-center">
+              <span class="badge badge-fit-metric">{{ a.fit_patients }}</span>
+            </td>
+            <td class="text-center">
+              {% if a.unfit_patients > 0 %}
+              <span class="badge badge-unfit-metric">{{ a.unfit_patients }}</span>
+              {% else %}
+              <span class="badge badge-neutral-metric">0</span>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              <span class="badge badge-fit-metric">{{ a.released_patients }}</span>
+            </td>
+            <td class="text-right currency-val">&#8369; {{ "%.2f"|format(a.agency_revenue or 0.0) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="exec-empty-msg">No recruitment agency transactions recorded for the selected timeframe.</div>
+    {% endif %}
+  </div>
+
+  <!-- 5. Package Volume & Revenue Distribution Table Card -->
+  <div class="exec-section-card">
+    <div class="exec-section-header">
+      <div class="exec-section-title-group">
+        <div class="flat-kpi-icon-box icon-gray">
+          <svg class="flat-kpi-svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="exec-section-title">Medical Package Volume & Revenue Distribution</h2>
+        </div>
+      </div>
+      <span class="exec-badge-count">{{ package_summary|length if package_summary else 0 }} Packages</span>
+    </div>
+
+    {% if package_summary %}
+    <div class="exec-table-wrap">
+      <table class="clean-exec-table">
+        <thead>
+          <tr>
+            <th>Package Name</th>
+            <th class="text-center">Total Volume</th>
+            <th class="text-right">Total Generated Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in package_summary %}
+          <tr>
+            <td><strong>{{ p.package_name }}</strong></td>
+            <td class="text-center font-mono"><strong>{{ p.volume }}</strong></td>
+            <td class="text-right currency-val">&#8369; {{ "%.2f"|format(p.package_revenue or 0.0) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="exec-empty-msg">No medical package records match the current reporting filter.</div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

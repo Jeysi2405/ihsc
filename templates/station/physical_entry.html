@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}Physical Examination - {{ encounter.patient_number }}{% endblock %}
+
+{% block breadcrumbs %}
+<span class="breadcrumb-item">Station Portal</span>
+<span class="breadcrumb-separator" aria-hidden="true">/</span>
+<a href="{{ url_for('station.station_queue', station_code='PHYSICIAN') }}" class="breadcrumb-item">Physical Queue</a>
+<span class="breadcrumb-separator" aria-hidden="true">/</span>
+<span class="breadcrumb-item breadcrumb-active" aria-current="page">Physical Exam</span>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .organ-systems-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+  }
+
+  @media (max-width: 900px) {
+    .organ-systems-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .organ-group-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+  }
+
+  .organ-group-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--primary-700);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--space-3);
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .organ-checkbox-label {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    color: var(--slate-700);
+    transition: background-color var(--transition-fast);
+  }
+
+  .organ-checkbox-label:hover {
+    background-color: var(--slate-50);
+  }
+
+  .organ-checkbox-label input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--primary-600);
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="patient-exam-banner">
+  <div class="patient-exam-identity">
+    <div class="patient-avatar-pill">
+      {{ encounter.first_name[0] if encounter.first_name else 'P' }}{{ encounter.last_name[0] if encounter.last_name else 'T' }}
+    </div>
+    <div class="patient-exam-details">
+      <h1 class="patient-exam-name">
+        <span>{{ encounter.last_name }}, {{ encounter.first_name }}</span>
+        <code class="font-mono">{{ encounter.patient_number }}</code>
+      </h1>
+      <div class="patient-exam-meta">
+        <span>{{ encounter.gender }} &bull; DOB: {{ encounter.dob }}</span>
+        <span>&bull;</span>
+        <span class="package-tag">{{ encounter.package_name or 'Standard Medical Package' }}</span>
+        <span>&bull;</span>
+        <span>{{ encounter.agency_name or 'Direct' }} ({{ encounter.destination_country or 'Domestic' }})</span>
+      </div>
+    </div>
+  </div>
+  <div class="patient-exam-actions">
+    <a href="{{ url_for('station.station_queue', station_code='PHYSICIAN') }}" class="btn btn-secondary btn-sm"
+      style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      <span>Back to Physical Queue</span>
+    </a>
+  </div>
+</div>
+
+<form action="{{ url_for('station.physical_entry', encounter_id=encounter.encounter_id) }}" method="POST">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="bento-card" style="margin-bottom: var(--space-4);">
+    <div class="bento-card-header">
+      <div class="bento-card-title">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <span>Organ System Inspection Checklist (Form 005A / 005B)</span>
+      </div>
+      <span class="badge badge-completed" style="font-size: 0.75rem;">14-POINT INSPECTION</span>
+    </div>
+    <div class="bento-card-body">
+      <div class="organ-systems-grid">
+        <div class="organ-group-card">
+          <div class="organ-group-title">
+            <span>Group A: Head & Sensory</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_skin" value="Normal" checked>
+              <span>Skin & Scalp</span>
+            </label>
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_eyes" value="Normal" checked>
+              <span>Eyes External</span>
+            </label>
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_ears" value="Normal" checked>
+              <span>Ears / Tympanic</span>
+            </label>
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_nose" value="Normal" checked>
+              <span>Nose & Sinuses</span>
+            </label>
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_throat" value="Normal" checked>
+              <span>Mouth & Throat</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="organ-group-card">
+          <div class="organ-group-title">
+            <span>Group B: Thorax & Abdomen</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_lungs" value="Normal" checked>
+              <span>Lungs & Chest</span>
+            </label>
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_heart" value="Normal" checked>
+              <span>Heart Sounds</span>
+            </label>
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_breast" value="Normal" checked>
+              <span>Breast & Axilla</span>
+            </label>
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_abdomen" value="Normal" checked>
+              <span>Abdomen & Viscera</span>
+            </label>
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_back" value="Normal" checked>
+              <span>Spine & Back</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="organ-group-card">
+          <div class="organ-group-title">
+            <span>Group C: Extremities & Neuro</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_rectum" value="Normal" checked>
+              <span>Anus & Rectum</span>
+            </label>
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_gu" value="Normal" checked>
+              <span>Genitourinary</span>
+            </label>
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_extremities" value="Normal" checked>
+              <span>Extremities / Joints</span>
+            </label>
+            <label class="organ-checkbox-label">
+              <input type="checkbox" name="sys_reflexes" value="Normal" checked>
+              <span>Deep Tendon Reflexes</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bento-card" style="margin-bottom: var(--space-4);">
+    <div class="bento-card-header">
+      <div class="bento-card-title">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span>Clinical Findings & System Clearance</span>
+      </div>
+    </div>
+    <div class="bento-card-body">
+      <div style="margin-bottom: var(--space-4);">
+        <label for="physical_findings" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
+          Physical Examination Findings & Doctor Remarks *
+        </label>
+        <textarea id="physical_findings" name="physical_findings" class="form-control" rows="3"
+          required>{{ result_data.get('physical_findings', 'Essentially normal physical examination. Unremarkable findings.') }}</textarea>
+      </div>
+
+      <div>
+        <label for="overall_status" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
+          Physical Exam Clearance Status *
+        </label>
+        <select id="overall_status" name="overall_status" class="form-control" style="font-weight: 700;">
+          <option value="Within Range" {% if result_data.get('overall_status')=='Within Range' %}selected{% endif %}>
+            Within Normal Limits (Normal Physical Exam)
+          </option>
+          <option value="For Medical Review" {% if result_data.get('overall_status')=='For Medical Review' %}selected{% endif %}>
+            For Medical Review (Abnormalities Identified)
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="sticky-exam-footer">
+    <div class="sticky-exam-footer-inner">
+      <a href="{{ url_for('station.station_queue', station_code='PHYSICIAN') }}" class="btn btn-secondary">
+        Cancel & Back
+      </a>
+      <button type="submit" class="btn btn-primary btn-lg" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600;">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>Save Physical Examination & Complete Station</span>
+      </button>
+    </div>
+  </div>
+</form>
+{% endblock %}

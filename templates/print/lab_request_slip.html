@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratory Request Slip - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-slip-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">IHSC Form No. 003 &bull; Laboratory Request Slip</span>
+      <div style="display: flex; gap: 8px;">
+        <button onclick="window.print()" class="btn btn-primary">
+          <svg class="btn-icon-svg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>Print Slip</span>
+        </button>
+        <button onclick="window.close()" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+
+    <div class="print-slip-page">
+      <!-- Official Header -->
+      <div class="ihsc-slip-header">
+        <div class="ihsc-slip-title">INTERNATIONAL HEALTH SCREENING CORP.</div>
+        <div class="ihsc-slip-sub">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia Street, Malate, Manila</div>
+        <div class="ihsc-slip-sub"><a href="http://ihscphilippines.com" class="ihsc-slip-link">http://ihscphilippines.com</a></div>
+        <div class="ihsc-slip-sub">E-mail address : ihscphilippines@yahoo.co.uk</div>
+        <div class="ihsc-slip-sub">Tel . No.:5310-1508 Fax No.:8536-4675</div>
+        <div class="ihsc-slip-iso">ISO 9001:2015</div>
+      </div>
+
+      <!-- Department of Health Sub-header -->
+      <div class="slip-doh-block">
+        <div class="doh-line-bold">DEPARTMENT OF HEALTH</div>
+        <div class="doh-line">Bureau of Research and Laboratory</div>
+        <div class="doh-line">Manila</div>
+      </div>
+
+      <!-- Document Title -->
+      <div class="slip-labreq-title">LABORATORY REQUEST:</div>
+
+      <!-- Laboratory Request Grid -->
+      <div class="lab-req-grid">
+        <!-- Col 1: FECA box with Serology tests below -->
+        <div class="lab-col-feca">
+          <div class="lab-col-header">FECA</div>
+          <div class="lab-box-feca">
+            {% if 'fecalysis' in requested_tests or True %}<span style="font-weight: 700; font-size: 7.5pt;">ROUTINE</span>{% endif %}
+          </div>
+          <div class="lab-serology-list">
+            <div>HBsAg</div>
+            <div>VDRL</div>
+            <div>HIV</div>
+          </div>
+        </div>
+
+        <!-- Col 2: URINE -->
+        <div class="lab-col">
+          <div class="lab-col-header">URINE</div>
+          <div class="lab-box-tall">
+            {% if 'urinalysis' in requested_tests or True %}<span style="font-weight: 700; font-size: 7.5pt;">ROUTINE</span>{% endif %}
+          </div>
+        </div>
+
+        <!-- Col 3: CBC/BT -->
+        <div class="lab-col">
+          <div class="lab-col-header">CBC/BT</div>
+          <div class="lab-box-tall">
+            {% if 'cbc' in requested_tests or True %}<span style="font-weight: 700; font-size: 7.5pt;">COMPLETE</span>{% endif %}
+          </div>
+        </div>
+
+        <!-- Col 4: BLOOD CHEM/ALCO -->
+        <div class="lab-col">
+          <div class="lab-col-header">BLOOD CHEM/ALCO</div>
+          <div class="lab-box-tall">
+            <span style="font-weight: 700; font-size: 7.5pt;">FBS / LIPID</span>
+            <span style="font-weight: 700; font-size: 7pt; color: #333;">ALCOHOL</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient Demographics Form Lines -->
+      <div class="slip-meta-block" style="margin-top: 10px;">
+        <div class="slip-meta-row">
+          <span class="slip-meta-lbl">Name:</span>
+          <span class="slip-meta-fill" style="flex: 1;">{{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or '' }}</span>
+        </div>
+        <div class="slip-meta-row" style="margin-top: 5px;">
+          <span class="slip-meta-lbl">Address:</span>
+          <span class="slip-meta-fill" style="flex: 1;">{{ encounter.permanent_address or 'Metro Manila, Philippines' }}</span>
+        </div>
+        <div class="slip-meta-row" style="margin-top: 5px;">
+          <span class="slip-meta-lbl">Birthday:</span>
+          <span class="slip-meta-fill" style="width: 82px; text-align: center;">{{ encounter.dob or '' }}</span>
+          <span class="slip-meta-lbl" style="margin-left: 6px;">Age:</span>
+          <span class="slip-meta-fill" style="width: 32px; text-align: center;">{{ age or '' }}</span>
+          <span class="slip-meta-lbl" style="margin-left: 6px;">Gender:</span>
+          <span class="slip-meta-fill" style="width: 46px; text-align: center;">{{ encounter.gender or '' }}</span>
+          <span class="slip-meta-lbl" style="margin-left: 6px;">Civil Status:</span>
+          <span class="slip-meta-fill" style="flex: 1; text-align: center;">{{ encounter.civil_status or 'Single' }}</span>
+        </div>
+        <div class="slip-meta-row" style="margin-top: 5px;">
+          <span class="slip-meta-lbl">Date:</span>
+          <span class="slip-meta-fill" style="width: 95px; text-align: center;">{{ encounter.registered_date or today_str }}</span>
+          <span class="slip-meta-lbl" style="margin-left: 10px;">Lab No:</span>
+          <span class="slip-meta-fill" style="flex: 1; font-family: 'Inter', sans-serif; font-feature-settings: 'tnum' 1, 'zero' 1; font-variant-numeric: tabular-nums; font-weight: bold;">LAB-{{ encounter.patient_number }}</span>
+        </div>
+      </div>
+
+      <!-- Examiner Signatures -->
+      <div class="slip-signatures-row">
+        <div class="sig-block-slip">
+          <div class="sig-underline"></div>
+          <div class="sig-title-slip">MED TECH.</div>
+        </div>
+        <div class="sig-block-slip">
+          <div class="sig-underline"></div>
+          <div class="sig-title-slip">PATHOLOGIST</div>
+        </div>
+      </div>
+
+      <!-- Form Footer Identifier -->
+      <div class="slip-footer-code">IHSC Form No. 003 Rev.02/ 24MAY14</div>
+    </div>
+  </div>
+</body>
+
+</html>

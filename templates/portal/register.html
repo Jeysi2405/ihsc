@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Registration Portal - International Health Screening Corporation</title>
+  <!-- Website Tab Favicon: Enhanced Round IHSC Logo -->
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32x32.png') }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/favicon-192x192.png') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.6">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/low-spec-theme.css') }}?v=2.4">
+  <style>
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--color-bg);
+      background-image: radial-gradient(at 10% 15%, rgba(30, 99, 184, 0.08) 0px, transparent 55%), radial-gradient(at 85% 10%, rgba(11, 111, 153, 0.07) 0px, transparent 50%), radial-gradient(at 50% 85%, rgba(232, 241, 251, 0.8) 0px, transparent 65%);
+      color: var(--slate-900);
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: max(2rem, env(safe-area-inset-top, 0px)) max(1.25rem, env(safe-area-inset-right, 0px)) max(2.5rem, env(safe-area-inset-bottom, 0px)) max(1.25rem, env(safe-area-inset-left, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .portal-card {
+      padding: 2.25rem 2rem;
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border-color) !important;
+    }
+    .portal-form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .portal-form-group label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--slate-700);
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+    .portal-form-group .form-control {
+      padding: 0.75rem 0.95rem;
+      font-size: 0.9rem;
+      background-color: var(--color-primary-light);
+      border-radius: var(--radius-sm);
+      min-height: 44px;
+      border: none !important;
+      box-shadow: var(--glass-inner-shadow);
+      color: var(--color-text);
+      transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .portal-form-group .form-control:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      box-shadow: var(--focus-ring);
+    }
+    .portal-form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+    .portal-form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+    .portal-section-header {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--primary-700);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 1.25rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .portal-divider {
+      border: none;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      margin: 1.75rem 0 1.5rem 0;
+    }
+    .portal-submit-btn {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.5rem;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-top: 1.75rem;
+      min-height: 48px;
+      background-color: var(--color-primary);
+      color: #FFFFFF;
+      border: none !important;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 14px rgba(30, 99, 184, 0.25);
+      cursor: pointer;
+      transition: background-color var(--transition-fast), transform var(--transition-fast);
+    }
+    .portal-submit-btn:hover {
+      background-color: var(--color-primary-dark);
+      transform: translateY(-1px);
+    }
+    @media (min-width: 768px) {
+      .portal-form-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .portal-form-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .portal-card {
+      padding: 2.25rem 2rem;
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border-color) !important;
+    }
+    }
+    @media (max-width: 640px) {
+      .portal-card {
+      padding: 2.25rem 2rem;
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border-color) !important;
+    }
+      .portal-form-grid-3,
+      .portal-form-grid-2 {
+        gap: 1.15rem;
+        margin-bottom: 1.15rem;
+      }
+      .form-control, select.form-control, input.form-control {
+        font-size: 16px !important;
+        min-height: 46px;
+      }
+      .btn {
+        min-height: 46px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div style="width: 100%; max-width: 820px; margin: 0 auto;">
+
+    <!-- Portal Header Banner -->
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <span
+        style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; background: var(--primary-600); color: white; padding: 0.25rem 0.75rem; border-radius: var(--radius-xs); text-transform: uppercase; letter-spacing: 0.06em; display: inline-block; margin-bottom: 0.75rem;">IHSC Patient Portal</span>
+      <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--slate-900); margin-bottom: 0.35rem; letter-spacing: -0.02em;">International Health Screening Corporation</h1>
+      <p style="font-size: 0.92rem; color: var(--slate-500);">Pre-Employment Medical Examination (PEME) Online Self-Registration</p>
+    </div>
+
+  <!-- Flash Notification Stack -->
+  <div class="global-flash-container" id="globalFlashContainer" aria-live="polite">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="saas-toast {{ category }}" role="alert" data-category="{{ category }}">
+      <div class="saas-toast-content">
+        {% if category == 'success' %}
+        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+        {% elif category in ['danger', 'error'] %}
+        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+        </svg>
+        {% elif category == 'warning' %}
+        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+        </svg>
+        {% else %}
+        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+        </svg>
+        {% endif %}
+        <span class="saas-toast-text">{{ message }}</span>
+      </div>
+      <button type="button" class="saas-toast-close" onclick="dismissToast(this)" aria-label="Dismiss notification">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="flash-progress-bar"></div>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+  </div>
+  <script>
+    (function () {
+      window.dismissToast = function (el) {
+        if (!el) return;
+        var toast = el.closest ? el.closest('.saas-toast') : el;
+        if (!toast || toast.dataset.dismissing === 'true') return;
+        toast.dataset.dismissing = 'true';
+        toast.style.setProperty('animation', 'none', 'important');
+        toast.style.setProperty('transition', 'opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)', 'important');
+        toast.style.setProperty('opacity', '0', 'important');
+        toast.style.setProperty('transform', 'translateY(-16px) scale(0.95)', 'important');
+        toast.style.setProperty('pointer-events', 'none', 'important');
+        setTimeout(function () {
+          try { toast.remove(); } catch (e) {
+            if (toast.parentElement) toast.parentElement.removeChild(toast);
+          }
+        }, 260);
+      };
+
+      function scheduleDismiss() {
+        document.querySelectorAll('.saas-toast').forEach(function (toast) {
+          if (toast.dataset.autoDismissSet) return;
+          toast.dataset.autoDismissSet = 'true';
+          var timer = setTimeout(function () {
+            window.dismissToast(toast);
+          }, 3500);
+          var maxTimer = setTimeout(function () {
+            window.dismissToast(toast);
+          }, 6500);
+          toast.addEventListener('click', function () {
+            clearTimeout(timer);
+            clearTimeout(maxTimer);
+            window.dismissToast(toast);
+          });
+          toast.addEventListener('mouseenter', function () {
+            clearTimeout(timer);
+          });
+          toast.addEventListener('mouseleave', function () {
+            if (toast.dataset.dismissing !== 'true') {
+              timer = setTimeout(function () {
+                window.dismissToast(toast);
+              }, 1000);
+            }
+          });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', scheduleDismiss);
+      } else {
+        scheduleDismiss();
+      }
+      scheduleDismiss();
+    })();
+  </script>
+
+    <!-- Registration Form Card -->
+    <div class="card portal-card">
+      <div class="card-header" style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+        <div class="card-header-title-group">
+          <h2 class="card-title" style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem;">Patient Personal & Employment Information</h2>
+          <p class="card-subtitle" style="font-size: 0.85rem; color: var(--slate-500); margin: 0;">Please ensure all required information matches your official passport or government ID.</p>
+        </div>
+      </div>
+
+      <form action="{{ url_for('portal.register') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- Personal Name Section -->
+        <div class="portal-form-grid-3">
+          <div class="portal-form-group">
+            <label for="first_name">First Name *</label>
+            <input type="text" id="first_name" name="first_name" class="form-control" placeholder="Given Name" required>
+          </div>
+          <div class="portal-form-group">
+            <label for="middle_name">Middle Name</label>
+            <input type="text" id="middle_name" name="middle_name" class="form-control" placeholder="Middle Name">
+          </div>
+          <div class="portal-form-group">
+            <label for="last_name">Last Name *</label>
+            <input type="text" id="last_name" name="last_name" class="form-control" placeholder="Surname" required>
+          </div>
+        </div>
+
+        <!-- Demographics & Passport Section -->
+        <div class="portal-form-grid-3">
+          <div class="portal-form-group">
+            <label for="gender">Gender *</label>
+            <select id="gender" name="gender" class="form-control" required>
+              <option value="">-- Select Gender --</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="portal-form-group">
+            <label for="dob">Date of Birth *</label>
+            <input type="date" id="dob" name="dob" class="form-control" required>
+          </div>
+          <div class="portal-form-group">
+            <label for="passport_number">Passport Number</label>
+            <input type="text" id="passport_number" name="passport_number" class="form-control"
+              placeholder="e.g. P1234567B">
+          </div>
+        </div>
+
+        <hr class="portal-divider">
+
+        <!-- Employment & Agency Section -->
+        <h3 class="portal-section-header">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          <span>Agency & Medical Examination Assignment</span>
+        </h3>
+
+        <div class="portal-form-grid-2">
+          <div class="portal-form-group">
+            <label for="agency_id">Recruitment Agency *</label>
+            <select id="agency_id" name="agency_id" class="form-control" required>
+              <option value="">-- Select Agency --</option>
+              {% for a in agencies %}
+              <option value="{{ a.id }}">{{ a.agency_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="portal-form-group">
+            <label for="package_id">Medical Package *</label>
+            <select id="package_id" name="package_id" class="form-control" required>
+              <option value="">-- Select Package --</option>
+              {% for p in packages %}
+              <option value="{{ p.id }}">{{ p.package_name }} (₱ {{ "%.2f"|format(p.price) }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="portal-form-grid-2">
+          <div class="portal-form-group">
+            <label for="destination_country">Destination Country *</label>
+            <input type="text" id="destination_country" name="destination_country" class="form-control"
+              placeholder="e.g. Saudi Arabia, Japan, Worldwide" required>
+          </div>
+          <div class="portal-form-group">
+            <label for="employer">Principal / Employer *</label>
+            <input type="text" id="employer" name="employer" class="form-control" placeholder="e.g. Gulf Marine Lines"
+              required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg portal-submit-btn">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Submit Self Registration</span>
+        </button>
+      </form>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=2.4"></script>
+</body>
+
+</html>
