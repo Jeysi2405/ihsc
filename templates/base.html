@@ -1,606 +1,919 @@
 <!DOCTYPE html>
+
 <html lang="en" data-theme="{% if request.blueprint == 'admin' or (request.path and request.path.startswith('/admin')) %}dark{% else %}light{% endif %}">
 
+
+
 <head>
+
   <meta charset="UTF-8">
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <meta name="theme-color" content="#1E63B8">
+
   <meta name="csrf-token" content="{{ csrf_token() }}">
+
   <title>{% block title %}International Health Screening Corporation{% endblock %}</title>
 
+
+
   <!-- Website Tab Favicon: Enhanced Round IHSC Logo -->
+
   <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32x32.png') }}">
+
   <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/favicon-192x192.png') }}">
+
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}">
+
   <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
 
 
+
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.7">
+
   <link rel="stylesheet" href="{{ url_for('static', filename='css/low-spec-theme.css') }}?v=2.4">
+
   {% block extra_css %}{% endblock %}
 
+
+
   <!-- Theme Initialization: one unified light theme across every portal -->
+
   <script>
+
     document.documentElement.setAttribute('data-theme', 'light');
+
   </script>
+
 </head>
 
+
+
 <body>
+
   <!-- Global Flash Notification Stack -->
+
   <div class="global-flash-container" id="globalFlashContainer" aria-live="polite">
+
     {% with messages = get_flashed_messages(with_categories=true) %}
+
     {% if messages %}
+
     {% for category, message in messages %}
+
     <div class="saas-toast {{ category }}" role="alert" data-category="{{ category }}">
+
       <div class="saas-toast-content">
+
         {% if category == 'success' %}
+
         <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
           <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+
         </svg>
+
         {% elif category in ['danger', 'error'] %}
+
         <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
           <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+
         </svg>
+
         {% elif category == 'warning' %}
+
         <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
           <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+
         </svg>
+
         {% else %}
+
         <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
           <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+
         </svg>
+
         {% endif %}
+
         <span class="saas-toast-text">{{ message }}</span>
+
       </div>
+
       <button type="button" class="saas-toast-close" onclick="dismissToast(this)" aria-label="Dismiss notification">
+
         <svg class="material-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+
           <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+
         </svg>
+
       </button>
+
       <div class="flash-progress-bar"></div>
+
     </div>
+
     {% endfor %}
+
     {% endif %}
+
     {% endwith %}
+
   </div>
+
   <script>
+
     (function () {
+
       window.dismissToast = function (el) {
+
         if (!el) return;
+
         var toast = el.closest ? el.closest('.saas-toast') : el;
+
         if (!toast || toast.dataset.dismissing === 'true') return;
+
         toast.dataset.dismissing = 'true';
+
         toast.style.setProperty('animation', 'none', 'important');
+
         toast.style.setProperty('transition', 'opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)', 'important');
+
         toast.style.setProperty('opacity', '0', 'important');
+
         toast.style.setProperty('transform', 'translateY(-16px) scale(0.95)', 'important');
+
         toast.style.setProperty('pointer-events', 'none', 'important');
+
         setTimeout(function () {
+
           try { toast.remove(); } catch (e) {
+
             if (toast.parentElement) toast.parentElement.removeChild(toast);
+
           }
+
         }, 260);
+
       };
 
+
+
       function scheduleDismiss() {
+
         document.querySelectorAll('.saas-toast').forEach(function (toast) {
+
           if (toast.dataset.autoDismissSet) return;
+
           toast.dataset.autoDismissSet = 'true';
+
           var timer = setTimeout(function () {
+
             window.dismissToast(toast);
+
           }, 3500);
+
           var maxTimer = setTimeout(function () {
+
             window.dismissToast(toast);
+
           }, 6500);
+
           toast.addEventListener('click', function () {
+
             clearTimeout(timer);
+
             clearTimeout(maxTimer);
+
             window.dismissToast(toast);
+
           });
+
           toast.addEventListener('mouseenter', function () {
+
             clearTimeout(timer);
+
           });
+
           toast.addEventListener('mouseleave', function () {
+
             if (toast.dataset.dismissing !== 'true') {
+
               timer = setTimeout(function () {
+
                 window.dismissToast(toast);
+
               }, 1000);
+
             }
+
           });
+
         });
+
       }
+
+
 
       if (document.readyState === 'loading') {
+
         document.addEventListener('DOMContentLoaded', scheduleDismiss);
+
       } else {
+
         scheduleDismiss();
+
       }
+
       scheduleDismiss();
+
     })();
+
   </script>
 
+
+
   {% if current_user %}
+
   <div class="app-layout" id="appLayout">
+
     <script>
+
       if (localStorage.getItem("ihsc_sidebar_rail") === "true" && window.innerWidth >= 992) {
+
         document.getElementById("appLayout").classList.add("rail-mode");
+
       }
+
     </script>
+
     <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar()"></div>
 
+
+
     <!-- Sidebar Navigation -->
+
     <aside class="app-sidebar" id="appSidebar" aria-label="Main Navigation">
+
       <div class="sidebar-header">
-        <a href="{{ url_for('dashboard') }}" class="sidebar-brand-link" aria-label="Go to Dashboard">
+
+        <a href="{{ get_role_landing_url(current_user.role_name) if current_user else url_for('dashboard') }}" class="sidebar-brand-link" aria-label="Go to Home">
+
           <img src="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}" alt="IHSC Logo" class="sidebar-brand-logo">
+
           <div class="brand-text-group">
+
             <span class="brand-title-em">INTERNATIONAL HEALTH</span>
+
             <span class="brand-subtitle-em">SCREENING CORPORATION</span>
+
           </div>
+
         </a>
-        <button type="button" class="sidebar-collapse-toggle" onclick="toggleDesktopSidebar()" aria-label="Toggle navigation rail" title="Toggle Sidebar (Ctrl+B)">
-          <svg class="material-icon collapse-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
-          </svg>
-        </button>
+
         <button type="button" class="sidebar-close-mobile" onclick="toggleMobileSidebar()" aria-label="Close navigation">
+
           <svg class="material-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+
             <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+
           </svg>
+
         </button>
+
       </div>
 
+
+
       <nav class="sidebar-nav" aria-label="Clinic Navigation Modules">
-        <div class="nav-group">
-          <div class="nav-group-label">Core Modules</div>
-          <ul class="nav-list">
+
+        <ul class="nav-list">
+
+            {% if current_user.role_name == 'Administrator' %}
+
             <li class="nav-item-wrapper">
+
               <a href="{{ url_for('dashboard') }}"
+
                 class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}
+
                 data-tooltip="Dashboard">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+
                 </svg>
+
                 <span class="nav-label">Dashboard</span>
+
               </a>
+
             </li>
 
-            {% if current_user.role_name == 'Receptionist' %}
-            <li class="nav-item-wrapper">
-              <a href="{{ url_for('reception.dashboard') }}"
-                class="nav-item {% if request.endpoint and request.endpoint.startswith('reception') %}active{% endif %}"
-                data-tooltip="Reception Queue">
-                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm0 4c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 12H6v-1.4c0-2 4-3.1 6-3.1s6 1.1 6 3.1V19z"/>
-                </svg>
-                <span class="nav-label">Reception Queue</span>
-              </a>
-            </li>
             {% endif %}
 
+
+
             {% if current_user.role_name in ['Cashier', 'Administrator', 'General Manager'] %}
+
             <li class="nav-item-wrapper">
               <a href="{{ url_for('billing.dashboard') }}"
-                class="nav-item {% if request.endpoint and request.endpoint.startswith('billing') %}active{% endif %}"
-                data-tooltip="Billing & Payments">
+                class="nav-item {% if request.endpoint == 'billing.dashboard' or request.endpoint == 'billing.process_payment' or request.endpoint == 'billing.receipt' %}active{% endif %}"
+                data-tooltip="Billing & Cashier">
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-9-1c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-6v11c0 1.1-.9 2-2 2H4v-2h17V7h2z"/>
                 </svg>
-                <span class="nav-label">Billing & Payments</span>
+                <span class="nav-label">Billing & Cashier</span>
               </a>
             </li>
-            {% endif %}
+
+            <li class="nav-item-wrapper">
+              <a href="{{ url_for('billing.intake') }}"
+                class="nav-item {% if request.endpoint == 'billing.intake' %}active{% endif %}"
+                data-tooltip="Patient Intake">
+                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm0 4c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 12H6v-1.4c0-2 4-3.1 6-3.1s6 1.1 6 3.1V19z"/>
+                </svg>
+                <span class="nav-label">Patient Intake</span>
+              </a>
+            </li>
+
+            <li class="nav-item-wrapper">
+              <a href="{{ url_for('billing.verified') }}"
+                class="nav-item {% if request.endpoint == 'billing.verified' %}active{% endif %}"
+                data-tooltip="Verified Patients">
+                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+                <span class="nav-label">Verified Patients</span>
+              </a>
+            </li>
+
+{% endif %}
+
+
 
             {% if current_user.role_name in ['Lab Tech', 'Physician'] %}
+
             <li class="nav-item-wrapper">
+
               <a href="{{ url_for('station.lab_queue') }}"
+
                 class="nav-item {% if request.endpoint and 'lab' in request.endpoint %}active{% endif %}">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M20.8 18.4L15 9.2V5h1c.55 0 1-.45 1-1s-.45-1-1-1H8c-.55 0-1 .45-1 1s.45 1 1 1h1v4.2l-5.8 9.2C3.5 20.5 4.9 22 6.5 22h11c1.6 0 3-1.5 2.3-3.6zM7.2 17l3.8-6V5h2v6l3.8 6H7.2z"/>
+
                 </svg>
+
                 <span class="nav-label">Laboratory</span>
+
               </a>
+
             </li>
+
             {% endif %}
+
+
 
             {% if current_user.role_name == 'X-ray Staff' %}
+
             <li class="nav-item-wrapper">
+
               <a href="{{ url_for('station.station_queue', station_code='XRAY') }}"
+
                 class="nav-item {% if request.args.get('station_code') == 'XRAY' or (request.endpoint and 'xray' in request.endpoint) %}active{% endif %}">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h12c.55 0 1 .45 1 1v12c0 .55-.45 1-1 1zm-7-2h2v-4h3l-4-5-4 5h3z"/>
+
                 </svg>
+
                 <span class="nav-label">X-Ray</span>
+
               </a>
+
             </li>
+
             {% endif %}
+
+
 
             {% if current_user.role_name in ['Optical Staff', 'Optometrist'] %}
+
             <li class="nav-item-wrapper">
+
               <a href="{{ url_for('station.station_queue', station_code='OPTICAL') }}"
+
                 class="nav-item {% if request.args.get('station_code') == 'OPTICAL' or (request.endpoint and 'optical' in request.endpoint) %}active{% endif %}">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+
                 </svg>
+
                 <span class="nav-label">Optical</span>
+
               </a>
+
             </li>
+
             {% endif %}
+
+
 
             {% if current_user.role_name in ['Vital Signs Staff', 'Nurse'] %}
+
             <li class="nav-item-wrapper">
+
               <a href="{{ url_for('station.station_queue', station_code='VITALS') }}"
+
                 class="nav-item {% if request.args.get('station_code') == 'VITALS' or (request.endpoint and 'vitals' in request.endpoint) %}active{% endif %}">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M19.5 3h-15C3.1 3 2 4.1 2 5.5v13C2 19.9 3.1 21 4.5 21h15c1.4 0 2.5-1.1 2.5-2.5v-13C22 4.1 20.9 3 19.5 3zm-6.2 13.5l-2.6-4.9-1.4 2.8c-.2.4-.6.6-1 .6H5v-2h2.5l2.1-4.2c.3-.5.9-.6 1.4-.3.2.1.3.3.4.5l2.4 4.6 1.8-2.7c.3-.4.8-.6 1.3-.4.2.1.4.2.5.4l1.6 3.3H20v2h-3c-.4 0-.8-.2-1-.6l-1.3-2.7-1.4 2z"/>
+
                 </svg>
+
                 <span class="nav-label">Vital Signs</span>
+
               </a>
+
             </li>
+
             {% endif %}
+
+
 
             {% if current_user.role_name == 'ECG Staff' %}
+
             <li class="nav-item-wrapper">
+
               <a href="{{ url_for('station.station_queue', station_code='ECG') }}"
+
                 class="nav-item {% if request.args.get('station_code') == 'ECG' or (request.endpoint and 'ecg' in request.endpoint) %}active{% endif %}">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/>
+
                 </svg>
+
                 <span class="nav-label">ECG</span>
+
               </a>
+
             </li>
+
             {% endif %}
+
+
 
             {% if current_user.role_name == 'Audiometry Staff' %}
+
             <li class="nav-item-wrapper">
+
               <a href="{{ url_for('station.station_queue', station_code='AUDIO') }}"
+
                 class="nav-item {% if request.args.get('station_code') == 'AUDIO' or (request.endpoint and 'audio' in request.endpoint) %}active{% endif %}">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M17 20c-.29 0-.56-.06-.76-.15-.71-.37-1.21-.88-1.71-2.38-.51-1.56-1.47-2.29-2.39-3-.79-.61-1.61-1.24-2.32-2.53C9.29 10.98 9 9.93 9 9c0-2.8 2.2-5 5-5s5 2.2 5 5h2c0-3.9-3.1-7-7-7s-7 3.1-7 7c0 1.26.38 2.65 1.07 3.9.91 1.65 1.98 2.48 2.85 3.15.81.62 1.42 1.1 1.7 1.96.61 1.83 1.41 2.76 2.63 3.39.69.35 1.46.52 2.25.52 1.66 0 3-1.34 3-3v-2c0-.55-.45-1-1-1h-1.5v3c0 .55-.45 1-1 1zm-4-11c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2z"/>
+
                 </svg>
+
                 <span class="nav-label">Audiometry</span>
+
               </a>
+
             </li>
+
             {% endif %}
 
+
+
             {% if current_user.role_name in ['Dentist', 'Dental Staff'] %}
+
             <li class="nav-item-wrapper">
+
               <a href="{{ url_for('station.station_queue', station_code='DENTAL') }}"
+
                 class="nav-item {% if request.args.get('station_code') == 'DENTAL' or (request.endpoint and 'dental' in request.endpoint) %}active{% endif %}">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/>
+
                 </svg>
+
                 <span class="nav-label">Dental</span>
+
               </a>
+
             </li>
+
             {% endif %}
+
+
 
             {% if current_user.role_name in ['Physician', 'Physical Exam Staff'] %}
+
             <li class="nav-item-wrapper">
+
               <a href="{{ url_for('station.station_queue', station_code='PE') }}"
+
                 class="nav-item {% if request.args.get('station_code') in ['PE', 'PHYSICAL'] or (request.endpoint and 'physical' in request.endpoint) %}active{% endif %}">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+
                 </svg>
+
                 <span class="nav-label">Physical Exam</span>
+
               </a>
+
             </li>
+
             {% endif %}
+
+
 
             {% if current_user.role_name == 'Physician' %}
+
             <li class="nav-item-wrapper">
+
               <a href="{{ url_for('physician.queue') }}"
+
                 class="nav-item {% if request.endpoint and request.endpoint.startswith('physician') %}active{% endif %}">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+
                 </svg>
+
                 <span class="nav-label">Doctor Review</span>
+
               </a>
+
             </li>
+
             {% endif %}
 
+
+
             {% if current_user.role_name in ['Psychologist', 'Psychology Staff'] %}
+
             <li class="nav-item-wrapper">
+
               <a href="{{ url_for('station.station_queue', station_code='PSYCH') }}"
+
                 class="nav-item {% if request.args.get('station_code') in ['PSYCH', 'PSYCHOLOGY'] or (request.endpoint and 'psych' in request.endpoint) %}active{% endif %}">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M9 14c1.66 0 2.99-1.34 2.99-3S10.66 8 9 8s-3 1.34-3 3 1.34 3 3 3zm3-10C6.48 4 2 8.48 2 14s4.48 10 10 10 10-4.48 10-10S17.52 4 12 4zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3-10c1.66 0 2.99-1.34 2.99-3S16.66 8 15 8s-3 1.34-3 3 1.34 3 3 3zm-3 5.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/>
+
                 </svg>
+
                 <span class="nav-label">Psychology</span>
+
               </a>
+
             </li>
+
             {% endif %}
+
+
 
             <!-- Reference Ranges Link para sa mga Kaugnay na Staff -->
+
             {% if current_user.role_name in ['Lab Tech', 'Physician', 'Vital Signs Staff', 'Nurse', 'Optical Staff', 'Optometrist', 'Audiometry Staff'] %}
+
             <li class="nav-item-wrapper">
+
               <a href="{{ url_for('admin.reference_ranges') }}"
+
                 class="nav-item {% if request.endpoint == 'admin.reference_ranges' %}active{% endif %}">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/>
+
                 </svg>
+
                 <span class="nav-label">Reference Ranges</span>
+
               </a>
+
             </li>
+
             {% endif %}
 
-            <!-- ==========================================================
-                 Upcoming Station Capabilities (Future Updates Preview)
-                 ========================================================== -->
-            {% if current_user.role_name == 'Receptionist' %}
-            <li class="nav-item-wrapper">
-              <a href="#" class="nav-item nav-item-future" data-feature="Biometric Fingerprint & Smart Card Check-in" data-station="Reception" title="Unavailable - Coming in Next Update">
-                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M17.81 4.47c-.08 0-.16-.02-.23-.06C15.66 3.42 14 3 12.01 3c-1.98 0-3.86.47-5.57 1.41-.24.13-.54.04-.68-.2-.13-.24-.04-.55.2-.68C7.82 2.52 9.86 2 12.01 2c2.13 0 3.99.47 6.03 1.52.25.13.34.43.21.67-.09.18-.26.28-.44.28zM3.5 9.72c-.1 0-.2-.03-.29-.09-.23-.16-.28-.47-.12-.7.99-1.4 2.25-2.5 3.75-3.27C9.98 4.04 14 4.03 17.15 5.65c1.5.77 2.76 1.86 3.75 3.25.16.22.11.54-.12.7-.23.16-.54.11-.7-.12-.9-1.26-2.04-2.25-3.39-2.94-2.87-1.47-6.54-1.47-9.4 0-1.36.7-2.5 1.7-3.4 2.96-.08.14-.23.22-.39.22zm6.25 12.07c-.13 0-.26-.05-.35-.15-.87-.87-1.34-1.43-2.01-2.64-.69-1.23-1.05-2.73-1.05-4.34 0-2.97 2.54-5.39 5.66-5.39s5.66 2.42 5.66 5.39c0 .28-.22.5-.5.5s-.5-.22-.5-.5c0-2.42-2.09-4.39-4.66-4.39-2.57 0-4.66 1.97-4.66 4.39 0 1.44.32 2.77.93 3.85.64 1.15 1.08 1.64 1.85 2.42.19.2.19.51 0 .71-.11.1-.24.16-.38.16zm8.25-4.29c-.19 0-.37-.1-.46-.28-.58-1.21-.88-2.31-.88-3.84 0-1.4-.41-2.62-1.23-3.64-.81-1.02-1.95-1.63-3.29-1.74-.28-.02-.48-.27-.46-.55.02-.28.27-.48.55-.46 1.62.13 3.01.87 3.99 2.1.99 1.23 1.49 2.7 1.49 4.29 0 1.66.33 2.92.99 4.3.12.26.01.56-.24.68-.09.07-.17.1-.26.1z"/>
-                </svg>
-                <span class="nav-label">Biometric Check-in</span>
-                <span class="nav-badge-future">Coming Soon</span>
-              </a>
-            </li>
-            {% endif %}
+          
 
-            {% if current_user.role_name == 'Cashier' %}
             <li class="nav-item-wrapper">
-              <a href="#" class="nav-item nav-item-future" data-feature="Direct BIR Electronic Invoicing (EIS) POS API" data-station="Cashier" title="Unavailable - Coming in Next Update">
-                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19.5 3.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM19 19c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14h0zM9 7h6v2H9V7zm6 4H9v2h6v-2zm-6 4h4v2H9v-2z"/>
-                </svg>
-                <span class="nav-label">BIR E-Invoicing</span>
-                <span class="nav-badge-future">Coming Soon</span>
-              </a>
-            </li>
-            {% endif %}
 
-            {% if current_user.role_name == 'Lab Tech' %}
-            <li class="nav-item-wrapper">
-              <a href="#" class="nav-item nav-item-future" data-feature="LIS Direct Analyzer Telemetry Integration" data-station="Laboratory" title="Unavailable - Coming in Next Update">
-                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
-                </svg>
-                <span class="nav-label">LIS Auto-Telemetry</span>
-                <span class="nav-badge-future">Coming Soon</span>
-              </a>
-            </li>
-            {% endif %}
-
-            {% if current_user.role_name == 'X-ray Staff' %}
-            <li class="nav-item-wrapper">
-              <a href="#" class="nav-item nav-item-future" data-feature="DICOM Cloud PACS & AI Cadence Viewer" data-station="X-Ray" title="Unavailable - Coming in Next Update">
-                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
-                </svg>
-                <span class="nav-label">DICOM Cloud PACS</span>
-                <span class="nav-badge-future">Coming Soon</span>
-              </a>
-            </li>
-            {% endif %}
-
-            {% if current_user.role_name in ['Optical Staff', 'Optometrist'] %}
-            <li class="nav-item-wrapper">
-              <a href="#" class="nav-item nav-item-future" data-feature="Automated Phoropter & Digital Fundus Sync" data-station="Optical" title="Unavailable - Coming in Next Update">
-                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
-                </svg>
-                <span class="nav-label">Digital Phoropter</span>
-                <span class="nav-badge-future">Coming Soon</span>
-              </a>
-            </li>
-            {% endif %}
-
-            {% if current_user.role_name in ['Vital Signs Staff', 'Nurse'] %}
-            <li class="nav-item-wrapper">
-              <a href="#" class="nav-item nav-item-future" data-feature="Bluetooth Sphygmomanometer & Oximeter Auto-Sync" data-station="Vital Signs" title="Unavailable - Coming in Next Update">
-                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/>
-                </svg>
-                <span class="nav-label">Device Wireless Sync</span>
-                <span class="nav-badge-future">Coming Soon</span>
-              </a>
-            </li>
-            {% endif %}
-
-            {% if current_user.role_name == 'ECG Staff' %}
-            <li class="nav-item-wrapper">
-              <a href="#" class="nav-item nav-item-future" data-feature="12-Lead AI Rhythm & Waveform Analysis" data-station="ECG" title="Unavailable - Coming in Next Update">
-                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19.5 3h-15C3.1 3 2 4.1 2 5.5v13C2 19.9 3.1 21 4.5 21h15c1.4 0 2.5-1.1 2.5-2.5v-13C22 4.1 20.9 3 19.5 3zm-6.2 13.5l-2.6-4.9-1.4 2.8c-.2.4-.6.6-1 .6H5v-2h2.5l2.1-4.2c.3-.5.9-.6 1.4-.3.2.1.3.3.4.5l2.4 4.6 1.8-2.7c.3-.4.8-.6 1.3-.4.2.1.4.2.5.4l1.6 3.3H20v2h-3c-.4 0-.8-.2-1-.6l-1.3-2.7-1.4 2z"/>
-                </svg>
-                <span class="nav-label">12-Lead AI Rhythm</span>
-                <span class="nav-badge-future">Coming Soon</span>
-              </a>
-            </li>
-            {% endif %}
-
-            {% if current_user.role_name == 'Audiometry Staff' %}
-            <li class="nav-item-wrapper">
-              <a href="#" class="nav-item nav-item-future" data-feature="Automated Pure-Tone Audiogram Calibration" data-station="Audiometry" title="Unavailable - Coming in Next Update">
-                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z"/>
-                </svg>
-                <span class="nav-label">Auto-Audiogram Gen</span>
-                <span class="nav-badge-future">Coming Soon</span>
-              </a>
-            </li>
-            {% endif %}
-
-            {% if current_user.role_name in ['Dentist', 'Dental Staff'] %}
-            <li class="nav-item-wrapper">
-              <a href="#" class="nav-item nav-item-future" data-feature="Intraoral 3D Imaging & AI Periodontal Scanner" data-station="Dental" title="Unavailable - Coming in Next Update">
-                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19 12h-2v3h-3v2h5v-5zM7 9h3V7H5v5h2V9zm14-6H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16.01H3V4.99h18v14.02z"/>
-                </svg>
-                <span class="nav-label">3D Intraoral Scanner</span>
-                <span class="nav-badge-future">Coming Soon</span>
-              </a>
-            </li>
-            {% endif %}
-
-            {% if current_user.role_name == 'Physician' %}
-            <li class="nav-item-wrapper">
-              <a href="#" class="nav-item nav-item-future" data-feature="Clinical AI Differential & Cross-Station Anomaly Radar" data-station="Physician" title="Unavailable - Coming in Next Update">
-                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm0-14c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm1-4.73V7h-2v4.27c-.6.34-1 1-1 1.73 0 1.1.9 2 2 2s2-.9 2-2c0-.73-.4-1.39-1-1.73z"/>
-                </svg>
-                <span class="nav-label">AI Diagnostic Radar</span>
-                <span class="nav-badge-future">Coming Soon</span>
-              </a>
-            </li>
-            {% endif %}
-
-            {% if current_user.role_name in ['Psychologist', 'Psychology Staff'] %}
-            <li class="nav-item-wrapper">
-              <a href="#" class="nav-item nav-item-future" data-feature="Computerized Psychometric Diagnostic Battery" data-station="Psychology" title="Unavailable - Coming in Next Update">
-                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z"/>
-                </svg>
-                <span class="nav-label">Digital Psych Battery</span>
-                <span class="nav-badge-future">Coming Soon</span>
-              </a>
-            </li>
-            {% endif %}
-          </ul>
-        </div>
-
-        {% if current_user.role_name in ['Medical Records', 'Administrator', 'General Manager'] %}
-        <div class="nav-group">
-          <div class="nav-group-label">Administration</div>
-          <ul class="nav-list">
-            <li class="nav-item-wrapper">
               <a href="{{ url_for('records.queue') }}"
+
                 class="nav-item {% if request.endpoint and request.endpoint.startswith('records') %}active{% endif %}"
+
                 data-tooltip="Medical Records">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5 3c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm4 8h-8v-1c0-1.33 2.67-2 4-2s4 .67 4 2v1z"/>
+
                 </svg>
+
                 <span class="nav-label">Medical Records</span>
+
               </a>
+
             </li>
+
+
 
             {% if current_user.role_name in ['Administrator', 'General Manager'] %}
+
             <li class="nav-item-wrapper">
+
               <a href="{{ url_for('reports.dashboard') }}"
+
                 class="nav-item {% if request.endpoint and request.endpoint.startswith('reports') %}active{% endif %}"
+
                 data-tooltip="Executive Reports">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
                   <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-5h2v5zm4 0h-2v-3h2v3zm0-5h-2v-2h2v2zm4 5h-2V7h2v10z"/>
+
                 </svg>
+
                 <span class="nav-label">Executive Reports</span>
+
               </a>
+
             </li>
+
             {% endif %}
+
+
 
             {% if current_user.role_name == 'Administrator' %}
-            <li class="nav-item-wrapper">
-              <a href="{{ url_for('admin.index') }}"
-                class="nav-item {% if request.endpoint == 'admin.index' %}active{% endif %}"
-                data-tooltip="Admin Control">
-                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
-                </svg>
-                <span class="nav-label">Admin Control</span>
-              </a>
-            </li>
 
             <li class="nav-item-wrapper">
-              <a href="{{ url_for('admin.audit_logs') }}"
-                class="nav-item {% if request.endpoint == 'admin.audit_logs' %}active{% endif %}"
-                data-tooltip="System Logs">
+
+              <a href="{{ url_for('admin.index') }}"
+
+                class="nav-item {% if request.endpoint == 'admin.index' %}active{% endif %}"
+
+                data-tooltip="Admin Control">
+
                 <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+
+                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+
                 </svg>
-                <span class="nav-label">System Logs</span>
+
+                <span class="nav-label">Admin Control</span>
+
               </a>
+
             </li>
+
+
+
+            <li class="nav-item-wrapper">
+
+              <a href="{{ url_for('admin.audit_logs') }}"
+
+                class="nav-item {% if request.endpoint == 'admin.audit_logs' %}active{% endif %}"
+
+                data-tooltip="System Logs">
+
+                <svg class="nav-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
+                  <path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+
+                </svg>
+
+                <span class="nav-label">System Logs</span>
+
+              </a>
+
+            </li>
+
             {% endif %}
 
+
+
             </ul>
-        </div>
-        {% endif %}
       </nav>
 
-      <!-- Sidebar Footer: Prominent Live Clock & Date at Bottom Left -->
+
+
+      <!-- Sidebar Footer: Staff Role & Logout at Bottom Left -->
+
       <div class="sidebar-footer">
-        <div class="sidebar-clock-container">
-          <span class="sidebar-clock-time" id="sidebarLiveTime">--:--:--</span>
-          <span class="sidebar-clock-date" id="sidebarLiveDate">---</span>
-        </div>
-      </div>
-    </aside>
 
-    <!-- Main Workspace Area -->
-    <div class="app-main-wrapper">
-      <header class="top-header">
-        <div class="top-header-left">
-          <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Open menu">
-            <svg class="material-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
-            </svg>
-          </button>
+        <div class="sidebar-user-block">
 
-          <button type="button" class="desktop-rail-btn" onclick="toggleDesktopSidebar()" aria-label="Toggle navigation rail" title="Toggle Sidebar (Ctrl+B)">
-            <svg class="material-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
-            </svg>
-          </button>
+          <div class="sidebar-user-info">
 
-          <nav class="app-breadcrumbs" aria-label="Breadcrumb">
-            {% block breadcrumbs %}{% endblock %}
-          </nav>
-        </div>
+            <span class="sidebar-user-avatar" title="User Profile">
 
-        <div class="top-header-right">
-          <div class="user-profile-menu">
-            <div class="user-profile-pill">
-              <span class="user-avatar-badge" aria-hidden="true">{{ (current_user.full_name or 'U')[0] }}</span>
-              <div class="user-meta-text">
-                <span class="user-name">{{ current_user.full_name }}</span>
-                <span class="user-role-sub">{{ current_user.role_name }}</span>
-              </div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+
+                  <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+
+                </svg>
+
+              </span>
+
+            <div class="sidebar-user-details">
+
+              <span class="sidebar-user-role" style="font-size: 0.95rem; font-weight: 700; color: #ffffff;">{{ current_user.role_name }}</span>
+
             </div>
 
-            <form action="{{ url_for('auth.logout') }}" method="POST" style="display: inline; margin: 0; padding: 0;">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn-logout" aria-label="Sign out" style="cursor: pointer; border: 1px solid var(--border-color); font-family: inherit;">
-                <svg class="logout-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
-                </svg>
-                <span class="logout-label">Sign Out</span>
-              </button>
-            </form>
           </div>
+
+          <form action="{{ url_for('auth.logout') }}" method="POST" style="margin: 0; padding: 0;">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <button type="submit" class="sidebar-logout-btn" aria-label="Sign out">
+
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+
+                <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+
+              </svg>
+
+              <span>Sign Out</span>
+
+            </button>
+
+          </form>
+
         </div>
+
+      </div>
+
+    </aside>
+
+
+
+    <!-- Main Workspace Area -->
+
+    <div class="app-main-wrapper">
+
+      <header class="top-header">
+
+        <div class="top-header-left">
+
+          <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Open menu">
+
+            <svg class="material-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+
+              <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+
+            </svg>
+
+          </button>
+
+
+
+          <nav class="app-breadcrumbs" aria-label="Breadcrumb">
+
+            {% block breadcrumbs %}{% endblock %}
+
+          </nav>
+
+        </div>
+
+
+
+        <div class="top-header-right">
+
+          <!-- Live Time & Date in Upper Right Header (Text only, no box outline) -->
+
+          <div class="header-clock-strip">
+
+            <span class="header-clock-time" id="topLiveTime">--:--:--</span>
+
+            <span class="header-clock-sep" aria-hidden="true">&bull;</span>
+
+            <span class="header-clock-date" id="topLiveDate">---</span>
+
+          </div>
+
+        </div>
+
       </header>
 
+
+
+      
+
+  
+
+      
+
       <main class="app-container" id="mainContent" tabindex="-1">
+
         {% block content %}{% endblock %}
+
       </main>
+
     </div>
+
   </div>
+
   {% else %}
+
   <main class="app-container unauth-container">
+
     {% block unauth_content %}{% endblock %}
+
   </main>
+
   {% endif %}
 
+
+
   <script src="{{ url_for('static', filename='js/main.js') }}?v=2.4"></script>
+
   <script>
-    function updateSidebarClock() {
-      const timeEl = document.getElementById('sidebarLiveTime');
-      const dateEl = document.getElementById('sidebarLiveDate');
+
+    function updateClock() {
+
+      const timeEl = document.getElementById('topLiveTime');
+
+      const dateEl = document.getElementById('topLiveDate');
+
       if (!timeEl || !dateEl) return;
 
+
+
       const now = new Date();
+
       timeEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      dateEl.textContent = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+
+      const dOpt = { month: 'short', day: '2-digit', year: 'numeric' };
+
+      const wOpt = { weekday: 'short' };
+
+      const formattedDate = now.toLocaleDateString('en-US', dOpt);
+
+      const formattedDay = now.toLocaleDateString('en-US', wOpt);
+
+      dateEl.textContent = `${formattedDate}   ${formattedDay}`;
+
     }
 
+
+
     document.addEventListener('DOMContentLoaded', () => {
-      updateSidebarClock();
-      setInterval(updateSidebarClock, 1000);
+
+      updateClock();
+
+      setInterval(updateClock, 1000);
+
     });
+
   </script>
+
   {% block extra_js %}{% endblock %}
+
+
+
 </body>
+
+
 
 </html>

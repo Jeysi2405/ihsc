@@ -57,11 +57,11 @@ def generate_patient_number(db) -> str:
 def is_station_unlocked(db, encounter_id, target_station_code):
     """
     Evaluates whether target_station_code is unlocked for the given encounter.
-    Enforces intake, female pregnancy requirement before X-ray, and sequence order.
+    Enforces strict payment gate, intake, female pregnancy requirement before X-ray, and sequence order.
     Returns (is_unlocked: bool, lock_reason: str).
     """
     encounter = db.execute(
-        """SELECT e.id, p.gender, e.workflow_status
+        """SELECT e.id, p.gender, e.workflow_status, e.payment_status, e.payer_type
            FROM peme_encounters e
            JOIN patients p ON e.patient_id = p.id
            WHERE e.id = ?""",
@@ -74,6 +74,13 @@ def is_station_unlocked(db, encounter_id, target_station_code):
     target_code = target_station_code.upper()
     if target_code in ('PE', 'PHYSICIAN'):
         target_code = 'PHYSICIAN'
+
+    # Strict Payment Gate: Clinical stations are held/locked until payment is settled
+    if target_code != 'RECEPTION':
+        pay_status = encounter['payment_status'] or 'Pending'
+        is_paid = pay_status in ('Paid', 'Billed to Company', 'Company Covered', 'Waived')
+        if not is_paid:
+            return False, "LOCKED: Payment Pending. Patient must settle billing at Cashier or confirm Company coverage before proceeding."
 
     # Fetch all completed station records for this encounter in one query
     results = db.execute(
@@ -207,6 +214,14 @@ def batch_get_station_unlock_statuses(db, encounters_raw, target_station_code):
         wf_status = row['workflow_status'] if 'workflow_status' in row.keys() else None
         completed = enc_stations.get(enc_id, {})
 
+        # Strict Payment Gate: Clinical stations held until paid or company covered
+        if target_code != 'RECEPTION':
+            pay_status = row['payment_status'] if 'payment_status' in row.keys() else 'Pending'
+            is_paid = (pay_status or 'Pending') in ('Paid', 'Billed to Company', 'Company Covered', 'Waived')
+            if not is_paid:
+                statuses[enc_id] = (False, "LOCKED: Payment Pending. Patient must settle billing at Cashier or confirm Company coverage before proceeding.")
+                continue
+
         if target_code == 'RECEPTION' or target_code == 'LAB':
             statuses[enc_id] = (True, "")
             continue
@@ -312,3 +327,43 @@ def get_encounter_slip_context(db, encounter_id):
     
     today_str = date.today().strftime('%Y-%m-%d')
     return encounter, age, clearances, today_str
+
+
+def return_station_for_correction(db, encounter_id, target_station_code, doctor_remarks, user_id):
+    """
+    Handles Doctor / Physician 'Return for Follow-up / Correction'.
+    Unlocks station results for target_station_code, marks clearance as Hold,
+    and updates encounter workflow_status back to 'In Progress'.
+    """
+    target_code = target_station_code.upper()
+    if target_code in ('PE', 'PHYSICIAN'):
+        target_code = 'PHYSICIAN'
+
+    # Unlock the station results so the station staff can re-record / edit
+    db.execute(
+        "UPDATE station_results SET is_locked = 0, overall_status = 'Needs Correction' WHERE encounter_id = ? AND station_code = ?",
+        (encounter_id, target_code)
+    )
+
+    # Update clearance logs for this station if exists
+    station = db.execute("SELECT id FROM stations WHERE station_code = ?", (target_code,)).fetchone()
+    if station:
+        db.execute(
+            """INSERT OR REPLACE INTO clearance_logs (encounter_id, station_id, status, validated_by, remarks)
+               VALUES (?, ?, 'Hold', ?, ?)""",
+            (encounter_id, station['id'], user_id, f"Returned by Physician: {doctor_remarks}")
+        )
+
+    # Revert encounter workflow status to In Progress
+    db.execute(
+        "UPDATE peme_encounters SET workflow_status = 'In Progress' WHERE id = ?",
+        (encounter_id,)
+    )
+
+    # Record review decision in physician_reviews
+    db.execute(
+        """INSERT OR REPLACE INTO physician_reviews 
+           (encounter_id, physician_id, fit_status, medical_remarks, review_decision, validated_at)
+           VALUES (?, ?, 'Pending Clearance', ?, 'Returned for Correction', CURRENT_TIMESTAMP)""",
+        (encounter_id, user_id, doctor_remarks)
+    )

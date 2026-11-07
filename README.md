@@ -6,11 +6,11 @@ A web-based Clinic Management and Pre-Employment Medical Examination (PEME) work
 
 ## Features
 
-- **Role-Based Access Control (RBAC)**: Dedicated workstations for Reception, Cashier, Examination Stations (Lab, X-Ray, Vitals, ECG, Optical, Audio, Dental, Psych), Physician, Medical Records, and Administrator.
-- **Workflow & Queue Management**: Patient intake, sequential station routing, and real-time live queue updates.
+- **Role-Based Access Control (RBAC)**: Dedicated workstations for Reception, Cashier, Examination Stations (Lab, X-Ray, Optical, Vitals, ECG, Audio, Dental, Physician, Psych), Medical Records, General Manager, and Administrator.
+- **Workflow & Queue Management**: Patient intake, sequential station routing, and real-time live queue updates via Server-Sent Events (SSE).
 - **Automated Reference Ranges**: Evaluation of laboratory results against sex- and age-specific biological reference ranges.
 - **Official Printable Forms**: DOH-standard medical clearance slips, laboratory slips, and examination records.
-- **Patient Portal & QR Scanner**: Public self-registration and fast patient lookup via QR/barcode scanning.
+- **Patient Portal**: Public self-registration and online status tracking with generated routing slips.
 
 ---
 
@@ -50,6 +50,25 @@ Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your web browser.
 
 ---
 
+## Examination Workstations & Workflow Sequence
+
+Patient encounters follow a structured station sequence:
+
+| Station Code | Station Name | Sequence Order | Assigned Role |
+| :--- | :--- | :---: | :--- |
+| `RECEPTION` | Reception Station | 0 (Intake) | Receptionist |
+| `LAB` | Laboratory Station | 1 | Lab Tech |
+| `XRAY` | X-Ray Station | 2 | X-ray Staff |
+| `OPTICAL` | Optical Station | 3 | Optical Staff |
+| `VITALS` | Vital Signs Station | 4 | Vital Signs Staff |
+| `ECG` | ECG Station | 5 | ECG Staff |
+| `AUDIO` | Audiometry Station | 6 | Audiometry Staff |
+| `DENTAL` | Dental Station | 7 | Dental Staff |
+| `PHYSICIAN` | Physical Examination | 8 | Physician |
+| `PSYCH` | Psychological Examination | 9 | Psychology Staff |
+
+---
+
 ## Default User Accounts
 
 All default staff accounts are initialized with password: `<username>123` (e.g. `admin` / `admin123`).
@@ -57,10 +76,16 @@ All default staff accounts are initialized with password: `<username>123` (e.g. 
 | Username | Role | Workstation / Permissions |
 | :--- | :--- | :--- |
 | `admin` | Administrator | Full clinic management & system configuration |
+| `generalmanager` | General Manager | Management reporting and audit oversight |
 | `receptionist` | Receptionist | Patient intake & queue verification |
 | `cashier` | Cashier | Billing, payments & official receipts |
 | `labtech` | Lab Tech | Laboratory specimen tests & results |
-| `xray` | X-Ray Staff | Radiology examinations |
-| `vitals` | Vital Signs Staff | Anthropometrics & vital signs |
+| `xray` | X-ray Staff | Radiology examinations |
+| `optical` | Optical Staff | Visual acuity & Ishihara color vision test |
+| `vitals` | Vital Signs Staff | Anthropometrics & vital signs recording |
+| `ecg` | ECG Staff | Electrocardiogram examination recording |
+| `audiometry` | Audiometry Staff | Hearing acuity & audiogram recording |
+| `dental` | Dental Staff | Dental and oral examination recording |
 | `physician` | Physician | Physical examination & clinical evaluation |
+| `psychology` | Psychology Staff | Psychological assessment recording |
 | `records` | Medical Records | Certificate release & completion ledger |

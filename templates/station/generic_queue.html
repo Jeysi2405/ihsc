@@ -23,7 +23,7 @@ endblock %}
         <span class="status-dot"></span>
         <span id="liveStatusText">Connecting...</span>
       </div>
-      <span class="role-tag">{{ station.station_code or station.code }}</span>
+
     </div>
   </div>
 
@@ -41,72 +41,12 @@ endblock %}
       </div>
     </div>
 
-  <!-- Fast Barcode & QR Code Workstation Scanner -->
-  <div class="station-scan-toolbar">
-    <div class="scan-toolbar-header">
-      <span class="scan-badge-indicator">
-        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-        </svg>
-        Barcode / QR Scanner
-      </span>
-      <span style="font-size: 0.8125rem; color: var(--slate-600); font-weight: 500;">Scan patient routing slip to open exam:</span>
-    </div>
-
-    <form id="stationScanForm" action="{{ url_for('scan.handle_scan') }}" method="POST" class="scan-input-group">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <input type="hidden" name="station_code" value="{{ station.station_code or station.code }}">
-      
-      <div class="scan-input-wrapper">
-        <svg class="scan-input-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-        </svg>
-        <input type="text" name="code" id="stationScanInput" class="form-control" placeholder="Scan barcode or type Patient ID / # (e.g. IHSC-2026-0001)..." autofocus autocomplete="off">
-      </div>
-
-      <button type="submit" class="btn btn-primary" style="white-space: nowrap;">
-        <span>Open</span>
-      </button>
-
-      <button type="button" id="openCameraScannerBtn" class="btn btn-secondary" style="white-space: nowrap; display: inline-flex; align-items: center; gap: 0.35rem;" title="Scan using camera">
-        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-        <span>Camera</span>
-      </button>
-    </form>
-  </div>
-
-  <!-- Camera Scanner Modal -->
-  <div id="cameraScannerModal" class="camera-scanner-modal-backdrop">
-    <div class="camera-scanner-modal">
-      <div class="camera-scanner-modal-header">
-        <h3>
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-          </svg>
-          Scan Routing Slip QR
-        </h3>
-        <button type="button" id="closeCameraScannerBtn" class="btn-close" aria-label="Close">&times;</button>
-      </div>
-      <div class="camera-scanner-modal-body">
-        <div id="station-qr-reader" class="camera-preview-box"></div>
-        <div id="cameraScanFeedback" class="scanner-feedback-text text-muted">Point camera at routing slip QR code</div>
-        <p style="font-size: 0.75rem; color: var(--slate-400); margin-top: 0.5rem; margin-bottom: 0;">Note: Camera access requires a secure connection (HTTPS or localhost).</p>
-      </div>
-      <div class="camera-scanner-modal-footer">
-        <button type="button" id="cancelCameraScannerBtn" class="btn btn-secondary btn-sm">Cancel</button>
-      </div>
-    </div>
-  </div>
-
   <form action="{{ url_for('station.station_queue', station_code=station.station_code or station.code) }}" method="GET"
     class="search-toolbar"
     style="margin-bottom: var(--space-4); display: flex; gap: var(--space-3); align-items: center;">
     <div class="input-icon-wrapper" style="flex: 1; position: relative;">
       <input type="text" name="q" id="stationSearchInput" value="{{ search_q or '' }}" class="form-control"
-        placeholder="Search patient queue by Patient ID or Name..." style="padding-left: 2.25rem;">
+        placeholder="Search patient queue by Patient ID or Name..." style="padding-left: 2.25rem;" onkeyup="filterLiveQueueRows(this.value)" style="border: 1.5px solid var(--border-color) !important; outline: none !important;">
       <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"
         style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--slate-400);">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -124,13 +64,7 @@ endblock %}
     </a>
     {% endif %}
 
-    <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.35rem;">
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-      </svg>
-      <span>Search Queue</span>
-    </button>
+    
   </form>
 
   <div class="table-wrapper" id="queueTableWrapper" style="{% if not encounters %}display: none;{% endif %}">
@@ -151,7 +85,7 @@ endblock %}
         <tr data-encounter-id="{{ e.encounter_id }}">
           <td>
             <code class="font-mono"
-              style="font-weight: 700; color: var(--primary-600); background: var(--primary-50); padding: 0.2rem 0.5rem; border-radius: var(--radius-xs); border: 1px solid var(--primary-200);">{{ e.patient_number }}</code>
+              style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none;">{{ e.patient_number }}</code>
           </td>
           <td><strong>{{ e.last_name }}, {{ e.first_name }}</strong></td>
           <td>{{ e.gender }} <span style="color: var(--slate-400);">&bull;</span> {{ e.dob }}</td>
@@ -170,7 +104,7 @@ endblock %}
             {% elif e.station_result_status == 'Within Range' or e.workflow_status == 'Completed' %}
             <span class="badge badge-completed">Passed</span>
             {% else %}
-            <span class="badge badge-in-progress">Pending Examination</span>
+            <span class="badge badge-in-progress">Queued</span>
             {% endif %}
           </td>
           <td class="action-cell">
@@ -235,7 +169,7 @@ endblock %}
     <p class="queue-empty-desc">
       There are currently no patients waiting for {{ station.station_name or station.name or station.station_code }} examination. New arrivals will sync in real-time.
     </p>
-    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm" style="text-decoration: none;">Return to Dashboard</a>
+    
   </div>
 </div>
 </div>
@@ -243,8 +177,6 @@ endblock %}
 
 {% block extra_js %}
 <script src="{{ url_for('static', filename='js/live_queue.js') }}"></script>
-<script src="{{ url_for('static', filename='js/html5-qrcode.min.js') }}"></script>
-<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     new LiveQueueManager({

@@ -17,6 +17,7 @@
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap">
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.6">
@@ -183,7 +184,7 @@
       font-size: 0.8rem;
       font-weight: 600;
       color: var(--slate-700);
-      margin-bottom: 0.45rem;
+      margin-bottom: 0.22rem;
       letter-spacing: -0.01em;
     }
 
@@ -454,6 +455,28 @@
         transform: translateY(0);
       }
     }
+  
+    /* Remove dots in password box and placeholder on click/focus */
+    .auth-input:focus::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+    }
+    #username:focus::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+    }
+    #password:focus::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+    }
+    /* Squircle corners for login card and inputs */
+    .auth-card {
+      border-radius: 18px !important;
+    }
+    .auth-input {
+      border-radius: 10px !important;
+    }
+
   </style>
 </head>
 
@@ -560,13 +583,13 @@
       <header class="auth-header">
         <div class="auth-logo-wrapper">
           <img src="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}"
-            alt="International Health Screening Corporation Logo"
+            alt="INTERNATIONAL HEALTH SCREENING CORPORATION Logo"
             class="auth-logo"
             width="96"
             height="96"
             onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/ihsc_logo.png') }}';">
         </div>
-        <div class="auth-brand-eyebrow">International Health Screening Corp.</div>
+        <div class="auth-brand-eyebrow">INTERNATIONAL HEALTH SCREENING CORPORATION</div>
         <h1 class="auth-title">Staff Portal</h1>
       </header>
 
@@ -575,7 +598,7 @@
         <div class="form-group">
           <label for="username" class="form-label">Username</label>
           <div class="input-wrapper">
-            <input type="text" id="username" name="username" class="auth-input" placeholder="Enter username"
+            <input type="text" id="username" name="username" class="auth-input" placeholder="Enter username" onfocus="this.dataset.ph=this.placeholder; this.placeholder='';" onblur="this.placeholder=this.dataset.ph || 'Enter username';"
               required autofocus autocomplete="username">
             <div class="field-tooltip" id="username-tooltip">
               <div class="tooltip-icon">!</div>
@@ -587,8 +610,7 @@
         <div class="form-group">
           <label for="password" class="form-label">Password</label>
           <div class="input-wrapper">
-            <input type="password" id="password" name="password" class="auth-input has-toggle"
-              placeholder="••••••••" required autocomplete="current-password">
+            <input type="password" id="password" name="password" class="auth-input has-toggle" placeholder="••••••••" onfocus="this.dataset.ph=this.placeholder; this.placeholder='';" onblur="this.placeholder=this.dataset.ph || '••••••••';" required autocomplete="current-password">
             <div class="field-tooltip" id="password-tooltip">
               <div class="tooltip-icon">!</div>
               <span>Please fill out this field.</span>
@@ -613,10 +635,6 @@
 
         <button type="submit" class="btn-flat-submit" id="loginSubmitBtn">
           <span>Login</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
         </button>
       </form>
     </div>
@@ -628,7 +646,7 @@
       <div class="welcome-logo-wrap">
         <img src="{{ url_for('static', filename='images/ihsc_logo.png') }}" alt="IHSC Logo">
       </div>
-      <h2 class="welcome-company-title">International Health Screening Corporation</h2>
+      <h2 class="welcome-company-title">INTERNATIONAL HEALTH SCREENING CORPORATION</h2>
       <div class="welcome-system-tag">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
@@ -636,7 +654,9 @@
         Clinic Management System
       </div>
       <div class="welcome-greeting" id="welcomeGreeting">Welcome to IHSC</div>
-      <div class="welcome-spinner" aria-label="Loading workspace"></div>
+      <div class="welcome-progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Loading workspace">
+        <div class="welcome-progress-bar"></div>
+      </div>
     </div>
   </div>
 
@@ -724,16 +744,7 @@
       }
 
       // Display animation overlay
-      welcomeOverlay.classList.add('show');
-      welcomeOverlay.setAttribute('aria-hidden', 'false');
-
-      // Random loading duration between 0.5s and 2.5s (500ms - 2500ms)
-      const randomLoadingTime = Math.floor(Math.random() * (2500 - 500 + 1)) + 500;
-
-      // Submit form smoothly after the randomized welcome animation
-      setTimeout(() => {
-        loginForm.submit();
-      }, randomLoadingTime);
+      loginForm.submit();
     });
   </script>
 </body>

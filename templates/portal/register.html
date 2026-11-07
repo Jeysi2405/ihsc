@@ -52,15 +52,52 @@
       background-color: var(--color-primary-light);
       border-radius: var(--radius-sm);
       min-height: 44px;
-      border: none !important;
+      border: 1px solid transparent !important;
       box-shadow: var(--glass-inner-shadow);
       color: var(--color-text);
-      transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+      box-sizing: border-box;
+      font-family: inherit;
     }
     .portal-form-group .form-control:focus {
       outline: none;
       background-color: #FFFFFF;
+      border-color: var(--color-primary) !important;
       box-shadow: var(--focus-ring);
+    }
+    /* Harmonize Select dropdowns with text input styling */
+    select.form-control {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      cursor: pointer;
+      padding-right: 2.25rem !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.85rem center;
+      background-size: 1rem 1rem;
+    }
+    select.form-control option {
+      background-color: #FFFFFF;
+      color: var(--slate-900);
+      padding: 8px 12px;
+    }
+    /* Harmonize Date picker input and calendar glyph */
+    input[type="date"].form-control {
+      cursor: pointer;
+      position: relative;
+      color-scheme: light;
+    }
+    input[type="date"].form-control::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.75;
+      padding: 4px;
+      margin-right: -2px;
+      transition: opacity var(--transition-fast), transform var(--transition-fast);
+    }
+    input[type="date"].form-control::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+      transform: scale(1.08);
     }
     .portal-form-grid-3 {
       display: grid;
@@ -319,12 +356,17 @@
         <div class="portal-form-grid-2">
           <div class="portal-form-group">
             <label for="agency_id">Recruitment Agency *</label>
-            <select id="agency_id" name="agency_id" class="form-control" required>
+            <select id="agency_id" name="agency_id" class="form-control" required onchange="toggleCustomAgency(this)">
               <option value="">-- Select Agency --</option>
               {% for a in agencies %}
               <option value="{{ a.id }}">{{ a.agency_name }}</option>
               {% endfor %}
+              <option value="other">+ Add / Other Agency</option>
             </select>
+            <!-- Dynamic input when user wants to add their own recruitment agency -->
+            <div id="customAgencyContainer" style="display: none; margin-top: 0.5rem;">
+              <input type="text" id="new_agency_name" name="new_agency_name" class="form-control" placeholder="Enter recruitment agency name">
+            </div>
           </div>
           <div class="portal-form-group">
             <label for="package_id">Medical Package *</label>
@@ -351,15 +393,34 @@
         </div>
 
         <button type="submit" class="btn btn-primary btn-block btn-lg portal-submit-btn">
-          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>Submit Self Registration</span>
+          <span>Submit Registration</span>
         </button>
+
+        <!-- Redirect to Station Track for Patients who already registered -->
+        <div style="text-align: center; margin-top: 1.25rem; font-size: 0.9rem; color: var(--slate-600);">
+          Already registered?
+          <a href="{{ url_for('portal.track_patient') }}" style="color: var(--color-primary); font-weight: 700; text-decoration: underline; margin-left: 0.35rem; transition: color var(--transition-fast);">
+            Proceed to Station Track
+          </a>
+        </div>
       </form>
     </div>
   </div>
+  <script>
+    function toggleCustomAgency(selectEl) {
+      var customBox = document.getElementById('customAgencyContainer');
+      var customInput = document.getElementById('new_agency_name');
+      if (selectEl.value === 'other') {
+        customBox.style.display = 'block';
+        customInput.setAttribute('required', 'required');
+        customInput.focus();
+      } else {
+        customBox.style.display = 'none';
+        customInput.removeAttribute('required');
+        customInput.value = '';
+      }
+    }
+  </script>
   <script src="{{ url_for('static', filename='js/main.js') }}?v=2.4"></script>
 </body>
 

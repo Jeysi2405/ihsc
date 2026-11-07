@@ -82,18 +82,22 @@
     stroke: #ffffff !important;
   }
 
-    /* Background Box for KPI & Category Icons */
-  .flat-kpi-icon-box {
-    width: 42px !important;
-    height: 42px !important;
-    border-radius: 8px !important;
-    background-color: var(--color-primary-light) !important;
+    /* Removal of Background Box for KPI & Category Icons */
+  .flat-kpi-icon-box,
+  #listingCategoryIcon {
+    width: auto !important;
+    height: auto !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    background: transparent !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     color: var(--color-primary) !important;
-    box-shadow: inset 0 1px 2px rgba(37, 99, 235, 0.08) !important;
-    transition: transform var(--transition-fast), background-color var(--transition-fast) !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+    transition: transform var(--transition-fast) !important;
     flex-shrink: 0;
   }
 
@@ -102,30 +106,41 @@
   }
 
   .flat-kpi-cell.active .flat-kpi-icon-box {
-    background-color: var(--color-primary) !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35) !important;
+    background-color: transparent !important;
+    background: transparent !important;
+    color: var(--color-primary) !important;
+    box-shadow: none !important;
+    border: none !important;
   }
 
   .flat-kpi-cell.active .flat-kpi-icon-box svg {
-    color: #ffffff !important;
-    stroke: #ffffff !important;
+    color: var(--color-primary) !important;
+    stroke: var(--color-primary) !important;
   }
 
   .flat-kpi-icon-box svg {
-    width: 22px !important;
-    height: 22px !important;
+    width: 24px !important;
+    height: 24px !important;
     stroke-width: 2.2 !important;
+    color: var(--color-primary) !important;
+    stroke: var(--color-primary) !important;
   }
 
-  [data-theme="dark"] .flat-kpi-icon-box {
-    background-color: rgba(37, 99, 235, 0.16) !important;
+  [data-theme="dark"] .flat-kpi-icon-box,
+  [data-theme="dark"] #listingCategoryIcon {
+    background-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
     color: #60a5fa !important;
   }
 
   [data-theme="dark"] .flat-kpi-cell.active .flat-kpi-icon-box {
-    background-color: var(--color-primary) !important;
-    color: #ffffff !important;
+    background-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    color: #60a5fa !important;
   }
 
   .flat-kpi-top {
@@ -157,7 +172,7 @@
     flex-shrink: 0;
   }
 
-  .flat-kpi-action-hint {
+  .flat-kpi-action-hint { display: none !important; 
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -170,11 +185,11 @@
     transition: color 0.15s ease;
   }
 
-  .flat-kpi-cell:hover .flat-kpi-action-hint {
+  .flat-kpi-cell:hover .flat-kpi-action-hint { display: none !important; 
     color: var(--slate-900);
   }
 
-  .flat-kpi-cell.active .flat-kpi-action-hint {
+  .flat-kpi-cell.active .flat-kpi-action-hint { display: none !important; 
     color: var(--primary-600);
     font-weight: 700;
   }
@@ -243,13 +258,15 @@
   }
 
   .listing-count-badge {
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    padding: 0.2rem 0.6rem;
-    border-radius: var(--radius-xs);
-    background-color: var(--slate-100);
-    color: var(--slate-700);
-    border: 1px solid var(--border-color);
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    background: transparent !important;
+    color: var(--slate-500) !important;
+    border: none !important;
+    box-shadow: none !important;
     font-family: var(--font-mono);
   }
 
@@ -396,15 +413,27 @@
   }
 
   .badge-releasing {
-    background-color: var(--purple-50);
+    background-color: transparent !important;
+    background: transparent !important;
     color: var(--purple-600);
-    border: 1px solid var(--purple-100);
+    border: none !important;
+    padding: 0 !important;
+    font-weight: 600;
   }
 
   .badge-released {
-    background-color: var(--success-50);
+    background-color: transparent !important;
+    background: transparent !important;
     color: var(--success-600);
-    border: 1px solid var(--success-100);
+    border: none !important;
+    padding: 0 !important;
+    font-weight: 600;
+  }
+
+  .badge-releasing::before,
+  .badge-released::before {
+    display: none !important;
+    content: none !important;
   }
 
   /* Empty States */
@@ -471,6 +500,29 @@
       grid-template-columns: 1fr;
     }
   }
+
+/* KPI Card Height +20% and Bottom-Right Number Layout */
+.flat-kpi-cell {
+  min-height: 130px !important;
+  height: 130px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  position: relative !important;
+  padding: 1.15rem 1.25rem !important;
+}
+
+.flat-kpi-number {
+  position: absolute !important;
+  bottom: 0.85rem !important;
+  right: 1.15rem !important;
+  margin: 0 !important;
+  text-align: right !important;
+  font-size: 2.15rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+}
+
 </style>
 {% endblock %}
 
@@ -617,7 +669,7 @@
       </div>
 
       <div class="listing-controls">
-        <input type="text" id="patientFilterInput" class="flat-search-input"
+        <input type="text" id="patientFilterInput" class="flat-search-input" style="border: 1.5px solid var(--border-color) !important; outline: none !important; border-radius: 8px !important;"
                placeholder="Filter by name, ID, agency..."
                onkeyup="filterPatientTable()" aria-label="Filter patient list">
       </div>
@@ -645,7 +697,6 @@
               <td><code class="font-mono code-chip">{{ p.patient_number }}</code></td>
               <td>
                 <div class="patient-name-cell">
-                  <span class="patient-avatar-mini">{{ (p.first_name or 'P')[0] }}</span>
                   <span class="patient-name-text">{{ p.first_name }} {{ p.last_name }}</span>
                 </div>
               </td>
@@ -654,15 +705,15 @@
               <td>{{ p.package_name }}</td>
               <td>
                 {% if p.workflow_status in ['In Progress', 'Sample Submitted', 'Pending Result', 'For Medical Review'] %}
-                <span class="badge badge-inprogress">{{ p.workflow_status }}</span>
+                <span class="badge badge-inprogress">Ongoing</span>
                 {% elif p.workflow_status in ['Awaiting Result Review', 'Awaiting Review'] %}
-                <span class="badge badge-pending">{{ p.workflow_status }}</span>
+                <span class="badge badge-pending">Review</span>
                 {% elif p.workflow_status == 'Ready for Release' %}
-                <span class="badge badge-releasing">{{ p.workflow_status }}</span>
+                <span class="badge badge-releasing">Releasing</span>
                 {% elif p.workflow_status == 'Released' %}
                 <span class="badge badge-released">Released</span>
                 {% else %}
-                <span class="badge badge-registered">{{ p.workflow_status }}</span>
+                <span class="badge badge-registered">Registered</span>
                 {% endif %}
               </td>
               <td class="font-mono text-muted-mono">{{ p.registered_at }}</td>
@@ -707,7 +758,6 @@
               <td><code class="font-mono code-chip">{{ p.patient_number }}</code></td>
               <td>
                 <div class="patient-name-cell">
-                  <span class="patient-avatar-mini">{{ (p.first_name or 'P')[0] }}</span>
                   <span class="patient-name-text">{{ p.first_name }} {{ p.last_name }}</span>
                 </div>
               </td>
@@ -756,7 +806,6 @@
               <td><code class="font-mono code-chip">{{ p.patient_number }}</code></td>
               <td>
                 <div class="patient-name-cell">
-                  <span class="patient-avatar-mini">{{ (p.first_name or 'P')[0] }}</span>
                   <span class="patient-name-text">{{ p.first_name }} {{ p.last_name }}</span>
                 </div>
               </td>
@@ -805,7 +854,6 @@
               <td><code class="font-mono code-chip">{{ p.patient_number }}</code></td>
               <td>
                 <div class="patient-name-cell">
-                  <span class="patient-avatar-mini">{{ (p.first_name or 'P')[0] }}</span>
                   <span class="patient-name-text">{{ p.first_name }} {{ p.last_name }}</span>
                 </div>
               </td>
@@ -855,7 +903,6 @@
               <td><code class="font-mono code-chip">{{ p.patient_number }}</code></td>
               <td>
                 <div class="patient-name-cell">
-                  <span class="patient-avatar-mini">{{ (p.first_name or 'P')[0] }}</span>
                   <span class="patient-name-text">{{ p.first_name }} {{ p.last_name }}</span>
                 </div>
               </td>

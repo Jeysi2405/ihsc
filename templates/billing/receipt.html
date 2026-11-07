@@ -39,19 +39,9 @@
   
   <!-- Receipt Action Buttons -->
   <div class="btn-print-group" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
-    <a href="{{ url_for('billing.dashboard') }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-      </svg>
-      <span>Back to Billing</span>
-    </a>
+    <a href="{{ url_for('billing.dashboard') }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">Back to Billing</a>
 
-    <button type="button" onclick="window.print()" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.45rem;">
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-      </svg>
-      <span>Print Official Receipt</span>
-    </button>
+    <button type="button" onclick="window.print()" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.45rem;">Print Official Receipt</button>
   </div>
 
   <!-- Official Receipt Document Header -->
@@ -103,8 +93,8 @@
   </div>
 
   <!-- Itemized Billing Table -->
-  <div class="table-wrapper" style="margin-bottom: 1.5rem;">
-    <table class="table" style="border: 1px solid var(--border-color); margin-bottom: 0;">
+  <div class="table-wrapper" style="margin-bottom: 1.5rem; overflow: hidden !important; scrollbar-gutter: auto !important; border: 1px solid var(--border-color); border-radius: 12px;">
+    <table class="table" style="border: none !important; width: 100%; margin-bottom: 0;">
       <thead>
         <tr>
           <th>Description / Service Item</th>

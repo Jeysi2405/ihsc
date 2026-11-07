@@ -124,68 +124,46 @@
     color: var(--slate-500);
   }
 
-  /* --- PQOQUBBW / LUCIDE ANIMATED ICON STYLING --- */
+  /* --- ICON STYLING: NO BACKGROUND OR OUTLINE --- */
   .animated-icon-box {
-    width: 42px;
-    height: 42px;
-    border-radius: var(--radius-md);
-    background-color: rgba(37, 99, 235, 0.08);
-    color: #2563eb;
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    color: #2563eb !important;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  [data-theme="dark"] .animated-icon-box {
-    background-color: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+  .animated-icon-box svg {
+    color: #2563eb !important;
+    stroke: #2563eb !important;
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
   }
 
-  [data-theme="dark"] .animated-icon-box svg {
-    color: #ffffff !important;
-    fill: #ffffff !important;
-  }
-
-  .admin-tab-card:hover .animated-icon-box {
-    background-color: rgba(37, 99, 235, 0.16);
-    color: #2563eb;
-    transform: scale(1.06);
-  }
-
-  [data-theme="dark"] .admin-tab-card:hover .animated-icon-box {
-    background-color: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
-  }
-
-  [data-theme="dark"] .admin-tab-card:hover .animated-icon-box svg {
-    color: #ffffff !important;
-    fill: #ffffff !important;
-  }
-
-  .admin-tab-card.active .animated-icon-box {
-    background-color: var(--primary-600);
-    color: #ffffff;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-  }
-
+  .admin-tab-card.active .animated-icon-box,
   .admin-tab-card.active .animated-icon-box svg {
-    color: #ffffff !important;
-    fill: #ffffff !important;
+    color: #0F52BA !important;
+    stroke: #0F52BA !important;
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
   }
 
-  [data-theme="dark"] .admin-tab-card.active .animated-icon-box {
-    background-color: var(--primary-600);
-    color: #ffffff;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
-    border-color: var(--primary-600);
-  }
-
-  [data-theme="dark"] .admin-tab-card.active .animated-icon-box svg {
-    color: #ffffff !important;
-    fill: #ffffff !important;
+  .admin-tab-card:hover .animated-icon-box,
+  .admin-tab-card:hover .animated-icon-box svg {
+    color: #0F52BA !important;
+    stroke: #0F52BA !important;
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
   }
 
   /* Lucide Animated Micro-Interactions on Tab Hover */
@@ -496,6 +474,26 @@
       grid-template-columns: 1fr;
     }
   }
+
+  /* Custom Role Select Styling */
+  .custom-role-select-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .custom-role-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-color: var(--bg-surface);
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f52ba' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 16px;
+    padding-right: 2.25rem !important;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
 </style>
 {% endblock %}
 
@@ -506,7 +504,7 @@
   <header class="admin-header-bar">
     <div>
       <h1 class="admin-page-title">Admin Control</h1>
-      <p class="admin-page-sub">Manage staff personnel, accredited recruitment agencies, and examination packages</p>
+      
     </div>
   </header>
 
@@ -517,13 +515,9 @@
       onclick="switchAdminTab('users', this)">
       <div class="tab-card-left">
         <span class="tab-card-title">Staff Accounts</span>
-        <span class="tab-card-count">{{ users|length if users else 0 }} Registered Personnel</span>
+        
       </div>
-      <div class="animated-icon-box">
-        <svg class="material-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M16.5 12c1.38 0 2.49-1.12 2.49-2.5S17.88 7 16.5 7C15.12 7 14 8.12 14 9.5s1.12 2.5 2.5 2.5zM9 11c1.66 0 2.99-1.34 2.99-3S10.66 5 9 5C7.34 5 6 6.34 6 8s1.34 3 3 3zm7.5 3c-1.83 0-5.5.92-5.5 2.75V19h11v-2.25c0-1.83-3.67-2.75-5.5-2.75zM9 13c-2.33 0-7 1.17-7 3.5V19h7v-2.25c0-.85.33-1.64.91-2.28-.31-.05-.62-.07-.91-.07z"/>
-        </svg>
-      </div>
+      
     </button>
 
     <!-- Tab 2: Agencies (Google Material Design domain) -->
@@ -531,13 +525,9 @@
       onclick="switchAdminTab('agencies', this)">
       <div class="tab-card-left">
         <span class="tab-card-title">Agencies & Clients</span>
-        <span class="tab-card-count">{{ agencies|length if agencies else 0 }} Accredited Agencies</span>
+        
       </div>
-      <div class="animated-icon-box">
-        <svg class="material-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
-        </svg>
-      </div>
+      
     </button>
 
     <!-- Tab 3: Packages (Google Material Design inventory_2) -->
@@ -545,13 +535,9 @@
       onclick="switchAdminTab('packages', this)">
       <div class="tab-card-left">
         <span class="tab-card-title">Medical Packages</span>
-        <span class="tab-card-count">{{ packages|length if packages else 0 }} Active Bundles</span>
+        
       </div>
-      <div class="animated-icon-box">
-        <svg class="material-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M20 2H4c-1.1 0-2 .9-2 2v3.01c0 .72.38 1.36.96 1.71C2.38 9.07 2 9.71 2 10.43V20c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-9.57c0-.72-.38-1.36-.96-1.71.58-.35.96-.99.96-1.71V4c0-1.1-.9-2-2-2zm-1 18H5c-.55 0-1-.45-1-1v-8h16v8c0 .55-.45 1-1 1zm1-11H4V4h16v5zm-5 4H9v2h6v-2z"/>
-        </svg>
-      </div>
+      
     </button>
   </div>
 
@@ -561,11 +547,7 @@
   <section id="pane-users" class="admin-tab-pane {% if active_tab == 'users' %}active{% endif %}">
     <div class="flat-panel">
       <div class="flat-panel-header">
-        <div class="animated-icon-box" style="width: 34px; height: 34px;">
-          <svg class="material-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-          </svg>
-        </div>
+        
         <span class="flat-panel-title">Register New Staff Account</span>
       </div>
 
@@ -586,12 +568,13 @@
           </div>
           <div>
             <label for="role_id" class="form-label">Assigned Role</label>
-            <select id="role_id" name="role_id" class="form-control" required>
-              <option value="">Select Role</option>
-              {% for r in roles %}
-              <option value="{{ r.id }}">{{ r.role_name }}</option>
-              {% endfor %}
-            </select>
+            <div class="custom-role-select-wrap">
+              <select id="role_id" name="role_id" class="form-control custom-role-select" required>
+                {% for r in roles %}
+                <option value="{{ r.id }}" {% if loop.first %}selected{% endif %}>{{ r.role_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
           </div>
         </div>
         <div class="flat-form-footer">
@@ -645,13 +628,17 @@
               <td class="font-mono text-muted-mono">{{ u.created_at }}</td>
               <td class="col-end">
                 <div style="display: inline-flex; align-items: center; gap: 0.45rem; justify-content: flex-end;">
-                  <form action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}" method="POST" class="inline-form">
+                                    {% if u.username == 'admin' or (u.role_name == 'Administrator' and u.id == current_user.user_id) %}
+                  <button type="button" class="btn btn-sm btn-cannot-deactivate" disabled title="System Administrator cannot be deactivated">Cannot Deactivate</button>
+                  {% else %}
+                  <form action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}" method="POST" style="margin: 0;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit"
-                       class="btn btn-sm {% if u.is_active %}btn-secondary{% else %}btn-primary{% endif %}">
+                      class="btn btn-sm {% if u.is_active %}btn-secondary{% else %}btn-primary{% endif %}">
                       {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
                     </button>
                   </form>
+                  {% endif %}
                   {% if u.id != current_user.user_id %}
                   <form action="{{ url_for('admin.delete_user', user_id=u.id) }}" method="POST" class="inline-form"
                     onsubmit="return confirm('Are you sure you want to delete staff account \'{{ u.full_name }}\'?');">
@@ -682,11 +669,7 @@
   <section id="pane-agencies" class="admin-tab-pane {% if active_tab == 'agencies' %}active{% endif %}">
     <div class="flat-panel">
       <div class="flat-panel-header">
-        <div class="animated-icon-box" style="width: 34px; height: 34px;">
-          <svg class="material-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
-          </svg>
-        </div>
+        
         <span class="flat-panel-title">Register New Agency / Client</span>
       </div>
 
@@ -781,11 +764,7 @@
   <section id="pane-packages" class="admin-tab-pane {% if active_tab == 'packages' %}active{% endif %}">
     <div class="flat-panel">
       <div class="flat-panel-header">
-        <div class="animated-icon-box" style="width: 34px; height: 34px;">
-          <svg class="material-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M20 2H4c-1.1 0-2 .9-2 2v3.01c0 .72.38 1.36.96 1.71C2.38 9.07 2 9.71 2 10.43V20c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-9.57c0-.72-.38-1.36-.96-1.71.58-.35.96-.99.96-1.71V4c0-1.1-.9-2-2-2zm-1 18H5c-.55 0-1-.45-1-1v-8h16v8c0 .55-.45 1-1 1zm1-11H4V4h16v5zm-5 4H9v2h6v-2z"/>
-          </svg>
-        </div>
+        
         <span class="flat-panel-title">Create Medical Package</span>
       </div>
 

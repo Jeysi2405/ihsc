@@ -100,6 +100,7 @@ CREATE TABLE IF NOT EXISTS peme_encounters (
         'Ready for Release', 'Released', 'Medical Hold'
     )) DEFAULT 'Not Started',
     payment_status TEXT DEFAULT 'Pending',
+    payer_type TEXT DEFAULT 'Patient',
     is_locked INTEGER DEFAULT 0,
     registered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     completed_at TIMESTAMP,
@@ -138,9 +139,13 @@ CREATE TABLE IF NOT EXISTS physician_reviews (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     encounter_id INTEGER NOT NULL UNIQUE,
     physician_id INTEGER NOT NULL,
-    fit_status TEXT NOT NULL CHECK(fit_status IN ('Fit', 'Unfit', 'Pending', 'Medical Hold')),
+    fit_status TEXT NOT NULL,
     clinical_findings TEXT,
     recommendations TEXT,
+    medical_remarks TEXT,
+    signature_data TEXT,
+    review_decision TEXT DEFAULT 'Approved',
+    validated_at TIMESTAMP,
     reviewed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (encounter_id) REFERENCES peme_encounters(id) ON DELETE CASCADE,
     FOREIGN KEY (physician_id) REFERENCES users(id)
@@ -152,6 +157,8 @@ CREATE TABLE IF NOT EXISTS release_records (
     released_by INTEGER NOT NULL,
     release_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     release_to TEXT NOT NULL,
+    dispatch_channel TEXT DEFAULT 'Personal Release',
+    company_email TEXT,
     acknowledgement_notes TEXT,
     FOREIGN KEY (encounter_id) REFERENCES peme_encounters(id) ON DELETE CASCADE,
     FOREIGN KEY (released_by) REFERENCES users(id)

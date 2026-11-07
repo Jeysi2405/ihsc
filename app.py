@@ -6,14 +6,12 @@ from database.db import close_db, init_db, get_db
 from routes.auth import auth_bp, login_required
 from routes.admin import admin_bp
 from routes.portal import portal_bp
-from routes.reception import reception_bp
 from routes.station import station_bp
 from routes.physician import physician_bp
 from routes.records import records_bp
 from routes.reports import reports_bp
 from routes.billing import billing_bp
 from routes.stream import stream_bp
-from routes.scan import scan_bp
 from services.dashboard import get_dashboard_metrics
 
 csrf = CSRFProtect()
@@ -39,14 +37,12 @@ def create_app():
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(portal_bp)
-    app.register_blueprint(reception_bp)
     app.register_blueprint(billing_bp)
     app.register_blueprint(station_bp)
     app.register_blueprint(physician_bp)
     app.register_blueprint(records_bp)
     app.register_blueprint(reports_bp)
     app.register_blueprint(stream_bp)
-    app.register_blueprint(scan_bp)
 
     @app.before_request
     def check_password_change_requirement():
@@ -70,13 +66,15 @@ def create_app():
 
     @app.context_processor
     def inject_user():
+        from routes.auth import get_role_landing_url
         return dict(
             current_user={
                 'user_id': session.get('user_id'),
                 'username': session.get('username'),
                 'full_name': session.get('full_name'),
                 'role_name': session.get('role_name')
-            } if 'user_id' in session else None
+            } if 'user_id' in session else None,
+            get_role_landing_url=get_role_landing_url
         )
 
     @app.route('/')

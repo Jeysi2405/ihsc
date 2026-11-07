@@ -1,472 +1,1133 @@
 {% extends "base.html" %}
 
-{% block title %}Medical Records - International Health Screening Corporation{% endblock %}
 
-{% block extra_css %}
-<style>
-  .records-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 1.65rem;
-    padding-bottom: 2.5rem;
-  }
 
-  /* 1. Header Bar */
-  .records-header-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--border-color);
-  }
+{% block title %}Medical Records - International Health Screening Corporation
 
-  .records-header-left {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
+<!-- Release & Dispatch Modal (Flowchart: Referred patient with authorized company recipient?) -->
 
-  .records-title {
-    font-size: 1.65rem;
-    font-weight: 800;
-    color: var(--slate-900);
-    letter-spacing: -0.03em;
-    line-height: 1.2;
-  }
+<div id="releaseDispatchModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); z-index: 1050; align-items: center; justify-content: center; padding: 1rem;">
 
-  .records-subtitle {
-    font-size: 0.88rem;
-    color: var(--slate-500);
-    margin-top: 0.15rem;
-  }
+  <div style="background: #ffffff; border-radius: var(--radius-lg); max-width: 520px; width: 100%; padding: 1.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);">
 
-  /* 2. Main Table Card */
-  .records-card {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-  }
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
 
-  .records-toolbar {
-    padding: 1.15rem 1.5rem;
-    border-bottom: 1px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    background-color: var(--bg-surface);
-  }
+      <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--slate-900); margin: 0; display: flex; align-items: center; gap: 0.45rem;">
 
-  .records-toolbar-left {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
 
-  .records-count-badge {
-    font-size: 0.76rem;
-    font-weight: 700;
-    padding: 0.2rem 0.6rem;
-    border-radius: var(--radius-xs);
-    background-color: var(--slate-100);
-    color: var(--slate-700);
-    border: 1px solid var(--border-color);
-    font-family: var(--font-mono);
-  }
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
 
-  .records-search-form {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .records-search-input {
-    padding: 0.5rem 0.9rem;
-    font-size: 0.84rem;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background-color: var(--slate-50);
-    color: var(--slate-900);
-    width: 290px;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
-  }
-
-  .records-search-input:focus {
-    outline: none;
-    background-color: var(--bg-surface);
-    border-color: var(--primary-600);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
-  }
-
-  [data-theme="dark"] .records-search-input:focus {
-    border-color: var(--primary-600);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
-  }
-
-  /* 3. Clean Modern Table */
-  .records-table-wrap {
-    overflow-x: auto;
-  }
-
-  .clean-records-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.88rem;
-    text-align: left;
-  }
-
-  .clean-records-table thead th {
-    background-color: var(--slate-50);
-    color: var(--slate-500);
-    font-size: 0.74rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 0.85rem 1.25rem;
-    border-bottom: 1px solid var(--border-color);
-    white-space: nowrap;
-  }
-
-  .clean-records-table tbody tr {
-    border-bottom: 1px solid var(--border-color);
-    transition: background-color 0.12s ease;
-  }
-
-  .clean-records-table tbody tr:hover {
-    background-color: var(--slate-50);
-  }
-
-  .clean-records-table tbody td {
-    padding: 0.95rem 1.25rem;
-    color: var(--slate-700);
-    vertical-align: middle;
-  }
-
-  .patient-name-cell {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-  }
-
-  .patient-avatar-mini {
-    width: 28px;
-    height: 28px;
-    border-radius: var(--radius-xs);
-    background-color: var(--slate-100);
-    color: var(--slate-700);
-    border: 1px solid var(--border-color);
-    font-size: 0.75rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .patient-name-text {
-    font-weight: 600;
-    color: var(--slate-900);
-  }
-
-  .code-chip {
-    background-color: var(--slate-100);
-    padding: 0.2rem 0.55rem;
-    border-radius: var(--radius-xs);
-    border: 1px solid var(--border-color);
-    font-weight: 600;
-  }
-
-  /* Badges */
-  .badge-fit {
-    background-color: var(--success-50);
-    color: var(--success-600);
-    border: 1px solid var(--success-100);
-  }
-
-  .badge-unfit {
-    background-color: #fef2f2;
-    color: #dc2626;
-    border: 1px solid #fee2e2;
-  }
-
-  .badge-released {
-    background-color: var(--success-50);
-    color: var(--success-600);
-    border: 1px solid var(--success-100);
-  }
-
-  .badge-pending-release {
-    background-color: var(--info-50);
-    color: var(--info-600);
-    border: 1px solid var(--info-100);
-  }
-
-  /* Action Buttons */
-  .btn-action-cert {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.42rem 0.85rem;
-    border-radius: var(--radius-md);
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: all 0.12s ease;
-  }
-
-  .btn-cert-view {
-    background-color: var(--primary-600);
-    color: #ffffff;
-    border: 1px solid var(--primary-600);
-    box-shadow: var(--shadow-xs);
-  }
-
-  .btn-cert-view:hover {
-    background-color: var(--primary-700);
-    border-color: var(--primary-700);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
-  }
-
-  [data-theme="dark"] .btn-cert-view {
-    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
-    border-color: var(--primary-600);
-    color: #ffffff;
-  }
-
-  .btn-cert-view svg,
-  .btn-cert-view .material-icon {
-    color: #ffffff !important;
-    fill: #ffffff !important;
-    stroke: #ffffff !important;
-  }
-
-  .btn-cert-release {
-    background-color: var(--success-600);
-    color: #ffffff;
-    border: 1px solid var(--success-600);
-  }
-
-  .btn-cert-release:hover {
-    background-color: #15803d;
-    border-color: #15803d;
-  }
-
-  /* Empty State */
-  .records-empty-state {
-    text-align: center;
-    padding: 3.5rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    color: var(--slate-500);
-  }
-
-  .records-empty-icon {
-    width: auto;
-    height: auto;
-    padding: 0;
-    border-radius: 0;
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    color: var(--slate-400);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 0.5rem;
-  }
-
-  .empty-title {
-    font-size: 1.02rem;
-    font-weight: 700;
-    color: var(--slate-800);
-  }
-
-  .empty-desc {
-    font-size: 0.85rem;
-    color: var(--slate-500);
-    max-width: 400px;
-    line-height: 1.45;
-  }
-
-  @media (max-width: 768px) {
-    .records-toolbar {
-      flex-direction: column;
-      align-items: stretch;
-    }
-    .records-search-form {
-      flex-direction: column;
-      align-items: stretch;
-    }
-    .records-search-input {
-      width: 100%;
-    }
-  }
-</style>
-{% endblock %}
-
-{% block content %}
-<div class="workspace-layout">
-
-  <!-- 1. Sleek Workspace Header Bar (Uniform with Admin Dashboard) -->
-  <div class="workspace-header">
-    <div class="workspace-title-group">
-      <h1 class="workspace-title">Medical Records Station</h1>
-      <p class="workspace-subtitle">Certificate clearance verification, certificate issuance, and release management</p>
-    </div>
-    <div class="workspace-actions">
-      <span class="role-tag">Medical Records</span>
-    </div>
-  </div>
-
-  <!-- 2. Main Records Card & Queue Table -->
-  <div class="card" style="padding: 0; overflow: hidden;">
-    <div class="card-header" style="padding: 1.15rem 1.5rem;">
-      <div class="card-header-title-group">
-        <h2 class="card-title">Clearance Certificates Queue</h2>
-        <span class="badge badge-in-progress" style="font-size: 0.75rem; margin-left: 0.5rem;">{{ encounters|length if encounters else 0 }} Active Records</span>
-      </div>
-    </div>
-    <div class="records-toolbar">
-      <div class="records-toolbar-left">
-        <span class="records-count-badge">{{ encounters|length if encounters else 0 }} Encounter Records</span>
-      </div>
-
-      <form action="{{ url_for('records.queue') }}" method="GET" class="records-search-form">
-        <input type="text" name="q" value="{{ search_q or '' }}" class="records-search-input"
-          placeholder="Search by ID, name, or agency..." aria-label="Search records">
-        {% if search_q %}
-        <a href="{{ url_for('records.queue') }}" class="btn btn-secondary btn-sm" title="Clear search">Clear</a>
-        {% endif %}
-        <button type="submit" class="btn btn-primary btn-sm">Search</button>
-      </form>
-    </div>
-
-    {% if encounters %}
-    <div class="records-table-wrap">
-      <table class="clean-records-table">
-        <thead>
-          <tr>
-            <th>Patient ID</th>
-            <th>Patient Full Name</th>
-            <th>Agency / Destination</th>
-            <th>Physician Verdict</th>
-            <th>Release Status</th>
-            <th>Issuance Channel</th>
-            <th style="text-align: right;">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for e in encounters %}
-          <tr>
-            <td>
-              <code class="font-mono code-chip">{{ e.patient_number }}</code>
-            </td>
-            <td>
-              <div class="patient-name-cell">
-                <span class="patient-avatar-mini">{{ (e.first_name or 'P')[0] }}</span>
-                <span class="patient-name-text">{{ e.first_name }} {{ e.last_name }}</span>
-              </div>
-            </td>
-            <td><strong>{{ e.agency_name or 'Direct Walk-In' }}</strong></td>
-            <td>
-              {% if e.physician_verdict or e.fit_assessment %}
-                {% if 'Unfit' in (e.physician_verdict or e.fit_assessment) %}
-                <span class="badge badge-unfit">{{ e.physician_verdict or e.fit_assessment }}</span>
-                {% else %}
-                <span class="badge badge-fit">{{ e.physician_verdict or e.fit_assessment }}</span>
-                {% endif %}
-              {% else %}
-              <span class="text-muted-mono">Pending Evaluation</span>
-              {% endif %}
-            </td>
-            <td>
-              {% if e.workflow_status == 'Released' %}
-              <span id="status-badge-{{ e.encounter_id }}" class="badge badge-released">Released</span>
-              {% else %}
-              <span id="status-badge-{{ e.encounter_id }}" class="badge badge-pending-release">Pending Release</span>
-              {% endif %}
-            </td>
-            <td>
-              <div style="line-height: 1.35;">
-                <span class="patient-name-text" style="font-size: 0.82rem;">{{ e.agency_name or 'Agency Liaison' }}</span>
-                <span class="text-muted-mono" style="display: block; font-size: 0.75rem;">In-Person Official Dispatch</span>
-              </div>
-            </td>
-            <td style="text-align: right;">
-              <div style="display: inline-flex; align-items: center; gap: 0.4rem;">
-                <a href="{{ url_for('records.print_certificate', encounter_id=e.encounter_id) }}" target="_blank"
-                  class="btn-action-cert btn-cert-view" title="View / Print Certificate">
-                  <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                  </svg>
-                  <span>Certificate</span>
-                </a>
-
-                {% if e.workflow_status != 'Released' and e.physician_verdict %}
-                <form action="{{ url_for('records.release_encounter', encounter_id=e.encounter_id) }}" method="POST" style="display: inline; margin: 0; padding: 0;">
-                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                  <button type="submit" class="btn-action-cert btn-cert-release" style="cursor: pointer; border: none;" title="Formally Release Medical Clearance">
-                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span>Release</span>
-                  </button>
-                </form>
-                {% endif %}
-              </div>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-    <div class="records-empty-state">
-      <div class="records-empty-icon">
-        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
         </svg>
-      </div>
-      <p class="empty-title">No Medical Clearance Records Found</p>
-      <p class="empty-desc">Completed patient evaluations ready for certification will automatically appear here.</p>
+
+        Release & Dispatch Medical Clearance
+
+      </h3>
+
+      <button type="button" onclick="closeReleaseModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--slate-400);">&times;</button>
+
     </div>
-    {% endif %}
+
+
+
+    <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 1.25rem;">
+
+      <div style="font-size: 0.9rem; font-weight: 700; color: var(--slate-900);" id="modalPatientName">-</div>
+
+      <div style="font-size: 0.78rem; color: var(--slate-500);">
+
+        Patient ID: <code class="font-mono" id="modalPatientNumber" style="color: var(--primary-600); font-weight: 700;">-</code> &bull; 
+
+        Agency: <strong id="modalAgencyName">-</strong>
+
+      </div>
+
+    </div>
+
+
+
+    <form id="releaseForm" method="POST" action="">
+
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+
+
+      <div style="margin-bottom: 1.25rem;">
+
+        <label class="form-label" style="font-weight: 700; margin-bottom: 0.5rem; display: block;">Dispatch Method *</label>
+
+        <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+
+          <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+
+            <input type="radio" name="dispatch_channel" value="Email to Company" id="radioEmailCompany" checked onchange="toggleDispatchFields(this.value)">
+
+            <div>
+
+              <strong style="display: block; font-size: 0.88rem; color: var(--primary-700);">Email Signed Results to Authorized Company</strong>
+
+              <small style="color: var(--slate-500); font-size: 0.76rem;">Send electronic clearance package directly to the referring recruitment agency / corporate liaison.</small>
+
+            </div>
+
+          </label>
+
+          <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+
+            <input type="radio" name="dispatch_channel" value="Personal Release" id="radioPersonal" onchange="toggleDispatchFields(this.value)">
+
+            <div>
+
+              <strong style="display: block; font-size: 0.88rem; color: var(--slate-800);">Prepare Result for Personal Release to Patient</strong>
+
+              <small style="color: var(--slate-500); font-size: 0.76rem;">Patient personally receives original hardcopy certificate and acknowledges receipt.</small>
+
+            </div>
+
+          </label>
+
+        </div>
+
+      </div>
+
+
+
+      <div id="emailCompanyGroup" style="margin-bottom: 1rem;">
+
+        <label class="form-label" style="font-weight: 600;">Authorized Corporate Email *</label>
+
+        <input type="email" name="company_email" id="modalCompanyEmail" class="form-control" placeholder="agency.crewing@company.com">
+
+      </div>
+
+
+
+      <div id="personalReceivedGroup" style="margin-bottom: 1rem;">
+
+        <label class="form-label" style="font-weight: 600;">Recipient Name *</label>
+
+        <input type="text" name="received_by" id="modalReceivedBy" class="form-control" placeholder="Full name of receiver">
+
+      </div>
+
+
+
+      <div style="margin-bottom: 1.25rem;">
+
+        <label class="form-label" style="font-weight: 600;">Release & Dispatch Notes</label>
+
+        <input type="text" name="acknowledgement_notes" class="form-control" placeholder="e.g. Dispatched via corporate liaison email / ID verified">
+
+      </div>
+
+
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+
+        <button type="button" onclick="closeReleaseModal()" class="btn btn-secondary">Cancel</button>
+
+        <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+
+          </svg>
+
+          <span>Confirm & Record Release</span>
+
+        </button>
+
+      </div>
+
+    </form>
+
   </div>
 
 </div>
+
+
+
+<script>
+
+  function openReleaseModal(encId, patientName, patientNumber, agencyName, agencyEmail) {
+
+    document.getElementById('releaseForm').action = '/records/release/' + encId;
+
+    document.getElementById('modalPatientName').textContent = patientName;
+
+    document.getElementById('modalPatientNumber').textContent = patientNumber;
+
+    document.getElementById('modalAgencyName').textContent = agencyName;
+
+    document.getElementById('modalCompanyEmail').value = agencyEmail || '';
+
+    document.getElementById('modalReceivedBy').value = patientName;
+
+
+
+    const isCompany = agencyName && agencyName !== 'Direct Walk-In' && agencyName !== 'N/A';
+
+    if (isCompany) {
+
+      document.getElementById('radioEmailCompany').checked = true;
+
+      toggleDispatchFields('Email to Company');
+
+    } else {
+
+      document.getElementById('radioPersonal').checked = true;
+
+      toggleDispatchFields('Personal Release');
+
+    }
+
+
+
+    document.getElementById('releaseDispatchModal').style.display = 'flex';
+
+  }
+
+
+
+  function closeReleaseModal() {
+
+    document.getElementById('releaseDispatchModal').style.display = 'none';
+
+  }
+
+
+
+  function toggleDispatchFields(channel) {
+
+    const emailGroup = document.getElementById('emailCompanyGroup');
+
+    const emailInput = document.getElementById('modalCompanyEmail');
+
+    if (channel === 'Email to Company') {
+
+      emailGroup.style.display = 'block';
+
+      emailInput.required = true;
+
+    } else {
+
+      emailGroup.style.display = 'none';
+
+      emailInput.required = false;
+
+    }
+
+  }
+
+</script>
+
+
+
 {% endblock %}
 
+
+
+{% block extra_css %}
+
+<style>
+
+  .records-stack {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 1.65rem;
+
+    padding-bottom: 2.5rem;
+
+  }
+
+
+
+  /* 1. Header Bar */
+
+  .records-header-bar {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 1rem;
+
+    padding-bottom: 1.25rem;
+
+    border-bottom: 1px solid var(--border-color);
+
+  }
+
+
+
+  .records-header-left {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 1rem;
+
+  }
+
+
+
+  .records-title {
+
+    font-size: 1.65rem;
+
+    font-weight: 800;
+
+    color: var(--slate-900);
+
+    letter-spacing: -0.03em;
+
+    line-height: 1.2;
+
+  }
+
+
+
+  .records-subtitle {
+
+    font-size: 0.88rem;
+
+    color: var(--slate-500);
+
+    margin-top: 0.15rem;
+
+  }
+
+
+
+  /* 2. Main Table Card */
+
+  .records-card {
+
+    background-color: var(--bg-surface);
+
+    border: 1px solid var(--border-color);
+
+    border-radius: var(--radius-md);
+
+    overflow: hidden;
+
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+
+  }
+
+
+
+  .records-toolbar {
+
+    padding: 1.15rem 1.5rem;
+
+    border-bottom: 1px solid var(--border-color);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 1rem;
+
+    background-color: var(--bg-surface);
+
+  }
+
+
+
+  .records-toolbar-left {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 0.75rem;
+
+  }
+
+
+
+  .records-count-badge {
+
+    font-size: 0.76rem;
+
+    font-weight: 700;
+
+    padding: 0.2rem 0.6rem;
+
+    border-radius: var(--radius-xs);
+
+    background-color: var(--slate-100);
+
+    color: var(--slate-700);
+
+    border: 1px solid var(--border-color);
+
+    font-family: var(--font-mono);
+
+  }
+
+
+
+  .records-search-form {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 0.5rem;
+
+  }
+
+
+
+  .records-search-input {
+
+    padding: 0.5rem 0.9rem;
+
+    font-size: 0.84rem;
+
+    border: 1px solid var(--border-color);
+
+    border-radius: var(--radius-md);
+
+    background-color: var(--slate-50);
+
+    color: var(--slate-900);
+
+    width: 290px;
+
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  }
+
+
+
+  .records-search-input:focus {
+
+    outline: none;
+
+    background-color: var(--bg-surface);
+
+    border-color: var(--primary-600);
+
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+
+  }
+
+
+
+  [data-theme="dark"] .records-search-input:focus {
+
+    border-color: var(--primary-600);
+
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+
+  }
+
+
+
+  /* 3. Clean Modern Table */
+
+  .records-table-wrap {
+
+    overflow-x: auto;
+
+  }
+
+
+
+  .clean-records-table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    font-size: 0.88rem;
+
+    text-align: left;
+
+  }
+
+
+
+  .clean-records-table thead th {
+
+    background-color: var(--slate-50);
+
+    color: var(--slate-500);
+
+    font-size: 0.72rem;
+
+    font-weight: 700;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.04em;
+
+    padding: 0.6rem 1rem;
+
+    border-bottom: 1px solid var(--border-color);
+
+    white-space: nowrap;
+
+  }
+
+
+
+  .clean-records-table tbody tr {
+
+    border-bottom: 1px solid var(--border-color);
+
+    transition: background-color 0.12s ease;
+
+  }
+
+
+
+  .clean-records-table tbody tr:hover {
+
+    background-color: var(--slate-50);
+
+  }
+
+
+
+  .clean-records-table tbody td {
+
+    padding: 0.65rem 1rem;
+
+    color: var(--slate-700);
+
+    vertical-align: middle;
+
+  }
+
+
+
+  .patient-name-cell {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 0.65rem;
+
+  }
+
+
+
+  .patient-avatar-mini {
+
+    width: 28px;
+
+    height: 28px;
+
+    border-radius: var(--radius-xs);
+
+    background-color: var(--slate-100);
+
+    color: var(--slate-700);
+
+    border: 1px solid var(--border-color);
+
+    font-size: 0.75rem;
+
+    font-weight: 700;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-shrink: 0;
+
+  }
+
+
+
+  .patient-name-text {
+
+    font-weight: 600;
+
+    color: var(--slate-900);
+
+  }
+
+
+
+  .code-chip {
+
+    background-color: transparent !important;
+
+    background: transparent !important;
+
+    padding: 0 !important;
+
+    border: none !important;
+
+    font-weight: 600;
+
+  }
+
+
+
+  /* Badges */
+
+  .badge-fit {
+
+    background-color: var(--success-50);
+
+    color: var(--success-600);
+
+    border: 1px solid var(--success-100);
+
+  }
+
+
+
+  .badge-unfit {
+
+    background-color: #fef2f2;
+
+    color: #dc2626;
+
+    border: 1px solid #fee2e2;
+
+  }
+
+
+
+  .badge-released {
+
+    background-color: transparent !important;
+
+    background: transparent !important;
+
+    color: var(--success-600);
+
+    border: none !important;
+
+    padding: 0 !important;
+
+    font-weight: 600;
+
+  }
+
+
+
+  .badge-pending-release {
+
+    background-color: transparent !important;
+
+    background: transparent !important;
+
+    color: var(--info-600);
+
+    border: none !important;
+
+    padding: 0 !important;
+
+    font-weight: 600;
+
+  }
+
+
+
+  .badge-released::before,
+
+  .badge-pending-release::before {
+
+    display: none !important;
+
+    content: none !important;
+
+  }
+
+
+
+  /* Action Buttons */
+
+  .btn-action-cert {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 0.45rem;
+
+    padding: 0.42rem 0.85rem;
+
+    border-radius: var(--radius-md);
+
+    font-size: 0.78rem;
+
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition: all 0.12s ease;
+
+  }
+
+
+
+  .btn-cert-view {
+
+    background-color: var(--primary-600);
+
+    color: #ffffff;
+
+    border: 1px solid var(--primary-600);
+
+    box-shadow: var(--shadow-xs);
+
+  }
+
+
+
+  .btn-cert-view:hover {
+
+    background-color: var(--primary-700);
+
+    border-color: var(--primary-700);
+
+    transform: translateY(-1px);
+
+    box-shadow: var(--shadow-sm);
+
+  }
+
+
+
+  [data-theme="dark"] .btn-cert-view {
+
+    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
+
+    border-color: var(--primary-600);
+
+    color: #ffffff;
+
+  }
+
+
+
+  .btn-cert-view svg,
+
+  .btn-cert-view .material-icon {
+
+    color: #ffffff !important;
+
+    fill: #ffffff !important;
+
+    stroke: #ffffff !important;
+
+  }
+
+
+
+  .btn-cert-release {
+
+    background-color: var(--success-600);
+
+    color: #ffffff;
+
+    border: 1px solid var(--success-600);
+
+  }
+
+
+
+  .btn-cert-release:hover {
+
+    background-color: #15803d;
+
+    border-color: #15803d;
+
+  }
+
+
+
+  /* Empty State */
+
+  .records-empty-state {
+
+    text-align: center;
+
+    padding: 3.5rem 1.5rem;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 0.4rem;
+
+    color: var(--slate-500);
+
+  }
+
+
+
+  .records-empty-icon {
+
+    width: auto;
+
+    height: auto;
+
+    padding: 0;
+
+    border-radius: 0;
+
+    background-color: transparent !important;
+
+    border: none !important;
+
+    box-shadow: none !important;
+
+    color: var(--slate-400);
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    margin-bottom: 0.5rem;
+
+  }
+
+
+
+  .empty-title {
+
+    font-size: 1.02rem;
+
+    font-weight: 700;
+
+    color: var(--slate-800);
+
+  }
+
+
+
+  .empty-desc {
+
+    font-size: 0.85rem;
+
+    color: var(--slate-500);
+
+    max-width: 400px;
+
+    line-height: 1.45;
+
+  }
+
+
+
+  @media (max-width: 768px) {
+
+    .records-toolbar {
+
+      flex-direction: column;
+
+      align-items: stretch;
+
+    }
+
+    .records-search-form {
+
+      flex-direction: column;
+
+      align-items: stretch;
+
+    }
+
+    .records-search-input {
+
+      width: 100%;
+
+    }
+
+  }
+
+</style>
+
+{% endblock %}
+
+
+
+{% block content %}
+
+<div class="workspace-layout">
+
+
+
+  <!-- 1. Sleek Workspace Header Bar (Uniform with Admin Dashboard) -->
+
+  <div class="workspace-header">
+
+    <div class="workspace-title-group">
+
+      <h1 class="workspace-title">Medical Records Station</h1>
+
+      <p class="workspace-subtitle">Certificate clearance verification, certificate issuance, and release management</p>
+
+    </div>
+
+    
+
+  </div>
+
+
+
+  <!-- 2. Main Records Card & Queue Table (Compact Layout) -->
+
+  <div class="card" style="padding: 0; overflow: hidden;">
+
+    <div class="card-header" style="padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--border-color); flex-wrap: wrap;">
+
+      <h2 class="card-title" style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--slate-900);">Clearance Certificates Queue</h2>
+
+      <div class="records-search-form" style="display: flex; align-items: center; max-width: 340px; width: 100%; margin: 0;">
+
+        <input type="text" id="recordsSearchLiveInput" value="{{ search_q or '' }}" class="records-search-input"
+
+          placeholder="Search by ID, name, or agency..." aria-label="Search records"
+
+          onkeyup="filterRecordsTable(this.value)"
+
+          style="width: 100%; padding: 0.42rem 0.8rem; font-size: 0.8125rem; border: 1.5px solid var(--border-color); border-radius: var(--radius-sm); outline: none;">
+
+      </div>
+
+    </div>
+
+
+
+    {% if encounters %}
+
+    <div class="records-table-wrap">
+
+      <table class="clean-records-table">
+
+        <thead>
+
+          <tr>
+
+            <th>Patient ID</th>
+
+            <th>Patient Full Name</th>
+
+            <th>Agency / Destination</th>
+
+            <th>Physician Verdict</th>
+
+            <th>Release Status</th>
+
+            <th>Issuance Channel</th>
+
+            <th style="text-align: right;">Action</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          {% for e in encounters %}
+
+          <tr>
+
+            <td>
+
+              <code class="font-mono code-chip">{{ e.patient_number }}</code>
+
+            </td>
+
+            <td>
+
+              <div class="patient-name-cell">
+
+                <span class="patient-name-text">{{ e.first_name }} {{ e.last_name }}</span>
+
+              </div>
+
+            </td>
+
+            <td><strong>{{ e.agency_name or 'Direct Walk-In' }}</strong></td>
+
+            <td>
+
+              {% if e.physician_verdict or e.fit_assessment %}
+
+                {% if 'Unfit' in (e.physician_verdict or e.fit_assessment) %}
+
+                <span class="badge badge-unfit">Unfit</span>
+
+                {% else %}
+
+                <span class="badge badge-fit">Fit</span>
+
+                {% endif %}
+
+              {% else %}
+
+              <span class="text-muted-mono">Pending Evaluation</span>
+
+              {% endif %}
+
+            </td>
+
+            <td>
+
+              {% if e.workflow_status == 'Released' %}
+
+              <span id="status-badge-{{ e.encounter_id }}" class="badge badge-released">Released</span>
+
+              {% else %}
+
+              <span id="status-badge-{{ e.encounter_id }}" class="badge badge-pending-release">Releasing</span>
+
+              {% endif %}
+
+            </td>
+
+            <td>
+
+              <div style="line-height: 1.35;">
+
+                <span class="patient-name-text" style="font-size: 0.82rem;">{{ e.agency_name or 'Agency Liaison' }}</span>
+
+                <span class="text-muted-mono" style="display: block; font-size: 0.75rem;">In-Person Official Dispatch</span>
+
+              </div>
+
+            </td>
+
+            <td style="text-align: right;">
+
+              <div style="display: inline-flex; align-items: center; gap: 0.4rem;">
+
+                <a href="{{ url_for('records.print_certificate', encounter_id=e.encounter_id) }}" target="_blank"
+
+                  class="btn-action-cert btn-cert-view" title="View / Print Certificate"><span>Certificate</span></a>
+
+
+
+                {% if e.workflow_status != 'Released' and e.physician_verdict %}
+
+                <button type="button" class="btn-action-cert btn-cert-release" style="cursor: pointer; border: none;" 
+
+                  onclick="openReleaseModal('{{ e.encounter_id }}', '{{ e.first_name }} {{ e.last_name }}', '{{ e.patient_number }}', '{{ e.agency_name or "Direct Walk-In" }}', '{{ e.agency_email or "" }}')"
+
+                  title="Formally Release Medical Clearance">
+
+                  <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+
+                  </svg>
+
+                  <span>Release</span>
+
+                </button>
+
+                {% endif %}
+
+              </div>
+
+            </td>
+
+          </tr>
+
+          {% endfor %}
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="records-empty-state">
+
+      <div class="records-empty-icon">
+
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+
+          <path stroke-linecap="round" stroke-linejoin="round"
+
+            d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+
+        </svg>
+
+      </div>
+
+      <p class="empty-title">No Medical Clearance Records Found</p>
+
+      <p class="empty-desc">Completed patient evaluations ready for certification will automatically appear here.</p>
+
+    </div>
+
+    {% endif %}
+
+  </div>
+
+
+
+</div>
+
+{% endblock %}
+
+
+
 {% block extra_js %}
+
 <script>
+
   function markAsReleased(btn, badgeId) {
+
     btn.className = "btn-action-cert btn-cert-view";
+
     btn.title = "View Released Certificate";
+
     btn.removeAttribute("onclick");
-    btn.innerHTML = `
-      <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-      </svg>
-      <span>Certificate</span>
-    `;
+
+    btn.innerHTML = `<span>Certificate</span>`;
+
+
 
     const badge = document.getElementById(badgeId);
+
     if (badge) {
+
       badge.className = "badge badge-released";
+
       badge.textContent = "Released";
+
     }
+
   }
+
 </script>
+
 {% endblock %}

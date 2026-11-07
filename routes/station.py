@@ -17,7 +17,7 @@ def lab_queue():
     db = get_db()
     search_q = request.args.get('q', '').strip()
 
-    base_query = """SELECT e.id as encounter_id, e.workflow_status, e.registered_at,
+    base_query = """SELECT e.id as encounter_id, e.workflow_status, e.registered_at, e.payment_status, e.payer_type,
                       p.patient_number, p.first_name, p.last_name, p.gender, p.dob,
                       COALESCE(a.agency_name, 'N/A') as agency_name, 
                       COALESCE(mp.package_name, 'N/A') as package_name,
@@ -267,7 +267,7 @@ def print_lab_form(encounter_id):
     return print_official_form('form007', encounter_id)
 @station_bp.route('/print/clearance/<int:encounter_id>')
 @login_required
-@roles_required('Receptionist', 'Administrator', 'General Manager', 'Medical Records', 'Physician')
+@roles_required('Cashier', 'Administrator', 'General Manager', 'Medical Records', 'Physician')
 def print_clearance(encounter_id):
     db = get_db()
     from services.workflow import get_encounter_slip_context
@@ -280,7 +280,7 @@ def print_clearance(encounter_id):
 
 @station_bp.route('/print/lab_request/<int:encounter_id>')
 @login_required
-@roles_required('Receptionist', 'Administrator', 'General Manager', 'Lab Tech', 'Medical Records')
+@roles_required('Cashier', 'Administrator', 'General Manager', 'Lab Tech', 'Medical Records')
 def print_lab_request(encounter_id):
     db = get_db()
     from services.workflow import get_encounter_slip_context
@@ -293,7 +293,7 @@ def print_lab_request(encounter_id):
 
 @station_bp.route('/print/psych_entry/<int:encounter_id>')
 @login_required
-@roles_required('Receptionist', 'Administrator', 'General Manager', 'Psychology Staff', 'Medical Records')
+@roles_required('Cashier', 'Administrator', 'General Manager', 'Psychology Staff', 'Medical Records')
 def print_psych_entry(encounter_id):
     db = get_db()
     from services.workflow import get_encounter_slip_context
@@ -325,7 +325,7 @@ def station_queue(station_code):
     actual_code = station_info['station_code']
     
     query = """
-        SELECT e.id as encounter_id, e.workflow_status, e.registered_at,
+        SELECT e.id as encounter_id, e.workflow_status, e.registered_at, e.payment_status, e.payer_type,
                p.patient_number, p.first_name, p.last_name, p.gender, p.dob,
                COALESCE(a.agency_name, 'N/A') as agency_name, 
                COALESCE(mp.package_name, 'N/A') as package_name,

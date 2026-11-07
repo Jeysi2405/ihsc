@@ -1,118 +1,123 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Official Medical Examination Certificate - {{ encounter.patient_number }}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
-</head>
-
-<body>
-  <div class="print-preview-container">
-    <div class="print-toolbar btn-no-print">
-      <span class="print-toolbar-title">Official Certificate of Finalized Medical Results Preview</span>
-      <button onclick="window.print()" class="btn btn-primary">
-        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-        </svg>
-        <span>Print Official Certificate</span>
-      </button>
-    </div>
-
-    <div class="print-page">
-      <!-- Header Section -->
-      <div class="print-header">
-        <h2 class="clinic-name">INTERNATIONAL HEALTH SCREENING CORP.</h2>
-        <p class="clinic-address">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia St. Malate, Manila</p>
-        <p class="clinic-contact">Tel. No.: 5310-1508 | Fax No.: 8536-4675 | ISO 9001 : 2015</p>
-        <div class="doc-title-box">
-          OFFICIAL CERTIFICATE OF MEDICAL EXAMINATION
-        </div>
-      </div>
-
-      <table class="form-header-table">
-        <tr>
-          <td style="width: 50%;">
-            <strong>CERTIFICATE NO:</strong>
-            <span class="cert-no-text">CERT-{{ encounter.patient_number }}</span>
-          </td>
-          <td style="width: 50%;">
-            <strong>DATE ISSUED:</strong> {{ encounter.release_date or encounter.registered_date }}
-          </td>
-        </tr>
-        <tr>
-          <td>
-            <strong>PATIENT NAME:</strong> {{ encounter.last_name }}, {{ encounter.first_name }} {{
-            encounter.middle_name or '' }}
-          </td>
-          <td><strong>PASSPORT NO:</strong> {{ encounter.passport_number or 'N/A' }}</td>
-        </tr>
-        <tr>
-          <td><strong>GENDER / DOB:</strong> {{ encounter.gender }} ({{ encounter.dob }})</td>
-          <td><strong>NATIONALITY:</strong> FILIPINO</td>
-        </tr>
-        <tr>
-          <td><strong>AGENCY / EMPLOYER:</strong> {{ encounter.agency_name }}</td>
-          <td><strong>PACKAGE:</strong> {{ encounter.package_name }}</td>
-        </tr>
-      </table>
-
-      <div class="section-header">PHYSICIAN MEDICAL ASSESSMENT & FITNESS VERDICT</div>
-      <div class="verdict-box">
-        <div class="verdict-status-line">
-          <strong>FINAL MEDICAL VERDICT:</strong>
-          {% if encounter.fit_status == 'Fit for Employment' %}
-          <span class="verdict-text verdict-fit">
-            {% else %}
-            <span class="verdict-text verdict-unfit">
-              {% endif %}
-              {{ encounter.fit_status|upper if encounter.fit_status else 'FIT FOR EMPLOYMENT' }}
-            </span>
-        </div>
-        <div class="verdict-remarks">
-          <strong>CLINICAL REMARKS & RECOMMENDATIONS:</strong><br>
-          {{ encounter.medical_remarks or 'Physically and mentally fit for overseas / maritime employment at the time of
-          examination.' }}
-        </div>
-      </div>
-
-      <div class="section-header">RELEASE VERIFICATION & AUDIT STAMP</div>
-      <table class="print-table print-table-sm">
-        <tr>
-          <td style="width: 50%;"><strong>RECIPIENT / LIAISON:</strong> {{ encounter.released_to_recipient or 'Agency
-            Representative' }}</td>
-          <td style="width: 50%;"><strong>RELEASE CHANNEL:</strong> {{ encounter.release_channel or 'In-Person' }}</td>
-        </tr>
-        <tr>
-          <td><strong>RELEASING OFFICER:</strong> {{ encounter.releasing_staff_name or 'Medical Records Officer' }}</td>
-          <td><strong>TIMESTAMP:</strong> {{ encounter.released_at or encounter.release_date }}</td>
-        </tr>
-      </table>
-
-      <!-- Signature Blocks -->
-      <div class="signature-section">
-        <div class="signature-block">
-          <div class="signature-line">
-            <strong>{{ encounter.releasing_staff_name or 'MEDICAL RECORDS OFFICER' }}</strong><br>
-            <span class="signatory-sub">Medical Records & Releasing</span>
-          </div>
-        </div>
-        <div class="signature-block">
-          <div class="signature-line">
-            <strong>{{ encounter.physician_name or 'RAFAEL V. BOMBASI, M.D.' }}</strong><br>
-            <span class="signatory-sub">Medical Director / Examining Physician</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="print-disclaimer">
-        <em>Notice: This official medical certificate is valid for 120 days from the date of issuance. Any unauthorized
-          alteration renders this document null and void.</em>
-      </div>
-    </div>
-  </div>
-</body>
-
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Medical Examination Certificate - {{ encounter.patient_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+
+<body>
+  <div class="print-preview-container">
+    <div class="print-toolbar btn-no-print">
+      <span class="print-toolbar-title">Official Certificate of Finalized Medical Results Preview</span>
+      <button onclick="window.print()" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>Print Official Certificate</span>
+      </button>
+    </div>
+
+    <div class="print-page">
+      <!-- Header Section -->
+      <div class="print-header">
+        <h2 class="clinic-name">INTERNATIONAL HEALTH SCREENING CORP.</h2>
+        <p class="clinic-address">Units 401-402 4th Floor Altoha Building, 2100 Madre Ignacia St. Malate, Manila</p>
+        <p class="clinic-contact">Tel. No.: 5310-1508 | Fax No.: 8536-4675 | ISO 9001 : 2015</p>
+        <div class="doc-title-box">
+          OFFICIAL CERTIFICATE OF MEDICAL EXAMINATION
+        </div>
+      </div>
+
+      <table class="form-header-table">
+        <tr>
+          <td style="width: 50%;">
+            <strong>CERTIFICATE NO:</strong>
+            <span class="cert-no-text">CERT-{{ encounter.patient_number }}</span>
+          </td>
+          <td style="width: 50%;">
+            <strong>DATE ISSUED:</strong> {{ encounter.release_date or encounter.registered_date }}
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <strong>PATIENT NAME:</strong> {{ encounter.last_name }}, {{ encounter.first_name }} {{
+            encounter.middle_name or '' }}
+          </td>
+          <td><strong>PASSPORT NO:</strong> {{ encounter.passport_number or 'N/A' }}</td>
+        </tr>
+        <tr>
+          <td><strong>GENDER / DOB:</strong> {{ encounter.gender }} ({{ encounter.dob }})</td>
+          <td><strong>NATIONALITY:</strong> FILIPINO</td>
+        </tr>
+        <tr>
+          <td><strong>AGENCY / EMPLOYER:</strong> {{ encounter.agency_name }}</td>
+          <td><strong>PACKAGE:</strong> {{ encounter.package_name }}</td>
+        </tr>
+      </table>
+
+      <div class="section-header">PHYSICIAN MEDICAL ASSESSMENT & FITNESS VERDICT</div>
+      <div class="verdict-box">
+        <div class="verdict-status-line">
+          <strong>FINAL MEDICAL VERDICT:</strong>
+          {% if encounter.fit_status == 'Fit for Employment' %}
+          <span class="verdict-text verdict-fit">
+            {% else %}
+            <span class="verdict-text verdict-unfit">
+              {% endif %}
+              {{ encounter.fit_status|upper if encounter.fit_status else 'FIT FOR EMPLOYMENT' }}
+            </span>
+        </div>
+        <div class="verdict-remarks">
+          <strong>CLINICAL REMARKS & RECOMMENDATIONS:</strong><br>
+          {{ encounter.medical_remarks or 'Physically and mentally fit for overseas / maritime employment at the time of
+          examination.' }}
+        </div>
+      </div>
+
+      <div class="section-header">RELEASE VERIFICATION & AUDIT STAMP</div>
+      <table class="print-table print-table-sm">
+        <tr>
+          <td style="width: 50%;"><strong>RECIPIENT / LIAISON:</strong> {{ encounter.released_to_recipient or 'Agency
+            Representative' }}</td>
+          <td style="width: 50%;"><strong>RELEASE CHANNEL:</strong> {{ encounter.release_channel or 'In-Person' }}</td>
+        </tr>
+        <tr>
+          <td><strong>RELEASING OFFICER:</strong> {{ encounter.releasing_staff_name or 'Medical Records Officer' }}</td>
+          <td><strong>TIMESTAMP:</strong> {{ encounter.released_at or encounter.release_date }}</td>
+        </tr>
+      </table>
+
+      <!-- Signature Blocks -->
+      <div class="signature-section">
+        <div class="signature-block">
+          <div class="signature-line">
+            <strong>{{ encounter.releasing_staff_name or 'MEDICAL RECORDS OFFICER' }}</strong><br>
+            <span class="signatory-sub">Medical Records & Releasing</span>
+          </div>
+        </div>
+        <div class="signature-block">
+          <div class="signature-line">
+            {% if encounter.signature_data %}
+            <div style="margin-bottom: -15px;">
+              <img src="{{ encounter.signature_data }}" alt="Physician E-Signature" style="max-height: 48px; max-width: 160px; object-fit: contain;">
+            </div>
+            {% endif %}
+            <strong>{{ encounter.physician_name or 'RAFAEL V. BOMBASI, M.D.' }}</strong><br>
+            <span class="signatory-sub">Medical Director / Examining Physician</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="print-disclaimer">
+        <em>Notice: This official medical certificate is valid for 120 days from the date of issuance. Any unauthorized
+          alteration renders this document null and void.</em>
+      </div>
+    </div>
+  </div>
+</body>
+
 </html>

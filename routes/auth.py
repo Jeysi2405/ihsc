@@ -26,6 +26,26 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+def get_role_landing_url(role_name: str) -> str:
+    """Returns the primary landing page URL for a given staff role."""
+    mapping = {
+        'Cashier': ('billing.dashboard', {}),
+        'Medical Records': ('records.queue', {}),
+        'Physician': ('physician.queue', {}),
+        'General Manager': ('reports.dashboard', {}),
+        'Lab Tech': ('station.lab_queue', {}),
+        'X-ray Staff': ('station.station_queue', {'station_code': 'XRAY'}),
+        'Optical Staff': ('station.station_queue', {'station_code': 'OPTICAL'}),
+        'Vital Signs Staff': ('station.station_queue', {'station_code': 'VITALS'}),
+        'ECG Staff': ('station.station_queue', {'station_code': 'ECG'}),
+        'Audiometry Staff': ('station.station_queue', {'station_code': 'AUDIO'}),
+        'Dental Staff': ('station.station_queue', {'station_code': 'DENTAL'}),
+        'Psychology Staff': ('station.station_queue', {'station_code': 'PSYCH'}),
+        'Administrator': ('dashboard', {}),
+    }
+    endpoint, kwargs = mapping.get(role_name, ('dashboard', {}))
+    return url_for(endpoint, **kwargs)
+
 def roles_required(*allowed_roles):
     def decorator(f):
         @wraps(f)
@@ -35,7 +55,7 @@ def roles_required(*allowed_roles):
                 return redirect(url_for('auth.login', next=request.path))
             if session.get('role_name') not in allowed_roles:
                 flash('Access denied. You do not have permission to access this module.', 'danger')
-                return redirect(url_for('dashboard'))
+                return redirect(get_role_landing_url(session.get('role_name')))
             return f(*args, **kwargs)
         return decorated_function
     return decorator
@@ -54,7 +74,7 @@ def get_current_user():
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
     if 'user_id' in session:
-        return redirect(url_for('dashboard'))
+        return redirect(get_role_landing_url(session.get('role_name')))
 
     if request.method == 'POST':
         username = request.form.get('username', '').strip()
@@ -93,8 +113,7 @@ def login():
         log_action('LOGIN', 'Authentication', f"User {user['username']} authenticated as {user['role_name']}.")
         flash(f"Welcome, {user['full_name']}!", 'success')
 
-        if session.get('must_change_password'):
-            return redirect(url_for('auth.change_password'))
+        # Note: Password change requirement on login has been disabled
         
         # Validated next redirect target with role-based fallbacks
         next_candidate = request.args.get('next') or request.form.get('next')
@@ -102,15 +121,7 @@ def login():
             return redirect(next_candidate)
 
         # Default role landing page
-        if user['role_name'] == 'Receptionist':
-            return redirect(url_for('reception.dashboard'))
-        elif user['role_name'] == 'Cashier':
-            return redirect(url_for('billing.dashboard'))
-        elif user['role_name'] == 'Medical Records':
-            return redirect(url_for('records.queue'))
-        elif user['role_name'] == 'Physician':
-            return redirect(url_for('physician.queue'))
-        return redirect(url_for('dashboard'))
+        return redirect(get_role_landing_url(user['role_name']))
 
     return render_template('auth/login.html')
 
@@ -183,14 +194,6 @@ def change_password():
         flash('Password successfully updated! You can now continue.', 'success')
 
         role_name = session.get('role_name')
-        if role_name == 'Receptionist':
-            return redirect(url_for('reception.dashboard'))
-        elif role_name == 'Cashier':
-            return redirect(url_for('billing.dashboard'))
-        elif role_name == 'Medical Records':
-            return redirect(url_for('records.queue'))
-        elif role_name == 'Physician':
-            return redirect(url_for('physician.queue'))
-        return redirect(url_for('dashboard'))
+        return redirect(get_role_landing_url(role_name))
 
     return render_template('auth/change_password.html', user=user)

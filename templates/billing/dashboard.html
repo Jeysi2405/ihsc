@@ -1,236 +1,428 @@
 {% extends "base.html" %}
 
+
+
 {% block title %}Billing & Payments - International Health Screening Corporation{% endblock %}
 
+
+
 {% block breadcrumbs %}
+
 <span class="breadcrumb-item">Workstation</span>
+
 <span class="breadcrumb-separator" aria-hidden="true">/</span>
+
 <span class="breadcrumb-item breadcrumb-active" aria-current="page">Billing & Payments</span>
+
 {% endblock %}
+
+
 
 {% block extra_css %}
+
 <style>
+
   .billing-kpi-grid {
+
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+
+    grid-template-columns: repeat(3, 1fr);
+
     gap: 1.15rem;
+
     margin-bottom: 1.5rem;
+
   }
+
+
 
   @media (max-width: 1024px) {
+
     .billing-kpi-grid {
+
       grid-template-columns: repeat(2, 1fr);
+
     }
+
   }
+
+
 
   @media (max-width: 640px) {
+
     .billing-kpi-grid {
+
       grid-template-columns: 1fr;
+
     }
+
   }
+
+
 
   .billing-search-form {
+
     display: flex;
+
     align-items: center;
+
     gap: 0.5rem;
+
     flex: 1;
+
   }
+
 </style>
+
 {% endblock %}
 
+
+
 {% block content %}
+
 <div class="workspace-layout">
+
   <!-- 1. Sleek Workspace Header Bar (Uniform with Admin Dashboard) -->
+
   <div class="workspace-header">
     <div class="workspace-title-group">
       <h1 class="workspace-title">Billing & Cashier Station</h1>
-      <p class="workspace-subtitle">Invoice management, payment intake, and official receipt issuance</p>
-    </div>
-    <div class="workspace-actions">
-      <span class="role-tag">Cashier Station</span>
     </div>
   </div>
+
+  <!-- Sub Navigation Tabs -->
+  <div class="billing-subnav-tabs" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+    <a href="{{ url_for('billing.dashboard') }}" class="billing-tab-link active" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1rem; border-radius: var(--radius-md); font-size: 0.875rem; font-weight: 600; text-decoration: none; background-color: var(--primary-50); color: var(--primary-600);">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+      </svg>
+      <span>Billing & Cashier</span>
+    </a>
+    <a href="{{ url_for('billing.intake') }}" class="billing-tab-link" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1rem; border-radius: var(--radius-md); font-size: 0.875rem; font-weight: 600; text-decoration: none; color: var(--slate-600);">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+      </svg>
+      <span>Patient Intake</span>
+    </a>
+    <a href="{{ url_for('billing.verified') }}" class="billing-tab-link" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1rem; border-radius: var(--radius-md); font-size: 0.875rem; font-weight: 600; text-decoration: none; color: var(--slate-600);">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <span>Verified Patients & Slips</span>
+    </a>
+  </div>
+
+
 
   <!-- 2. Bento KPI Metric Strip -->
+
   <section class="billing-kpi-grid" aria-label="Billing Metrics">
+
     <div class="kpi-metric-card">
+
       <div class="kpi-meta">
-        <span class="kpi-title">Pending Payment</span>
+
+        <span class="kpi-title">Pending</span>
+
         <div class="kpi-sub">Patients awaiting cashier clearance</div>
+
       </div>
+
       <div class="kpi-number" style="color: {% if stats.pending_count > 0 %}#d97706{% else %}var(--slate-900){% endif %};">
+
         {{ stats.pending_count }}
+
       </div>
+
     </div>
 
+
+
     <div class="kpi-metric-card">
+
       <div class="kpi-meta">
-        <span class="kpi-title">Paid Today</span>
+
+        <span class="kpi-title">Paid</span>
+
         <div class="kpi-sub">Invoices processed today</div>
+
       </div>
+
       <div class="kpi-number" style="color: #059669;">
+
         {{ stats.paid_today_count }}
+
       </div>
+
     </div>
 
+
+
     <div class="kpi-metric-card">
+
       <div class="kpi-meta">
-        <span class="kpi-title">Today's Collections</span>
+
+        <span class="kpi-title">Collected</span>
+
         <div class="kpi-sub">Total cash & cashless intake</div>
+
       </div>
+
       <div class="kpi-number" style="color: var(--primary-600); font-size: 1.65rem;">
+
         ₱ {{ "{:,.2f}".format(stats.paid_today_total) }}
+
       </div>
+
     </div>
 
-    <div class="kpi-metric-card">
-      <div class="kpi-meta">
-        <span class="kpi-title">Total Revenue</span>
-        <div class="kpi-sub">Cumulative system payments</div>
-      </div>
-      <div class="kpi-number" style="color: var(--slate-900); font-size: 1.65rem;">
-        ₱ {{ "{:,.2f}".format(stats.total_revenue) }}
-      </div>
-    </div>
+
+
   </section>
 
+
+
   <!-- 3. Main Billing Queue Table Card -->
+
   <div class="card">
+
     <div class="card-header">
+
       <div class="card-header-title-group">
+
         <h2 class="card-title">Clearance & Invoicing Queue</h2>
-        <span class="badge badge-in-progress" style="font-size: 0.75rem; margin-left: 0.5rem;">Live Active</span>
+
+        
+
       </div>
+
       <div class="filter-tabs">
+
         <a href="{{ url_for('billing.dashboard', q=search_q, status='all') }}" class="filter-tab-btn {% if status_filter == 'all' %}active{% endif %}">
+
           All ({{ encounters|length }})
+
         </a>
+
         <a href="{{ url_for('billing.dashboard', q=search_q, status='pending') }}" class="filter-tab-btn {% if status_filter == 'pending' %}active{% endif %}">
+
           Pending
+
         </a>
+
         <a href="{{ url_for('billing.dashboard', q=search_q, status='paid') }}" class="filter-tab-btn {% if status_filter == 'paid' %}active{% endif %}">
-          Paid / Cleared
+
+          Paid
+
         </a>
+
+        <a href="{{ url_for('billing.dashboard', q=search_q, status='company') }}" class="filter-tab-btn {% if status_filter == 'company' %}active{% endif %}">
+
+          Billed
+
+        </a>
+
       </div>
+
     </div>
+
+
 
     <!-- Search Toolbar -->
+
     <div class="search-toolbar" style="margin-bottom: var(--space-4);">
+
       <form action="{{ url_for('billing.dashboard') }}" method="GET" class="billing-search-form">
+
         <input type="hidden" name="status" value="{{ status_filter }}">
+
         <div class="input-icon-wrapper" style="flex: 1; position: relative;">
+
           <input type="text" name="q" value="{{ search_q or '' }}" class="form-control"
-            placeholder="Search by Patient ID, Name, Invoice or OR..." style="padding-left: 2.35rem;">
+
+            placeholder="Search by Patient ID, Name, Invoice or OR..." style="padding-left: 2.35rem;" onkeyup="filterLiveQueueRows(this.value)" style="border: 1.5px solid var(--border-color) !important; outline: none !important;">
+
           <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+
             style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--slate-400);">
+
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+
               d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+
           </svg>
+
         </div>
-        <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.35rem;">
-          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <span>Search</span>
-        </button>
+
+        
+
         {% if search_q %}
+
         <a href="{{ url_for('billing.dashboard', status=status_filter) }}" class="btn btn-secondary" title="Clear Search">Reset</a>
+
         {% endif %}
+
       </form>
+
     </div>
 
+
+
     {% if encounters %}
+
     <div class="table-wrapper">
+
       <table class="table">
+
         <thead>
+
           <tr>
+
             <th>Patient ID</th>
+
             <th>Patient Full Name</th>
+
             <th>Agency / Employer</th>
+
             <th>Medical Package</th>
+
             <th>Amount Due</th>
+
             <th>Payment Status</th>
+
             <th>Invoice / Receipt</th>
+
             <th style="text-align: right; min-width: 130px;">Action</th>
+
           </tr>
+
         </thead>
+
         <tbody>
+
           {% for e in encounters %}
+
           <tr>
+
             <td>
-              <code class="font-mono" style="font-weight: 700; color: var(--primary-600); background: var(--primary-50); padding: 0.2rem 0.5rem; border-radius: var(--radius-xs); border: 1px solid var(--primary-200);">
+
+              <code class="font-mono" style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none;">
+
                 {{ e.patient_number }}
+
               </code>
+
             </td>
+
             <td>
+
               <div style="font-weight: 700; color: var(--slate-900);">{{ e.last_name }}, {{ e.first_name }} {{ e.middle_name or '' }}</div>
-              <small style="color: var(--slate-500);">{{ e.gender }} &bull; DOB: {{ e.dob }}</small>
+
+              
+
             </td>
+
             <td>
+
               <span style="font-weight: 600; color: var(--slate-700);">{{ e.agency_name or 'Walk-in' }}</span>
+
             </td>
+
             <td>
+
               <span class="package-tag">{{ e.package_name or 'Standard PEME' }}</span>
+
             </td>
+
             <td>
+
               <strong class="font-mono" style="font-size: 0.95rem; color: var(--slate-900);">₱ {{ "{:,.2f}".format(e.package_price or 0) }}</strong>
+
             </td>
+
             <td>
+
               {% if e.payment_status in ['Paid', 'Cleared'] %}
-              <span class="badge badge-completed">
-                <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="margin-right: 0.25rem;">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-                {{ e.payment_status }}
-              </span>
+
+              <span style="color: #16a34a; font-weight: 600; font-size: 0.875rem;">Paid (Self-Pay)</span>
+
+              {% elif e.payment_status == 'Billed to Company' %}
+
+              <span style="color: #2563eb; font-weight: 600; font-size: 0.875rem;">Billed to Company</span>
+
               {% else %}
-              <span class="badge badge-pending" style="background-color: #fefce8; color: #a16207; border-color: #fef08a;">
-                Unpaid
-              </span>
+
+              <span class="status-unpaid" style="color: #d97706; font-weight: 600; font-size: 0.875rem;">Unpaid</span>
+
               {% endif %}
+
             </td>
+
             <td>
+
               {% if e.invoice_number %}
+
               <div><small class="font-mono" style="color: var(--slate-600); font-weight: 600;">{{ e.invoice_number }}</small></div>
+
               <div><small class="font-mono" style="color: var(--primary-600); font-weight: 700;">{{ e.official_receipt_number or '' }}</small></div>
+
               {% else %}
+
               <span style="color: var(--slate-400); font-size: 0.8rem;">Pending Issue</span>
+
               {% endif %}
+
             </td>
+
             <td style="text-align: right;">
+
               {% if e.payment_status in ['Paid', 'Cleared'] %}
-              <a href="{{ url_for('billing.receipt', encounter_id=e.encounter_id) }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">
-                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <span>Receipt</span>
-              </a>
+
+              <a href="{{ url_for('billing.receipt', encounter_id=e.encounter_id) }}" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">Receipt</a>
+
               {% else %}
-              <a href="{{ url_for('billing.process_payment', encounter_id=e.encounter_id) }}" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">
-                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-                <span>Collect</span>
-              </a>
+
+              <a href="{{ url_for('billing.process_payment', encounter_id=e.encounter_id) }}" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">Collect</a>
+
               {% endif %}
+
             </td>
+
           </tr>
+
           {% endfor %}
+
         </tbody>
+
       </table>
+
     </div>
+
     {% else %}
+
     <div style="text-align: center; padding: 3rem 1.5rem; background: var(--slate-50); border-radius: var(--radius-xl); border: 1px dashed var(--border-color);">
+
       <svg width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="margin: 0 auto 0.75rem auto; color: #2563eb;">
+
         <circle cx="12" cy="12" r="10"></circle>
+
         <line x1="12" y1="8" x2="12" y2="12"></line>
+
         <line x1="12" y1="16" x2="12.01" y2="16"></line>
+
       </svg>
+
       <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--slate-700); margin-bottom: 0.35rem;">No Billing Records Found</h3>
+
       <p style="font-size: 0.85rem; color: var(--slate-500); margin: 0;">No patients currently match the active filter or search query.</p>
+
     </div>
+
     {% endif %}
+
   </div>
+
 </div>
+
 {% endblock %}
+
