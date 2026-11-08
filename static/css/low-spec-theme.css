@@ -20,7 +20,7 @@
   color-scheme: light;
 
   /* --- Ant Design 5 Brand Color Tokens --- */
-  --color-dark-blue: #1e3a8a;      /* Ant Design Classic Sider Navy */
+  --color-dark-blue: #0F52BA;      /* IHSC Sapphire Brand Blue */
   --color-panel-surface: #141414;  /* Ant Design Dark Surface */
   --color-accent: #2563eb;         /* Ant Design Daybreak Blue */
   --color-accent-hover: #3b82f6;   /* Ant Design Blue Hover */
@@ -45,9 +45,9 @@
   --navy-surface-hover: #1f1f1f;
   --navy-border: #303030;
 
-  /* --- Universal Inter Font Typography Stack --- */
+  /* --- Universal Inter Typography Stack --- */
   --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-family-mono: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-mono: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   /* --- Typographic Scale & Rhythm --- */
   --text-2xs: 0.6875rem;   /* 11px */
@@ -410,4 +410,33 @@ body.low-spec-mode .nav-item:hover {
 .perf-virtual-list {
   content-visibility: auto;
   contain-intrinsic-size: 0 52px;
+}
+
+
+/* --- Google Fonts Material Symbols Sharp & Outlined System --- */
+.material-symbols-sharp,
+.material-symbols-outlined,
+.material-icons,
+[class*="material-symbols"] {
+  font-family: 'Material Symbols Sharp', 'Material Symbols Outlined', 'Material Icons' !important;
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  vertical-align: middle;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  -webkit-font-feature-settings: 'liga';
+  font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }

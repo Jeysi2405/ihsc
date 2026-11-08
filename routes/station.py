@@ -64,7 +64,7 @@ def lab_queue():
 # Quick Specimen Reception Action (Validates specimen collection immediately)
 @station_bp.route('/lab/receive_specimen/<int:encounter_id>', methods=['POST'])
 @login_required
-@roles_required('Lab Tech', 'Administrator', 'General Manager')
+@roles_required('Lab Tech', 'Administrator', 'Physician', 'General Manager')
 def receive_specimen(encounter_id):
     db = get_db()
     encounter = db.execute(
@@ -111,7 +111,7 @@ def receive_specimen(encounter_id):
 # Laboratory Result Entry (Form 007)
 @station_bp.route('/lab/entry/<int:encounter_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('Lab Tech', 'Administrator', 'General Manager')
+@roles_required('Lab Tech', 'Administrator', 'Physician', 'General Manager')
 def lab_entry(encounter_id):
     db = get_db()
     encounter = db.execute(
@@ -309,7 +309,13 @@ def print_psych_entry(encounter_id):
 @login_required
 def station_queue(station_code):
     db = get_db()
-    st_code = station_code.upper()
+    st_code = (station_code or '').strip().upper()
+    
+    if st_code == 'LAB':
+        return redirect(url_for('station.lab_queue', q=request.args.get('q', '')))
+
+    if st_code == 'RECEPTION':
+        return redirect(url_for('records.queue', q=request.args.get('q', '')))
     
     # Strictly handle PE/PHYSICIAN alias vs other stations
     if st_code in ['PE', 'PHYSICIAN']:
@@ -355,6 +361,120 @@ def station_queue(station_code):
         encounters.append(item)
 
     return render_template('station/generic_queue.html', encounters=encounters, station=station_info, search_q=search_q)
+
+# Station Records & Examination History
+@station_bp.route('/records/<station_code>')
+@login_required
+def station_records(station_code):
+    db = get_db()
+    st_code = (station_code or '').strip().upper()
+
+    if st_code == 'LAB':
+        return redirect(url_for('station.lab_records', q=request.args.get('q', ''), status=request.args.get('status', '')))
+
+    if st_code in ['PE', 'PHYSICIAN']:
+        station_info = db.execute("SELECT * FROM stations WHERE station_code IN ('PE', 'PHYSICIAN')").fetchone()
+    else:
+        station_info = db.execute("SELECT * FROM stations WHERE station_code = ?", (st_code,)).fetchone()
+
+    if not station_info:
+        flash("Invalid station requested.", "danger")
+        return redirect(url_for('dashboard'))
+
+    actual_code = station_info['station_code']
+    search_q = request.args.get('q', '').strip()
+    status_filter = request.args.get('status', '').strip()
+
+    base_query = """
+        SELECT sr.id as result_id, sr.encounter_id, sr.station_code, sr.overall_status as station_result_status,
+               sr.recorded_at, sr.is_locked,
+               e.workflow_status, e.registered_at,
+               p.patient_number, p.first_name, p.last_name, p.gender, p.dob,
+               COALESCE(a.agency_name, 'N/A') as agency_name,
+               COALESCE(mp.package_name, 'N/A') as package_name,
+               COALESCE(u.full_name, 'Clinic Staff') as recorded_by_name
+        FROM station_results sr
+        JOIN peme_encounters e ON sr.encounter_id = e.id
+        JOIN patients p ON e.patient_id = p.id
+        LEFT JOIN agencies a ON p.agency_id = a.id
+        LEFT JOIN medical_packages mp ON e.package_id = mp.id
+        LEFT JOIN users u ON sr.recorded_by = u.id
+        WHERE sr.station_code = ?
+    """
+    params = [actual_code]
+
+    if status_filter:
+        if status_filter == 'Within Range':
+            base_query += " AND sr.overall_status IN ('Within Range', 'Normal', 'Passed')"
+        elif status_filter == 'Flagged':
+            base_query += " AND sr.overall_status NOT IN ('Within Range', 'Normal', 'Passed')"
+
+    if search_q:
+        base_query += " AND (p.patient_number LIKE ? OR p.last_name LIKE ? OR p.first_name LIKE ? OR a.agency_name LIKE ?)"
+        params.extend([f"%{search_q}%", f"%{search_q}%", f"%{search_q}%", f"%{search_q}%"])
+
+    base_query += " ORDER BY sr.recorded_at DESC"
+    records = db.execute(base_query, tuple(params)).fetchall()
+
+    return render_template(
+        'station/station_records.html',
+        records=records,
+        station=station_info,
+        search_q=search_q,
+        status_filter=status_filter,
+        is_lab=False
+    )
+
+
+@station_bp.route('/lab/records')
+@login_required
+@roles_required('Lab Tech', 'Administrator', 'Physician', 'General Manager')
+def lab_records():
+    db = get_db()
+    station_info = db.execute("SELECT * FROM stations WHERE station_code = 'LAB'").fetchone() or {'station_code': 'LAB', 'station_name': 'Laboratory Station'}
+    search_q = request.args.get('q', '').strip()
+    status_filter = request.args.get('status', '').strip()
+
+    base_query = """
+        SELECT sr.id as result_id, sr.encounter_id, sr.station_code, sr.overall_status as station_result_status,
+               sr.recorded_at, sr.is_locked,
+               e.workflow_status, e.registered_at,
+               p.patient_number, p.first_name, p.last_name, p.gender, p.dob,
+               COALESCE(a.agency_name, 'N/A') as agency_name,
+               COALESCE(mp.package_name, 'N/A') as package_name,
+               COALESCE(u.full_name, 'Lab Staff') as recorded_by_name
+        FROM station_results sr
+        JOIN peme_encounters e ON sr.encounter_id = e.id
+        JOIN patients p ON e.patient_id = p.id
+        LEFT JOIN agencies a ON p.agency_id = a.id
+        LEFT JOIN medical_packages mp ON e.package_id = mp.id
+        LEFT JOIN users u ON sr.recorded_by = u.id
+        WHERE sr.station_code = 'LAB'
+    """
+    params = []
+
+    if status_filter:
+        if status_filter == 'Within Range':
+            base_query += " AND sr.overall_status IN ('Within Range', 'Normal', 'Passed')"
+        elif status_filter == 'Flagged':
+            base_query += " AND sr.overall_status NOT IN ('Within Range', 'Normal', 'Passed')"
+
+    if search_q:
+        base_query += " AND (p.patient_number LIKE ? OR p.last_name LIKE ? OR p.first_name LIKE ? OR a.agency_name LIKE ?)"
+        params.extend([f"%{search_q}%", f"%{search_q}%", f"%{search_q}%", f"%{search_q}%"])
+
+    base_query += " ORDER BY sr.recorded_at DESC"
+    records = db.execute(base_query, tuple(params)).fetchall()
+
+    return render_template(
+        'station/station_records.html',
+        records=records,
+        station=station_info,
+        search_q=search_q,
+        status_filter=status_filter,
+        is_lab=True
+    )
+
 
 # Universal Examination Entry Dispatcher
 @station_bp.route('/enter/<station_code>/<int:encounter_id>')
@@ -464,39 +584,39 @@ def handle_station_submission(encounter_id, station_code, redirect_route, templa
 # Individual Station Form Entry Routes
 @station_bp.route('/xray/<int:encounter_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('X-ray Staff', 'Administrator', 'General Manager')
+@roles_required('X-ray Staff', 'Administrator', 'Physician', 'General Manager')
 def xray_entry(encounter_id):
-    return handle_station_submission(encounter_id, 'XRAY', 'station.station_queue', 'station/xray_entry.html', ['X-ray Staff', 'Administrator', 'General Manager'])
+    return handle_station_submission(encounter_id, 'XRAY', 'station.station_queue', 'station/xray_entry.html', ['X-ray Staff', 'Administrator', 'Physician', 'General Manager'])
 
 @station_bp.route('/optical/<int:encounter_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('Optical Staff', 'Administrator', 'General Manager')
+@roles_required('Optical Staff', 'Administrator', 'Physician', 'General Manager')
 def optical_entry(encounter_id):
-    return handle_station_submission(encounter_id, 'OPTICAL', 'station.station_queue', 'station/optical_entry.html', ['Optical Staff', 'Administrator', 'General Manager'])
+    return handle_station_submission(encounter_id, 'OPTICAL', 'station.station_queue', 'station/optical_entry.html', ['Optical Staff', 'Administrator', 'Physician', 'General Manager'])
 
 @station_bp.route('/vitals/<int:encounter_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('Vital Signs Staff', 'Administrator', 'General Manager')
+@roles_required('Vital Signs Staff', 'Administrator', 'Physician', 'General Manager')
 def vitals_entry(encounter_id):
-    return handle_station_submission(encounter_id, 'VITALS', 'station.station_queue', 'station/vitals_entry.html', ['Vital Signs Staff', 'Administrator', 'General Manager'])
+    return handle_station_submission(encounter_id, 'VITALS', 'station.station_queue', 'station/vitals_entry.html', ['Vital Signs Staff', 'Administrator', 'Physician', 'General Manager'])
 
 @station_bp.route('/ecg/<int:encounter_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('ECG Staff', 'Administrator', 'General Manager')
+@roles_required('ECG Staff', 'Administrator', 'Physician', 'General Manager')
 def ecg_entry(encounter_id):
-    return handle_station_submission(encounter_id, 'ECG', 'station.station_queue', 'station/ecg_entry.html', ['ECG Staff', 'Administrator', 'General Manager'])
+    return handle_station_submission(encounter_id, 'ECG', 'station.station_queue', 'station/ecg_entry.html', ['ECG Staff', 'Administrator', 'Physician', 'General Manager'])
 
 @station_bp.route('/audio/<int:encounter_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('Audiometry Staff', 'Administrator', 'General Manager')
+@roles_required('Audiometry Staff', 'Administrator', 'Physician', 'General Manager')
 def audio_entry(encounter_id):
-    return handle_station_submission(encounter_id, 'AUDIO', 'station.station_queue', 'station/audio_entry.html', ['Audiometry Staff', 'Administrator', 'General Manager'])
+    return handle_station_submission(encounter_id, 'AUDIO', 'station.station_queue', 'station/audio_entry.html', ['Audiometry Staff', 'Administrator', 'Physician', 'General Manager'])
 
 @station_bp.route('/dental/<int:encounter_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('Dental Staff', 'Administrator', 'General Manager')
+@roles_required('Dental Staff', 'Administrator', 'Physician', 'General Manager')
 def dental_entry(encounter_id):
-    return handle_station_submission(encounter_id, 'DENTAL', 'station.station_queue', 'station/dental_entry.html', ['Dental Staff', 'Administrator', 'General Manager'])
+    return handle_station_submission(encounter_id, 'DENTAL', 'station.station_queue', 'station/dental_entry.html', ['Dental Staff', 'Administrator', 'Physician', 'General Manager'])
 
 @station_bp.route('/physical/<int:encounter_id>', methods=['GET', 'POST'])
 @login_required
@@ -509,6 +629,6 @@ def physical_entry(encounter_id):
 
 @station_bp.route('/psych/<int:encounter_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('Psychology Staff', 'Administrator', 'General Manager')
+@roles_required('Psychology Staff', 'Administrator', 'Physician', 'General Manager')
 def psych_entry(encounter_id):
     return handle_station_submission(encounter_id, 'PSYCH', 'station.station_queue', 'station/psych_entry.html', ['Psychology Staff', 'Administrator', 'General Manager'])

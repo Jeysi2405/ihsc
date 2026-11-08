@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#0F52BA">
   <title>Login - Staff Portal</title>
 
   <!-- Website Tab Favicon: Enhanced Round IHSC Logo -->
@@ -17,11 +17,12 @@
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.6">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/low-spec-theme.css') }}?v=2.4">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.9">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/low-spec-theme.css') }}?v=2.5">
 
   <!-- Enforce Light Mode (Zero FOUC) -->
   <script>
@@ -211,12 +212,12 @@
 
     .auth-input:focus {
       outline: none;
-      border-color: #035afc;
+      border-color: var(--color-accent, #2563eb);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
     }
 
     [data-theme="dark"] .auth-input:focus {
-      border-color: #035afc;
+      border-color: var(--color-accent, #2563eb);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.32);
     }
 
@@ -244,9 +245,9 @@
       width: 100%;
       margin-top: 1rem;
       padding: 0.85rem 1.5rem;
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      background-color: var(--color-accent, #2563eb);
       color: #ffffff;
-      border: none !important;
+      border: 1px solid var(--color-accent, #2563eb) !important;
       border-radius: 8px;
       font-size: 0.92rem;
       font-weight: 700;
@@ -255,15 +256,15 @@
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
       letter-spacing: -0.01em;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
     }
 
     .btn-flat-submit:hover {
-      background: linear-gradient(135deg, #0247cc 0%, #023aa6 100%);
-      border-color: #0247cc;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      background-color: var(--color-accent-hover, #1d4ed8);
+      border-color: var(--color-accent-hover, #1d4ed8) !important;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
       transform: translateY(-1px);
     }
 
@@ -491,29 +492,18 @@
     <div class="saas-toast {{ category }}" role="alert" data-category="{{ category }}">
       <div class="saas-toast-content">
         {% if category == 'success' %}
-        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-        </svg>
+        <span class="material-symbols-sharp saas-toast-icon">check_circle</span>
         {% elif category in ['danger', 'error'] %}
-        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-        </svg>
+        <span class="material-symbols-sharp saas-toast-icon">error</span>
         {% elif category == 'warning' %}
-        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
-        </svg>
+        <span class="material-symbols-sharp saas-toast-icon">warning</span>
         {% else %}
-        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
-        </svg>
+        <span class="material-symbols-sharp saas-toast-icon">info</span>
         {% endif %}
         <span class="saas-toast-text">{{ message }}</span>
       </div>
       <button type="button" class="saas-toast-close" onclick="dismissToast(this)" aria-label="Dismiss notification">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
+        <span class="material-symbols-sharp" style="font-size: 16px;">close</span>
       </button>
       <div class="flash-progress-bar"></div>
     </div>
@@ -616,19 +606,9 @@
               <span>Please fill out this field.</span>
             </div>
             <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility()"
-              aria-label="Toggle password">
-              <svg id="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.8">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-              <svg id="eye-off-icon" class="is-hidden" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.8">
-                <path
-                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
-                </path>
-                <line x1="1" y1="1" x2="23" y2="23"></line>
-              </svg>
+              aria-label="Toggle password" style="display: flex; align-items: center; justify-content: center;">
+              <span id="eye-icon" class="material-symbols-sharp" style="font-size: 18px; color: var(--slate-500);">visibility</span>
+              <span id="eye-off-icon" class="material-symbols-sharp is-hidden" style="font-size: 18px; color: var(--slate-500);">visibility_off</span>
             </button>
           </div>
         </div>
@@ -647,11 +627,9 @@
         <img src="{{ url_for('static', filename='images/ihsc_logo.png') }}" alt="IHSC Logo">
       </div>
       <h2 class="welcome-company-title">INTERNATIONAL HEALTH SCREENING CORPORATION</h2>
-      <div class="welcome-system-tag">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
-        </svg>
-        Clinic Management System
+      <div class="welcome-system-tag" style="display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+        <span class="material-symbols-sharp" style="font-size: 16px;">monitor_heart</span>
+        <span>Clinic Management System</span>
       </div>
       <div class="welcome-greeting" id="welcomeGreeting">Welcome to IHSC</div>
       <div class="welcome-progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Loading workspace">

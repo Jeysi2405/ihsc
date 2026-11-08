@@ -8,6 +8,8 @@ colors:
   primary-hover: "#1D4ED8"
   primary-light: "#EFF6FF"
   primary-subtle: "#F5F9FF"
+  sidebar-brand: "#0F52BA"
+  sidebar-brand-hover: "#0c4194"
   
   canvas: "#F8FAFC"
   surface: "#FFFFFF"
@@ -32,6 +34,7 @@ colors:
 
 typography:
   font-family: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+  font-family-mono: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
   display-title:
     fontSize: "1.75rem"
     fontWeight: "700"
@@ -68,7 +71,8 @@ shadows:
 
 ## Visual Hierarchy & Craft Rules
 1. **Clinical Light Mode**: Enforced clean slate background (`#F8FAFC`) with crisp white surface cards (`#FFFFFF`).
-2. **Restrained Blue Palette**: Accent blue (`#2563EB`) reserved for interactive states, primary actions, and active navigation indicators. Never used decoratively as saturated floods.
+2. **Restrained Blue Palette**: Primary accent blue (`#2563EB`) reserved for interactive states, primary actions, and active navigation indicators; Sapphire Blue (`#0F52BA`) for sidebar and primary branding containers. Avoid uncalibrated secondary blues (`#1E63B8`, `#1e3a8a`, `#035afc`).
 3. **Subtle Elevation & Borders**: Hairline borders (`#E2E8F0`) paired with micro-shadows (`var(--shadow-xs)`). No heavy drop-shadows or jarring borders.
 4. **Subtle Rounded Corners**: Uniform `8px` corner radius across cards, inputs, and buttons. No exaggerated pill shapes or completely square elements.
 5. **High-Density Usability**: Tables, queues, and entry forms are optimized for high-throughput clinical staff (vitals, laboratory, physician review, billing).
+6. **Sharp & Crisp Google Fonts Iconography**: Standardized on Google Fonts **Material Symbols Sharp** (with **Material Symbols Outlined** fallback). Rendered with razor-sharp anti-aliasing (`text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24`). Active navigation states use filled glyphs (`'FILL' 1`). Colors are context-calibrated: white on primary buttons, crisp slate on default navigation, semantic green on receipts, and indigo/purple on laboratory and psychology slips.

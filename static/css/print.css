@@ -497,7 +497,7 @@ svg polygon {
   box-shadow: 0 10px 20px -3px rgba(0, 0, 0, 0.08);
   margin: 0 auto 30px auto;
   color: #000000;
-  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-family: 'Inter', sans-serif;
   box-sizing: border-box;
 }
 
@@ -508,7 +508,7 @@ svg polygon {
 }
 
 .ihsc-slip-title {
-  font-family: "Times New Roman", Times, Georgia, serif;
+  font-family: 'Inter', sans-serif;
   font-size: 11.5pt;
   font-weight: 700;
   font-style: italic;
@@ -577,7 +577,7 @@ svg polygon {
 
 /* Form No. 004: Clearance Routing Slip Specifics */
 .clearance-slip-title {
-  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 13pt;
   font-weight: 900;
   text-decoration: underline;
@@ -938,4 +938,4 @@ svg polygon {
   page-break-inside: avoid;
   break-inside: avoid;
 }
-
+

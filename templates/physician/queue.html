@@ -64,7 +64,7 @@
     </div>
 
     <!-- Search Toolbar -->
-    <div class="search-toolbar" style="margin-bottom: var(--space-4);">
+    <div class="search-toolbar">
       <form action="{{ url_for('physician.queue') }}" method="GET" style="display: flex; gap: 0.5rem; flex: 1; align-items: center;">
         <div class="input-icon-wrapper" style="flex: 1; position: relative;">
           <input type="text" name="q" value="{{ search_q or '' }}" class="form-control"
@@ -162,7 +162,7 @@
       </table>
     </div>
     {% else %}
-    <div class="queue-empty-box">
+    <div class="queue-empty-box" style="margin: 0 1.5rem 1.5rem 1.5rem;">
       <div class="queue-empty-icon-wrap">
         <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
           <path stroke-linecap="round" stroke-linejoin="round"

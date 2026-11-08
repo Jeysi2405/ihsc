@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}{{ station.station_name or station.name or station.station_code }} Records - IHS Clinic System{% endblock %}
+
+{% block breadcrumbs %}
+<span class="breadcrumb-item">Station Portal</span>
+<span class="breadcrumb-separator" aria-hidden="true">/</span>
+<span class="breadcrumb-item breadcrumb-active" aria-current="page">{{ station.station_name or station.name or station.station_code }} Records</span>
+{% endblock %}
+
+{% block content %}
+<div class="workspace-layout">
+  <!-- 1. Sleek Workspace Header Bar (Uniform with Station Queue) -->
+  <div class="workspace-header">
+    <div class="workspace-title-group">
+      <h1 class="workspace-title">{{ station.station_name or station.name or station.station_code }} Records</h1>
+      <p class="workspace-subtitle">Archive and examination history of processed patients for {{ station.station_name or station.name or station.station_code }}</p>
+    </div>
+    <div class="workspace-actions">
+      {% if is_lab or (station.station_code or station.code) == 'LAB' %}
+      <a href="{{ url_for('station.lab_queue') }}" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600;">
+        <span class="material-symbols-sharp" style="font-size: 18px;">arrow_back</span>
+        <span>Back to Queue</span>
+      </a>
+      {% else %}
+      <a href="{{ url_for('station.station_queue', station_code=station.station_code or station.code) }}" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600;">
+        <span class="material-symbols-sharp" style="font-size: 18px;">arrow_back</span>
+        <span>Back to Queue</span>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="queue-card">
+    <div class="queue-card-header">
+      <div class="queue-title-wrap">
+        <h2 class="queue-title">Examination Records History</h2>
+        <span class="queue-count-pill">{{ records|length }} {% if records|length == 1 %}Record{% else %}Records{% endif %}</span>
+      </div>
+      <!-- Status Filter Pills -->
+      <div class="filter-pills-group" style="display: flex; gap: 0.45rem; align-items: center; margin-left: auto;">
+        {% set base_url = url_for('station.lab_records') if (is_lab or (station.station_code or station.code) == 'LAB') else url_for('station.station_records', station_code=station.station_code or station.code) %}
+        <a href="{{ base_url }}{% if search_q %}?q={{ search_q }}{% endif %}"
+           class="badge {% if not status_filter %}badge-completed{% else %}badge-pending{% endif %}"
+           style="text-decoration: none; padding: 0.4rem 0.75rem; font-size: 0.75rem; cursor: pointer; transition: all var(--transition-fast);">
+          All
+        </a>
+        <a href="{{ base_url }}?status=Within Range{% if search_q %}&q={{ search_q }}{% endif %}"
+           class="badge {% if status_filter == 'Within Range' %}badge-completed{% else %}badge-pending{% endif %}"
+           style="text-decoration: none; padding: 0.4rem 0.75rem; font-size: 0.75rem; cursor: pointer; transition: all var(--transition-fast);">
+          Normal / Passed
+        </a>
+        <a href="{{ base_url }}?status=Flagged{% if search_q %}&q={{ search_q }}{% endif %}"
+           class="badge {% if status_filter == 'Flagged' %}badge-in-progress{% else %}badge-pending{% endif %}"
+           style="text-decoration: none; padding: 0.4rem 0.75rem; font-size: 0.75rem; cursor: pointer; transition: all var(--transition-fast); {% if status_filter == 'Flagged' %}background-color: #fff7ed; color: #c2410c; border-color: #fed7aa;{% endif %}">
+          Flagged / Review
+        </a>
+      </div>
+    </div>
+
+    <!-- Search Toolbar -->
+    <form action="{{ base_url }}" method="GET" class="search-toolbar">
+      {% if status_filter %}
+      <input type="hidden" name="status" value="{{ status_filter }}">
+      {% endif %}
+      <div class="input-icon-wrapper" style="flex: 1; position: relative;">
+        <input type="text" name="q" id="stationRecordSearchInput" value="{{ search_q or '' }}" class="form-control" placeholder="Search examination records by Patient ID, Name, or Agency..." onkeyup="filterRecordsRows(this.value)">
+        <span class="material-symbols-sharp" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--slate-400); pointer-events: none;">search</span>
+      </div>
+
+      {% if search_q %}
+      <a href="{{ base_url }}{% if status_filter %}?status={{ status_filter }}{% endif %}"
+         class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
+        <span class="material-symbols-sharp" style="font-size: 16px;">close</span>
+        <span>Clear</span>
+      </a>
+      {% endif %}
+    </form>
+
+    <!-- Records Table -->
+    <div class="table-wrapper" id="recordsTableWrapper" style="{% if not records %}display: none;{% endif %}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Patient ID</th>
+            <th>Patient Name</th>
+            <th>Gender / DOB</th>
+            <th>Agency</th>
+            <th>Package</th>
+            <th>Result Status</th>
+            <th>Date Examined</th>
+            <th style="text-align: center;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="recordsTableBody">
+          {% for r in records %}
+          <tr data-encounter-id="{{ r.encounter_id }}">
+            <td>
+              <code class="font-mono" style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none;">{{ r.patient_number }}</code>
+            </td>
+            <td><strong>{{ r.last_name }}, {{ r.first_name }}</strong></td>
+            <td>{{ r.gender }} <span style="color: var(--slate-400);">&bull;</span> {{ r.dob }}</td>
+            <td>{{ r.agency_name }}</td>
+            <td><span class="package-tag">{{ r.package_name }}</span></td>
+            <td>
+              {% if r.station_result_status in ['Within Range', 'Normal', 'Passed'] %}
+              <span class="badge badge-completed">Passed</span>
+              {% elif r.station_result_status in ['Flagged', 'For Medical Review', 'For Review'] %}
+              <span class="badge badge-in-progress" style="background-color: #fff7ed; color: #c2410c; border-color: #fed7aa;">Flagged</span>
+              {% else %}
+              <span class="badge badge-pending">{{ r.station_result_status }}</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display: flex; flex-direction: column; font-size: 0.8125rem;">
+                <span style="font-weight: 500; color: var(--slate-800);">{{ r.recorded_at or 'N/A' }}</span>
+                <span style="color: var(--slate-400); font-size: 0.75rem;">by {{ r.recorded_by_name or 'Clinic Staff' }}</span>
+              </div>
+            </td>
+            <td class="action-cell">
+              <div class="action-btn-group">
+                {% if is_lab or (station.station_code or station.code) == 'LAB' %}
+                <a href="{{ url_for('station.lab_entry', encounter_id=r.encounter_id) }}"
+                   class="btn btn-primary btn-compact" title="View / Edit Results">
+                  <span>View</span>
+                </a>
+                <a href="{{ url_for('station.print_lab_request', encounter_id=r.encounter_id) }}" target="_blank"
+                   class="btn btn-secondary btn-icon-only" title="Print Form 003: Lab Request Slip">
+                  <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">science</span>
+                </a>
+                <a href="{{ url_for('station.print_lab_form', encounter_id=r.encounter_id) }}" target="_blank"
+                   class="btn btn-secondary btn-icon-only" title="Print Form 007: Official Lab Report">
+                  <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">description</span>
+                </a>
+                {% else %}
+                <a href="{{ url_for('station.enter_exam', station_code=station.station_code or station.code, encounter_id=r.encounter_id) }}"
+                   class="btn btn-primary btn-compact" title="View / Edit Examination Results">
+                  <span>View</span>
+                </a>
+                {% if (station.station_code or station.code) == 'XRAY' %}
+                <a href="{{ url_for('station.print_official_form', form_code='form020', encounter_id=r.encounter_id) }}" target="_blank"
+                   class="btn btn-secondary btn-icon-only" title="Print Form 020: Chest X-Ray Report">
+                  <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">print</span>
+                </a>
+                {% elif (station.station_code or station.code) == 'AUDIO' %}
+                <a href="{{ url_for('station.print_official_form', form_code='form022', encounter_id=r.encounter_id) }}" target="_blank"
+                   class="btn btn-secondary btn-icon-only" title="Print Form 022: Audiometry Report">
+                  <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">print</span>
+                </a>
+                {% endif %}
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div id="recordsEmptyState" class="queue-empty-box" style="margin: 0 1.5rem 1.5rem 1.5rem; {% if records %}display: none;{% endif %}">
+      <div class="queue-empty-icon-wrap">
+        <span class="material-symbols-sharp" style="font-size: 32px; color: var(--slate-400);">inbox</span>
+      </div>
+      <h3 class="queue-empty-title">No Examination Records Found</h3>
+      <p class="queue-empty-desc">
+        {% if search_q or status_filter %}
+        No past records match your search or filter criteria. Try clearing search or switching filters.
+        {% else %}
+        No patients have recorded examination findings at {{ station.station_name or station.name or station.station_code }} yet.
+        {% endif %}
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

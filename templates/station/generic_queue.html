@@ -19,11 +19,10 @@ endblock %}
       <p class="workspace-subtitle">Station examination queue, real-time routing slip lookup, and findings capture</p>
     </div>
     <div class="workspace-actions">
-      <div id="liveStatusPill" class="live-status-pill is-reconnecting" title="Queue connection status">
-        <span class="status-dot"></span>
-        <span id="liveStatusText">Connecting...</span>
-      </div>
-
+      <a href="{{ url_for('station.station_records', station_code=station.station_code or station.code) }}" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600;">
+        <span class="material-symbols-sharp" style="font-size: 18px;">folder_shared</span>
+        <span>View Records</span>
+      </a>
     </div>
   </div>
 
@@ -33,33 +32,21 @@ endblock %}
         <h2 class="queue-title">{{ station.station_name or station.name or station.station_code }} Patient Queue</h2>
         <span class="queue-count-pill">{{ encounters|length }} Patients</span>
       </div>
-      <div class="workspace-actions">
-        <div id="liveStatusPill" class="live-status-pill is-reconnecting" title="Real-time queue connection status">
-          <span class="status-dot"></span>
-          <span id="liveStatusText">Connecting...</span>
-        </div>
-      </div>
+      
     </div>
 
   <form action="{{ url_for('station.station_queue', station_code=station.station_code or station.code) }}" method="GET"
     class="search-toolbar"
-    style="margin-bottom: var(--space-4); display: flex; gap: var(--space-3); align-items: center;">
+    style="padding: 1.25rem 1.5rem 1rem 1.5rem; margin: 0; display: flex; gap: var(--space-3); align-items: center; box-sizing: border-box; width: 100%;">
     <div class="input-icon-wrapper" style="flex: 1; position: relative;">
-      <input type="text" name="q" id="stationSearchInput" value="{{ search_q or '' }}" class="form-control"
-        placeholder="Search patient queue by Patient ID or Name..." style="padding-left: 2.25rem;" onkeyup="filterLiveQueueRows(this.value)" style="border: 1.5px solid var(--border-color) !important; outline: none !important;">
-      <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-        style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--slate-400);">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-      </svg>
+      <input type="text" name="q" id="stationSearchInput" value="{{ search_q or '' }}" class="form-control" placeholder="Search patient queue by Patient ID or Name..." onkeyup="filterLiveQueueRows(this.value)">
+      <span class="material-symbols-sharp" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--slate-400); pointer-events: none;">search</span>
     </div>
 
     {% if search_q %}
     <a href="{{ url_for('station.station_queue', station_code=station.station_code or station.code) }}"
       class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-      </svg>
+      <span class="material-symbols-sharp" style="font-size: 16px;">close</span>
       <span>Clear</span>
     </a>
     {% endif %}
@@ -72,11 +59,11 @@ endblock %}
       <thead>
         <tr>
           <th>Patient ID</th>
-          <th>Patient Name</th>
+          <th>Patient Full Name</th>
           <th>Gender / DOB</th>
           <th>Agency</th>
           <th>Package</th>
-          <th>Clearance Status</th>
+          <th>Examination Status</th>
           <th style="text-align: center;">Action</th>
         </tr>
       </thead>
@@ -95,10 +82,7 @@ endblock %}
             {% if e.is_locked %}
             <div class="status-locked-box"
               title="{{ e.lock_reason or 'Prerequisite station must be completed first.' }}">
-              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
+              <span class="material-symbols-sharp" style="font-size: 14px; vertical-align: middle;">lock</span>
               <span>{{ e.lock_reason or "Prerequisite station must be completed first." }}</span>
             </div>
             {% elif e.station_result_status == 'Within Range' or e.workflow_status == 'Completed' %}
@@ -112,10 +96,7 @@ endblock %}
               {% if e.is_locked %}
               <button class="btn-locked-icon" title="{{ e.lock_reason or 'Prerequisite station incomplete' }}" disabled
                 aria-label="Locked">
-                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
+                <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">lock</span>
               </button>
               {% else %}
                 {% if e.station_result_status %}
@@ -126,27 +107,19 @@ endblock %}
                 {% if (station.station_code or station.code) == 'XRAY' %}
                 <a href="{{ url_for('station.print_official_form', form_code='form020', encounter_id=e.encounter_id) }}" target="_blank"
                   class="btn btn-secondary btn-icon-only" title="Print Form 020: Chest X-Ray Report">
-                  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                  </svg>
+                  <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">print</span>
                 </a>
                 {% elif (station.station_code or station.code) == 'AUDIO' %}
                 <a href="{{ url_for('station.print_official_form', form_code='form022', encounter_id=e.encounter_id) }}" target="_blank"
                   class="btn btn-secondary btn-icon-only" title="Print Form 022: Audiometry Report">
-                  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                  </svg>
+                  <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">print</span>
                 </a>
                 {% endif %}
                 {% else %}
                 <a href="{{ url_for('station.enter_exam', station_code=station.station_code or station.code, encounter_id=e.encounter_id) }}"
                   class="btn btn-primary btn-compact" title="Enter Examination">
                   <span>Enter</span>
-                  <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                  </svg>
+                  <span class="material-symbols-sharp" style="font-size: 14px; vertical-align: middle;">arrow_forward</span>
                 </a>
                 {% endif %}
               {% endif %}
@@ -158,12 +131,9 @@ endblock %}
     </table>
   </div>
 
-  <div id="queueEmptyState" class="queue-empty-box" style="{% if encounters %}display: none;{% endif %}">
+  <div id="queueEmptyState" class="queue-empty-box" style="margin: 0 1.5rem 1.5rem 1.5rem; {% if encounters %}display: none;{% endif %}">
     <div class="queue-empty-icon-wrap">
-      <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
-        <path stroke-linecap="round" stroke-linejoin="round"
-          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-      </svg>
+      <span class="material-symbols-sharp" style="font-size: 32px; color: var(--slate-400);">inbox</span>
     </div>
     <h3 class="queue-empty-title">No Pending Patients in Queue</h3>
     <p class="queue-empty-desc">
@@ -185,8 +155,6 @@ endblock %}
       tableBodyId: 'queueTableBody',
       tableWrapperId: 'queueTableWrapper',
       emptyStateId: 'queueEmptyState',
-      statusPillId: 'liveStatusPill',
-      statusTextId: 'liveStatusText',
       isLab: false
     });
   });

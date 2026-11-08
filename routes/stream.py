@@ -6,18 +6,18 @@ from services.workflow import batch_get_station_unlock_statuses
 
 stream_bp = Blueprint('stream', __name__, url_prefix='/stream')
 
-# Station code to authorized roles mapping
+# Station code to authorized roles mapping (used as advisory reference)
 STATION_ROLE_PERMISSIONS = {
-    'LAB': {'Lab Tech', 'Administrator', 'Physician', 'General Manager'},
-    'XRAY': {'X-ray Staff', 'Administrator', 'General Manager'},
-    'OPTICAL': {'Optical Staff', 'Administrator', 'General Manager'},
-    'VITALS': {'Vital Signs Staff', 'Administrator', 'General Manager'},
-    'ECG': {'ECG Staff', 'Administrator', 'General Manager'},
-    'AUDIO': {'Audiometry Staff', 'Administrator', 'General Manager'},
-    'DENTAL': {'Dental Staff', 'Administrator', 'General Manager'},
-    'PHYSICIAN': {'Physician', 'Administrator', 'General Manager'},
-    'PE': {'Physician', 'Administrator', 'General Manager'},
-    'PSYCH': {'Psychology Staff', 'Administrator', 'General Manager'}
+    'LAB': {'Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'XRAY': {'X-ray Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'OPTICAL': {'Optical Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'VITALS': {'Vital Signs Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'ECG': {'ECG Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'AUDIO': {'Audiometry Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'DENTAL': {'Dental Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'PHYSICIAN': {'Physician', 'Administrator', 'General Manager', 'Medical Records'},
+    'PE': {'Physician', 'Administrator', 'General Manager', 'Medical Records'},
+    'PSYCH': {'Psychology Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'}
 }
 
 def normalize_station_code(code: str) -> str:
@@ -27,26 +27,31 @@ def normalize_station_code(code: str) -> str:
     return c
 
 def is_user_authorized_for_station(role_name: str, station_code: str) -> bool:
-    norm_code = normalize_station_code(station_code)
-    allowed_roles = STATION_ROLE_PERMISSIONS.get(norm_code, {'Administrator', 'General Manager'})
-    return role_name in allowed_roles
+    """
+    Checks whether the user is authorized to view the station live queue.
+    All authenticated clinic staff with a recognized role are authorized to view station queues.
+    """
+    return bool(role_name)
 
 def get_station_queue_marker(db, station_code: str) -> str:
     """Computes a lightweight string fingerprint of the station queue state."""
     norm_code = normalize_station_code(station_code)
-    # Check max IDs and timestamps for encounters, results, clearances, plus active count
+    try:
+        db.commit()
+    except Exception:
+        pass
     query = """
         SELECT 
-            (SELECT MAX(id) FROM peme_encounters),
-            (SELECT MAX(id) FROM station_results WHERE station_code = ?),
-            (SELECT MAX(cl.id) FROM clearance_logs cl JOIN stations s ON cl.station_id = s.id WHERE s.station_code = ?),
-            (SELECT MAX(recorded_at) FROM station_results WHERE station_code = ?),
-            (SELECT MAX(validated_at) FROM clearance_logs cl JOIN stations s ON cl.station_id = s.id WHERE s.station_code = ?),
-            (SELECT COUNT(*) FROM peme_encounters WHERE workflow_status IN ('In Progress', 'Sample Submitted', 'Pending Result', 'For Medical Review'))
+            (SELECT MAX(id) FROM peme_encounters) AS max_enc_id,
+            (SELECT MAX(id) FROM station_results WHERE station_code = ?) AS max_res_id,
+            (SELECT MAX(cl.id) FROM clearance_logs cl JOIN stations s ON cl.station_id = s.id WHERE s.station_code = ?) AS max_cl_id,
+            (SELECT MAX(recorded_at) FROM station_results WHERE station_code = ?) AS max_res_time,
+            (SELECT MAX(validated_at) FROM clearance_logs cl JOIN stations s ON cl.station_id = s.id WHERE s.station_code = ?) AS max_cl_time,
+            (SELECT COUNT(*) FROM peme_encounters WHERE workflow_status IN ('In Progress', 'Sample Submitted', 'Pending Result', 'For Medical Review')) AS active_count
     """
     row = db.execute(query, (norm_code, norm_code, norm_code, norm_code)).fetchone()
     if row:
-        return ":".join(str(val or '0') for val in row)
+        return ":".join(str(val if val is not None else '0') for val in row.values())
     return "0"
 
 def fetch_station_queue_data(db, station_code: str, search_q: str = "") -> list:
@@ -138,9 +143,10 @@ def station_queue_poll(station_code):
 
     db = get_db()
     search_q = request.args.get('q', '').strip()
-    data = fetch_station_queue_data(db, station_code, search_q)
+    norm_station = normalize_station_code(station_code)
+    data = fetch_station_queue_data(db, norm_station, search_q)
     return {
-        "station_code": normalize_station_code(station_code),
+        "station_code": norm_station,
         "total": len(data),
         "encounters": data
     }, 200
@@ -162,7 +168,6 @@ def station_queue_stream(station_code):
     app = current_app._get_current_object()
 
     def event_stream():
-        # Heartbeat timer counter (heartbeat every ~15 seconds)
         last_heartbeat = time.time()
         last_marker = None
         max_duration = 300  # 5 minutes connection cycle to let clients reconnect cleanly
@@ -183,7 +188,7 @@ def station_queue_stream(station_code):
             })
             yield f"event: queue_update\ndata: {initial_payload}\n\n"
 
-            # 2. Polling loop checking lightweight marker every 2.5 seconds
+            # 2. Polling loop checking lightweight marker every 2 seconds
             while True:
                 now = time.time()
                 if now - start_time > max_duration:
@@ -191,7 +196,7 @@ def station_queue_stream(station_code):
                     yield "event: reconnect\ndata: {\"reason\": \"cycling connection\"}\n\n"
                     break
 
-                time.sleep(2.5)
+                time.sleep(2.0)
 
                 try:
                     current_marker = get_station_queue_marker(db, norm_station)
@@ -206,8 +211,8 @@ def station_queue_stream(station_code):
                         })
                         yield f"event: queue_update\ndata: {payload}\n\n"
                         last_heartbeat = now
-                    elif now - last_heartbeat >= 15:
-                        # Send heartbeat comment / event
+                    elif now - last_heartbeat >= 10:
+                        # Send heartbeat comment
                         yield f": heartbeat {int(now)}\n\n"
                         last_heartbeat = now
                 except GeneratorExit:
@@ -222,4 +227,3 @@ def station_queue_stream(station_code):
     response.headers['X-Accel-Buffering'] = 'no'  # Disable Nginx proxy buffering
     response.headers['Connection'] = 'keep-alive'
     return response
-
