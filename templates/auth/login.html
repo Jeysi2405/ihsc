@@ -177,7 +177,7 @@
     }
 
     .form-group {
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.4rem;
     }
 
     .form-label {
@@ -231,6 +231,7 @@
       display: flex;
       align-items: center;
       padding: 0.25rem;
+      z-index: 5;
     }
 
     .toggle-password-btn:hover {
@@ -241,14 +242,93 @@
       display: none;
     }
 
+    /* Floating Placeholder animating to left upper side of input box */
+    .floating-placeholder {
+      position: absolute;
+      left: 1.25rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.88rem;
+      color: var(--text-muted, #94a3b8);
+      pointer-events: none;
+      transition: top 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  left 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  font-size 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  color 0.2s ease,
+                  background-color 0.2s ease;
+      z-index: 3;
+      background: transparent;
+      padding: 0 4px;
+      line-height: 1;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .floating-placeholder .ph-floating {
+      display: none;
+    }
+
+    .floating-placeholder .ph-default {
+      display: inline;
+      animation: phFadeIn 0.2s ease;
+    }
+
+    @keyframes phFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Animate to left upper side of input box and switch to short label */
+    .auth-input:focus ~ .floating-placeholder,
+    .auth-input:not(:placeholder-shown) ~ .floating-placeholder,
+    .auth-input.has-value ~ .floating-placeholder {
+      top: 0;
+      left: 0.85rem;
+      transform: translateY(-50%);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--color-accent, #2563eb);
+      background-color: var(--bg-surface);
+      border-radius: 4px;
+    }
+
+    .auth-input:focus ~ .floating-placeholder .ph-default,
+    .auth-input:not(:placeholder-shown) ~ .floating-placeholder .ph-default,
+    .auth-input.has-value ~ .floating-placeholder .ph-default {
+      display: none;
+    }
+
+    .auth-input:focus ~ .floating-placeholder .ph-floating,
+    .auth-input:not(:placeholder-shown) ~ .floating-placeholder .ph-floating,
+    .auth-input.has-value ~ .floating-placeholder .ph-floating {
+      display: inline;
+      animation: phFadeIn 0.2s ease;
+    }
+
+    /* Muted color when blurred but filled */
+    .auth-input:not(:focus):not(:placeholder-shown) ~ .floating-placeholder,
+    .auth-input:not(:focus).has-value ~ .floating-placeholder {
+      color: var(--slate-500);
+    }
+
+    /* Red color on validation error */
+    .auth-input.has-error ~ .floating-placeholder {
+      color: #dc2626 !important;
+    }
+
+    [data-theme="dark"] .auth-input:focus ~ .floating-placeholder {
+      color: var(--color-accent, #3b82f6);
+    }
+
+    /* Submit Button: Solid accent normally, Outline + Blue text on hover */
     .btn-flat-submit {
       width: 100%;
       margin-top: 1rem;
       padding: 0.85rem 1.5rem;
       background-color: var(--color-accent, #2563eb);
       color: #ffffff;
-      border: 1px solid var(--color-accent, #2563eb) !important;
-      border-radius: 8px;
+      border: 1.5px solid var(--color-accent, #2563eb) !important;
+      border-radius: 10px !important;
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
@@ -256,20 +336,53 @@
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
       letter-spacing: -0.01em;
       box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
     }
 
     .btn-flat-submit:hover {
-      background-color: var(--color-accent-hover, #1d4ed8);
-      border-color: var(--color-accent-hover, #1d4ed8) !important;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
+      background-color: transparent !important;
+      color: var(--color-accent, #2563eb) !important;
+      border: 1.5px solid var(--color-accent, #2563eb) !important;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2);
       transform: translateY(-1px);
     }
 
+    .btn-flat-submit:hover span,
+    .btn-flat-submit:hover svg,
+    .btn-flat-submit:hover .material-icon {
+      color: var(--color-accent, #2563eb) !important;
+      fill: var(--color-accent, #2563eb) !important;
+    }
+
     .btn-flat-submit:active {
+      background-color: rgba(37, 99, 235, 0.08) !important;
       transform: translateY(0);
+    }
+
+    [data-theme="dark"] .btn-flat-submit {
+      background-color: var(--color-accent, #2563eb);
+      color: #ffffff;
+      border-color: var(--color-accent, #2563eb) !important;
+    }
+
+    [data-theme="dark"] .btn-flat-submit:hover {
+      background-color: transparent !important;
+      color: var(--color-accent, #3b82f6) !important;
+      border: 1.5px solid var(--color-accent, #3b82f6) !important;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);
+    }
+
+    [data-theme="dark"] .btn-flat-submit:hover span,
+    [data-theme="dark"] .btn-flat-submit:hover svg,
+    [data-theme="dark"] .btn-flat-submit:hover .material-icon {
+      color: var(--color-accent, #3b82f6) !important;
+      fill: var(--color-accent, #3b82f6) !important;
+    }
+
+    [data-theme="dark"] .btn-flat-submit:active {
+      background-color: rgba(59, 130, 246, 0.12) !important;
     }
 
     /* ==========================================================================
@@ -457,15 +570,18 @@
       }
     }
   
-    /* Remove dots in password box and placeholder on click/focus */
+    /* Hide native placeholder so custom animated placeholder renders cleanly */
+    .auth-input::placeholder,
     .auth-input:focus::placeholder {
       color: transparent !important;
       opacity: 0 !important;
     }
+    #username::placeholder,
     #username:focus::placeholder {
       color: transparent !important;
       opacity: 0 !important;
     }
+    #password::placeholder,
     #password:focus::placeholder {
       color: transparent !important;
       opacity: 0 !important;
@@ -586,10 +702,13 @@
       <form id="staffLoginForm" novalidate action="{{ url_for('auth.login', next=request.args.get('next', '')) }}" method="POST">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-group">
-          <label for="username" class="form-label">Username</label>
           <div class="input-wrapper">
-            <input type="text" id="username" name="username" class="auth-input" placeholder="Enter username" onfocus="this.dataset.ph=this.placeholder; this.placeholder='';" onblur="this.placeholder=this.dataset.ph || 'Enter username';"
+            <input type="text" id="username" name="username" class="auth-input" placeholder=" "
               required autofocus autocomplete="username">
+            <label for="username" class="floating-placeholder">
+              <span class="ph-default">Enter your username</span>
+              <span class="ph-floating">Username</span>
+            </label>
             <div class="field-tooltip" id="username-tooltip">
               <div class="tooltip-icon">!</div>
               <span>Please fill out this field.</span>
@@ -598,9 +717,12 @@
         </div>
 
         <div class="form-group">
-          <label for="password" class="form-label">Password</label>
           <div class="input-wrapper">
-            <input type="password" id="password" name="password" class="auth-input has-toggle" placeholder="••••••••" onfocus="this.dataset.ph=this.placeholder; this.placeholder='';" onblur="this.placeholder=this.dataset.ph || '••••••••';" required autocomplete="current-password">
+            <input type="password" id="password" name="password" class="auth-input has-toggle" placeholder=" " required autocomplete="current-password">
+            <label for="password" class="floating-placeholder">
+              <span class="ph-default">Enter your password</span>
+              <span class="ph-floating">Password</span>
+            </label>
             <div class="field-tooltip" id="password-tooltip">
               <div class="tooltip-icon">!</div>
               <span>Please fill out this field.</span>
@@ -683,14 +805,37 @@
       inputEl.focus();
     }
 
+    function updateInputState(inp) {
+      if (!inp) return;
+      if (inp.value && inp.value.trim().length > 0) {
+        inp.classList.add('has-value');
+      } else {
+        inp.classList.remove('has-value');
+      }
+    }
+
     [usernameInput, passwordInput].forEach(inp => {
       inp.addEventListener('input', () => {
+        updateInputState(inp);
         if (inp.value.trim()) {
           inp.classList.remove('has-error');
           const tip = inp.closest('.input-wrapper').querySelector('.field-tooltip');
           if (tip) tip.style.display = 'none';
         }
       });
+      inp.addEventListener('change', () => updateInputState(inp));
+      inp.addEventListener('blur', () => updateInputState(inp));
+    });
+
+    // Handle initial state and browser autofill
+    [usernameInput, passwordInput].forEach(inp => updateInputState(inp));
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        [usernameInput, passwordInput].forEach(inp => updateInputState(inp));
+      }, 150);
+      setTimeout(() => {
+        [usernameInput, passwordInput].forEach(inp => updateInputState(inp));
+      }, 500);
     });
 
     loginForm.addEventListener('submit', function (e) {
