@@ -307,10 +307,10 @@ class LiveQueueManager {
         <a href="/station/lab/entry/${e.encounter_id}" class="btn btn-primary btn-compact" title="${e.lab_status ? 'Edit Results' : 'Enter Results'}">
           <span>${e.lab_status ? 'Edit' : 'Enter'}</span>
         </a>
-        <a href="/station/lab/request_slip/${e.encounter_id}" target="_blank" class="btn btn-secondary btn-icon-only" title="Print Form 003: Lab Request Slip">
+        <a href="/station/print/lab_request/${e.encounter_id}" target="_blank" class="btn btn-secondary btn-icon-only" title="Print Form 003: Lab Request Slip">
           <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">science</span>
         </a>
-        <a href="/station/lab/print_form007/${e.encounter_id}" target="_blank" class="btn btn-secondary btn-icon-only" title="Form 007">
+        <a href="/station/print/form007/${e.encounter_id}" target="_blank" class="btn btn-secondary btn-icon-only" title="Form 007">
           <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">description</span>
         </a>`;
     }

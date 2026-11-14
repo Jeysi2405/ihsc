@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en" data-theme="{% if request.blueprint == 'admin' or (request.path and request.path.startswith('/admin')) %}dark{% else %}light{% endif %}">
+<html lang="en" data-theme="light">
 
 
 
@@ -62,6 +62,7 @@
 
 
 <body>
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
 
   <!-- Global Flash Notification Stack -->
 
@@ -670,7 +671,7 @@
 
         <div class="top-header-left">
 
-          <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Open menu">
+          <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Open menu" aria-expanded="false" aria-controls="appSidebar">
 
             <span class="material-symbols-sharp" style="font-size: 22px;">menu</span>
 

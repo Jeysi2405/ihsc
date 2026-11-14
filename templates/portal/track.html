@@ -1,370 +1,741 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Patient Station Tracker - International Health Screening Corporation</title>
-  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
-  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32x32.png') }}">
-  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/favicon-192x192.png') }}">
-  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}">
-  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
-
-
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.6">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/low-spec-theme.css') }}?v=2.4">
-  <style>
-    body {
-      font-family: var(--font-sans);
-      background-color: var(--color-bg);
-      background-image: radial-gradient(at 10% 15%, rgba(30, 99, 184, 0.08) 0px, transparent 55%), radial-gradient(at 85% 10%, rgba(11, 111, 153, 0.07) 0px, transparent 50%), radial-gradient(at 50% 85%, rgba(232, 241, 251, 0.8) 0px, transparent 65%);
-      color: var(--slate-900);
-      min-height: 100vh;
-      min-height: 100dvh;
-      padding: max(1.5rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(2rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
-    }
-    .track-verify-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color) !important;
-      border-radius: var(--radius-md);
-      padding: clamp(1.25rem, 4vw, 2.25rem);
-      max-width: 520px;
-      margin: 1.5rem auto;
-      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
-      width: 100%;
-    }
-    .track-meta-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: var(--space-3);
-      font-size: 0.8125rem;
-    }
-    @media (min-width: 640px) {
-      .track-meta-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-    }
-    @media (max-width: 640px) {
-      .form-control {
-        font-size: 16px !important;
-        min-height: 44px;
-      }
-      .btn {
-        min-height: 44px;
-      }
-    }
-    .save-image-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.5rem 0.95rem;
-      font-size: 0.8125rem;
-      font-weight: 700;
-      color: var(--primary-700);
-      background-color: var(--primary-50);
-      border: 1px solid var(--primary-300);
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: all var(--transition-fast);
-    }
-    .save-image-btn:hover {
-      background-color: var(--primary-100);
-      border-color: var(--primary-400);
-      color: var(--primary-800);
-      transform: translateY(-1px);
-    }
-  </style>
-</head>
-
-<body>
-  <div style="width: 100%; max-width: 820px; margin: 0 auto;">
-
-    <!-- Flash Notifications -->
-    <div class="global-flash-container" id="globalFlashContainer" aria-live="polite">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-      {% for category, message in messages %}
-      <div class="saas-toast {{ category }}" role="alert" data-category="{{ category }}">
-        <div class="saas-toast-content">
-          {% if category == 'success' %}
-          <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-          </svg>
-          {% elif category in ['danger', 'error'] %}
-          <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-          </svg>
-          {% elif category == 'warning' %}
-          <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
-          </svg>
-          {% else %}
-          <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
-          </svg>
-          {% endif %}
-          <span class="saas-toast-text">{{ message }}</span>
-        </div>
-        <button type="button" class="saas-toast-close" onclick="dismissToast(this)" aria-label="Dismiss notification">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-        <div class="flash-progress-bar"></div>
-      </div>
-      {% endfor %}
-      {% endif %}
-      {% endwith %}
-    </div>
-    <script>
-      (function () {
-        window.dismissToast = function (el) {
-          if (!el) return;
-          var toast = el.closest ? el.closest('.saas-toast') : el;
-          if (!toast || toast.dataset.dismissing === 'true') return;
-          toast.dataset.dismissing = 'true';
-          toast.style.setProperty('animation', 'none', 'important');
-          toast.style.setProperty('transition', 'opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)', 'important');
-          toast.style.setProperty('opacity', '0', 'important');
-          toast.style.setProperty('transform', 'translateY(-16px) scale(0.95)', 'important');
-          toast.style.setProperty('pointer-events', 'none', 'important');
-          setTimeout(function () {
-            try { toast.remove(); } catch (e) {
-              if (toast.parentElement) toast.parentElement.removeChild(toast);
-            }
-          }, 260);
-        };
-
-        function scheduleDismiss() {
-          document.querySelectorAll('.saas-toast').forEach(function (toast) {
-            if (toast.dataset.autoDismissSet) return;
-            toast.dataset.autoDismissSet = 'true';
-            var timer = setTimeout(function () {
-              window.dismissToast(toast);
-            }, 3500);
-            var maxTimer = setTimeout(function () {
-              window.dismissToast(toast);
-            }, 6500);
-            toast.addEventListener('click', function () {
-              clearTimeout(timer);
-              clearTimeout(maxTimer);
-              window.dismissToast(toast);
-            });
-            toast.addEventListener('mouseenter', function () {
-              clearTimeout(timer);
-            });
-            toast.addEventListener('mouseleave', function () {
-              if (toast.dataset.dismissing !== 'true') {
-                timer = setTimeout(function () {
-                  window.dismissToast(toast);
-                }, 1000);
-              }
-            });
-          });
-        }
-
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', scheduleDismiss);
-        } else {
-          scheduleDismiss();
-        }
-        scheduleDismiss();
-      })();
-    </script>
-
-    {% if not is_verified or not patient %}
-      <!-- Secure Patient Verification Gate -->
-      <div class="track-verify-card">
-        <div style="text-align: center; margin-bottom: 1.5rem;">
-          <img src="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}" alt="IHSC Logo" class="track-logo" style="width: 76px; height: 76px; margin-bottom: 0.75rem; object-fit: contain;">
-          <h2 style="font-size: 1.35rem; font-weight: 800; margin: 0 0 0.35rem 0;">Verify Patient Identity</h2>
-          <p style="font-size: 0.85rem; color: var(--slate-500); margin: 0;">To protect patient confidentiality, please confirm your identity to view examination milestones.</p>
-        </div>
-
-        <form method="POST" action="{{ url_for('portal.track_patient') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <div class="form-group" style="margin-bottom: 1.15rem;">
-            <label class="form-label">Patient ID Number</label>
-            <input type="text" name="patient_number" class="form-control" value="{{ target_patient_number or '' }}" placeholder="e.g. IHSC-2026-0001" required>
-          </div>
-
-          <div class="form-group" style="margin-bottom: 1.15rem;">
-            <label class="form-label">Date of Birth</label>
-            <input type="date" name="dob" class="form-control" required>
-          </div>
-
-          <div class="form-group" style="margin-bottom: 1.5rem;">
-            <label class="form-label">Passport Number (if registered)</label>
-            <input type="text" name="passport" class="form-control" placeholder="Enter your registered passport number">
-            <small style="color: var(--slate-500); font-size: 0.75rem;">Leave empty if you registered without a passport.</small>
-          </div>
-
-          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem;">Verify & View Tracking Status</button>
-        </form>
-
-        <div style="text-align: center; margin-top: 1.25rem;">
-          <a href="{{ url_for('portal.register') }}" style="font-size: 0.82rem; color: var(--primary-600); text-decoration: none;">&larr; Back to Patient Registration</a>
-        </div>
-      </div>
-
-    {% else %}
-      <!-- Action Bar for Tracker -->
-      <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
-        <button type="button" id="btnSaveTrackerImage" class="save-image-btn" onclick="saveTrackerAsImage()">
-          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          <span id="saveBtnText">Save as Image</span>
-        </button>
-      </div>
-
-      <!-- Printable / Capturable Tracker Container -->
-      <div id="patientTrackerCaptureArea" style="background: transparent; border-radius: var(--radius-md);">
-
-        {% if patient.payment_status not in ['Paid', 'Billed to Company', 'Company Covered', 'Waived'] %}
-        <!-- Payment Hold Banner (Flowchart: Unpaid status / hold exam route) -->
-        <div style="background-color: #fffbeb; border: 1.5px solid #fde68a; border-left: 4px solid #f59e0b; border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: flex-start; gap: 0.75rem;">
-          <svg width="22" height="22" fill="none" stroke="#d97706" viewBox="0 0 24 24" stroke-width="2" style="flex-shrink: 0; margin-top: 0.15rem;">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-          </svg>
-          <div>
-            <h4 style="margin: 0 0 0.25rem 0; font-size: 0.95rem; font-weight: 700; color: #92400e;">Payment Pending &mdash; Examination Route On Hold</h4>
-            <p style="margin: 0; font-size: 0.825rem; color: #b45309; line-height: 1.45;">
-              Your examination route is currently held pending billing confirmation. Please proceed to the clinic Cashier counter to settle payment or verify corporate account coverage.
-            </p>
-          </div>
-        </div>
-        {% else %}
-        <!-- Active Route Banner (Flowchart: Activate route in patient portal) -->
-        <div style="background-color: #f0fdf4; border: 1.5px solid #bbf7d0; border-left: 4px solid #16a34a; border-radius: var(--radius-md); padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #16a34a;"></span>
-            <span style="font-weight: 700; font-size: 0.875rem; color: #166534;">Active Examination Route</span>
-          </div>
-          <span style="font-size: 0.8rem; font-weight: 600; color: #15803d;">
-            Payment: {% if patient.payment_status == 'Billed to Company' %}Corporate Billed ({{ patient.agency_name }}){% else %}Paid & Cleared{% endif %}
-          </span>
-        </div>
-        {% endif %}
-
-        <!-- Patient Profile Banner (Only visible after verified) -->
-        <div class="card" style="margin-bottom: 1.5rem;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
-                
-                
-              </div>
-              <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--slate-900); margin: 0 0 0.25rem 0; letter-spacing: -0.02em;">
-                {{ patient.last_name | upper }}, {{ patient.first_name | upper }} {{ patient.middle_name or '' }}
-              </h2>
-              <p style="font-size: 0.8125rem; color: var(--slate-500); margin: 0;">
-                Patient ID: <code class="font-mono" style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none;">{{ patient.patient_number }}</code>
-              </p>
-            </div>
-            <div>
-              
-            </div>
-          </div>
-        </div>
-
-        <!-- Assigned Medical Package Details -->
-        <div class="card" style="margin-bottom: var(--space-5);">
-          <div class="card-header" style="padding-bottom: 0.5rem; margin-bottom: 0.75rem;">
-            <h3 class="card-title" style="font-size: 0.95rem;">Assigned Medical Details</h3>
-          </div>
-          <div class="track-meta-grid">
-            <div><span style="color: var(--slate-500); display: block;">Recruitment Agency</span><strong>{{ patient.agency_name }}</strong></div>
-            <div><span style="color: var(--slate-500); display: block;">Destination Country</span><strong>{{ patient.destination_country }}</strong></div>
-            <div><span style="color: var(--slate-500); display: block;">Medical Package</span><strong>{{ patient.package_name }}</strong></div>
-          </div>
-        </div>
-
-        <!-- Station Clearance Stream Card -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-header-title-group">
-              <h3 class="card-title">Real-time Station Clearance Progress</h3>
-            </div>
-          </div>
-
-          {% if clearance_history %}
-          <div class="table-wrapper">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>Station</th>
-                  <th>Status</th>
-                  <th>Validated By</th>
-                  <th>Timestamp</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for c in clearance_history %}
-                <tr>
-                  <td><strong>{{ c.station_name }}</strong></td>
-                  <td><span class="badge badge-completed">{{ c.status }}</span></td>
-                  <td>{{ c.validator_name or 'Station Staff' }}</td>
-                  <td><code class="font-mono" style="font-size: 0.75rem; color: var(--slate-500);">{{ c.validated_at }}</code></td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-          {% else %}
-          <div style="text-align: center; padding: var(--space-8) var(--space-4); background-color: var(--slate-50); border-radius: var(--radius-lg); border: 1px dashed var(--border-color);">
-            <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #2563eb; margin-bottom: var(--space-3);">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-            </svg>
-            <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--slate-800);">Awaiting Reception Queue Handoff</h4>
-            <p style="font-size: 0.8125rem; color: var(--slate-500); max-width: 440px; margin: 0.25rem auto 0 auto;">
-              Your registration is active. Please present your Patient ID <code class="font-mono" style="font-weight: 700;">{{ patient.patient_number }}</code> to Reception.
-            </p>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-    {% endif %}
-  </div>
-  <script src="{{ url_for('static', filename='js/html2canvas.min.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/main.js') }}?v=2.4"></script>
-  <script>
-    function saveTrackerAsImage() {
-      var captureArea = document.getElementById('patientTrackerCaptureArea');
-      var btn = document.getElementById('btnSaveTrackerImage');
-      var btnText = document.getElementById('saveBtnText');
-      if (!captureArea) return;
-
-      var originalText = btnText.textContent;
-      btn.disabled = true;
-      btnText.textContent = "Generating Image...";
-
-      html2canvas(captureArea, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#F8FAFC',
-        logging: false
-      }).then(function(canvas) {
-        var link = document.createElement('a');
-        var patientId = "{{ patient.patient_number if patient else 'TRACKER' }}".replace(/[^a-zA-Z0-9_-]/g, '_');
-        link.download = "IHSC_Tracker_" + patientId + ".png";
-        link.href = canvas.toDataURL('image/png');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        btn.disabled = false;
-        btnText.textContent = originalText;
-      }).catch(function(err) {
-        console.error("Error capturing tracker details:", err);
-        alert("Could not generate image. Please try again.");
-        btn.disabled = false;
-        btnText.textContent = originalText;
-      });
-    }
-  </script>
-</body>
-
+<!DOCTYPE html>
+
+<html lang="en" data-theme="light">
+
+
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Patient Station Tracker - International Health Screening Corporation</title>
+
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32x32.png') }}">
+
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/favicon-192x192.png') }}">
+
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+
+
+
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.9">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/low-spec-theme.css') }}?v=2.5">
+
+  <style>
+
+    body {
+
+      font-family: var(--font-sans);
+
+      background-color: var(--bg-body, #F8FAFC);
+
+      color: var(--slate-900);
+
+      min-height: 100vh;
+
+      min-height: 100dvh;
+
+      padding: max(1.5rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(2rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+
+    }
+
+    .track-verify-card {
+
+      background: var(--bg-surface);
+
+      border: 1px solid var(--border-color) !important;
+
+      border-radius: var(--radius-md);
+
+      padding: clamp(1.25rem, 4vw, 2.25rem);
+
+      max-width: 520px;
+
+      margin: 1.5rem auto;
+
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+
+      width: 100%;
+
+    }
+
+    .track-meta-grid {
+
+      display: grid;
+
+      grid-template-columns: 1fr;
+
+      gap: var(--space-3);
+
+      font-size: 0.8125rem;
+
+    }
+
+    @media (min-width: 640px) {
+
+      .track-meta-grid {
+
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+      }
+
+    }
+
+    @media (max-width: 640px) {
+
+      .form-control {
+
+        font-size: 16px !important;
+
+        min-height: 44px;
+
+      }
+
+      .btn {
+
+        min-height: 44px;
+
+      }
+
+    }
+
+    .save-image-btn {
+
+      display: inline-flex;
+
+      align-items: center;
+
+      gap: 0.45rem;
+
+      padding: 0.5rem 0.95rem;
+
+      font-size: 0.8125rem;
+
+      font-weight: 700;
+
+      color: var(--primary-700);
+
+      background-color: var(--primary-50);
+
+      border: 1px solid var(--primary-300);
+
+      border-radius: var(--radius-sm);
+
+      cursor: pointer;
+
+      transition: all var(--transition-fast);
+
+    }
+
+    .save-image-btn:hover {
+
+      background-color: var(--primary-100);
+
+      border-color: var(--primary-400);
+
+      color: var(--primary-800);
+
+      transform: translateY(-1px);
+
+    }
+
+  </style>
+
+</head>
+
+
+
+<body>
+
+  <div style="width: 100%; max-width: 820px; margin: 0 auto;">
+
+
+
+    <!-- Flash Notifications -->
+
+    <div class="global-flash-container" id="globalFlashContainer" aria-live="polite">
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+
+      {% if messages %}
+
+      {% for category, message in messages %}
+
+      <div class="saas-toast {{ category }}" role="alert" data-category="{{ category }}">
+
+        <div class="saas-toast-content">
+
+          {% if category == 'success' %}
+
+          <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+
+          </svg>
+
+          {% elif category in ['danger', 'error'] %}
+
+          <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+
+          </svg>
+
+          {% elif category == 'warning' %}
+
+          <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
+            <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+
+          </svg>
+
+          {% else %}
+
+          <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
+
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+
+          </svg>
+
+          {% endif %}
+
+          <span class="saas-toast-text">{{ message }}</span>
+
+        </div>
+
+        <button type="button" class="saas-toast-close" onclick="dismissToast(this)" aria-label="Dismiss notification">
+
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+
+          </svg>
+
+        </button>
+
+        <div class="flash-progress-bar"></div>
+
+      </div>
+
+      {% endfor %}
+
+      {% endif %}
+
+      {% endwith %}
+
+    </div>
+
+    <script>
+
+      (function () {
+
+        window.dismissToast = function (el) {
+
+          if (!el) return;
+
+          var toast = el.closest ? el.closest('.saas-toast') : el;
+
+          if (!toast || toast.dataset.dismissing === 'true') return;
+
+          toast.dataset.dismissing = 'true';
+
+          toast.style.setProperty('animation', 'none', 'important');
+
+          toast.style.setProperty('transition', 'opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)', 'important');
+
+          toast.style.setProperty('opacity', '0', 'important');
+
+          toast.style.setProperty('transform', 'translateY(-16px) scale(0.95)', 'important');
+
+          toast.style.setProperty('pointer-events', 'none', 'important');
+
+          setTimeout(function () {
+
+            try { toast.remove(); } catch (e) {
+
+              if (toast.parentElement) toast.parentElement.removeChild(toast);
+
+            }
+
+          }, 260);
+
+        };
+
+
+
+        function scheduleDismiss() {
+
+          document.querySelectorAll('.saas-toast').forEach(function (toast) {
+
+            if (toast.dataset.autoDismissSet) return;
+
+            toast.dataset.autoDismissSet = 'true';
+
+            var timer = setTimeout(function () {
+
+              window.dismissToast(toast);
+
+            }, 3500);
+
+            var maxTimer = setTimeout(function () {
+
+              window.dismissToast(toast);
+
+            }, 6500);
+
+            toast.addEventListener('click', function () {
+
+              clearTimeout(timer);
+
+              clearTimeout(maxTimer);
+
+              window.dismissToast(toast);
+
+            });
+
+            toast.addEventListener('mouseenter', function () {
+
+              clearTimeout(timer);
+
+            });
+
+            toast.addEventListener('mouseleave', function () {
+
+              if (toast.dataset.dismissing !== 'true') {
+
+                timer = setTimeout(function () {
+
+                  window.dismissToast(toast);
+
+                }, 1000);
+
+              }
+
+            });
+
+          });
+
+        }
+
+
+
+        if (document.readyState === 'loading') {
+
+          document.addEventListener('DOMContentLoaded', scheduleDismiss);
+
+        } else {
+
+          scheduleDismiss();
+
+        }
+
+        scheduleDismiss();
+
+      })();
+
+    </script>
+
+
+
+    {% if not is_verified or not patient %}
+
+      <!-- Secure Patient Verification Gate -->
+
+      <div class="track-verify-card">
+
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+
+          <img src="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}" alt="IHSC Logo" class="track-logo" style="width: 76px; height: 76px; margin-bottom: 0.75rem; object-fit: contain;">
+
+          <h2 style="font-size: 1.35rem; font-weight: 800; margin: 0 0 0.35rem 0;">Verify Patient Identity</h2>
+
+          <p style="font-size: 0.85rem; color: var(--slate-500); margin: 0;">To protect patient confidentiality, please confirm your identity to view examination milestones.</p>
+
+        </div>
+
+
+
+        <form method="POST" action="{{ url_for('portal.track_patient') }}">
+
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="form-group" style="margin-bottom: 1.15rem;">
+
+            <label class="form-label">Patient ID Number</label>
+
+            <input type="text" name="patient_number" class="form-control" value="{{ target_patient_number or '' }}" placeholder="e.g. IHSC-2026-0001" required>
+
+          </div>
+
+
+
+          <div class="form-group" style="margin-bottom: 1.15rem;">
+
+            <label class="form-label">Date of Birth</label>
+
+            <input type="date" name="dob" class="form-control" required>
+
+          </div>
+
+
+
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+
+            <label class="form-label">Passport Number (if registered)</label>
+
+            <input type="text" name="passport" class="form-control" placeholder="Enter your registered passport number">
+
+            <small style="color: var(--slate-500); font-size: 0.75rem;">Leave empty if you registered without a passport.</small>
+
+          </div>
+
+
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem;">Verify & View Tracking Status</button>
+
+        </form>
+
+
+
+        <div style="text-align: center; margin-top: 1.25rem;">
+
+          <a href="{{ url_for('portal.register') }}" style="font-size: 0.82rem; color: var(--primary-600); text-decoration: none;">&larr; Back to Patient Registration</a>
+
+        </div>
+
+      </div>
+
+
+
+    {% else %}
+
+      <!-- Action Bar for Tracker -->
+
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
+
+        <button type="button" id="btnSaveTrackerImage" class="save-image-btn" onclick="saveTrackerAsImage()">
+
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+
+          </svg>
+
+          <span id="saveBtnText">Save as Image</span>
+
+        </button>
+
+      </div>
+
+
+
+      <!-- Printable / Capturable Tracker Container -->
+
+      <div id="patientTrackerCaptureArea" style="background: transparent; border-radius: var(--radius-md);">
+
+
+
+        {% if patient.payment_status not in ['Paid', 'Billed to Company', 'Company Covered', 'Waived'] %}
+
+        <!-- Payment Hold Banner (Flowchart: Unpaid status / hold exam route) -->
+
+        <div style="background-color: #fffbeb; border: 1.5px solid #fde68a; border-left: 4px solid #f59e0b; border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+
+          <svg width="22" height="22" fill="none" stroke="#d97706" viewBox="0 0 24 24" stroke-width="2" style="flex-shrink: 0; margin-top: 0.15rem;">
+
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+
+          </svg>
+
+          <div>
+
+            <h4 style="margin: 0 0 0.25rem 0; font-size: 0.95rem; font-weight: 700; color: #92400e;">Payment Pending &mdash; Examination Route On Hold</h4>
+
+            <p style="margin: 0; font-size: 0.825rem; color: #b45309; line-height: 1.45;">
+
+              Your examination route is currently held pending billing confirmation. Please proceed to the clinic Cashier counter to settle payment or verify corporate account coverage.
+
+            </p>
+
+          </div>
+
+        </div>
+
+        {% else %}
+
+        <!-- Active Route Banner (Flowchart: Activate route in patient portal) -->
+
+        <div style="background-color: #f0fdf4; border: 1.5px solid #bbf7d0; border-left: 4px solid #16a34a; border-radius: var(--radius-md); padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+
+            <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #16a34a;"></span>
+
+            <span style="font-weight: 700; font-size: 0.875rem; color: #166534;">Active Examination Route</span>
+
+          </div>
+
+          <span style="font-size: 0.8rem; font-weight: 600; color: #15803d;">
+
+            Payment: {% if patient.payment_status == 'Billed to Company' %}Corporate Billed ({{ patient.agency_name }}){% else %}Paid & Cleared{% endif %}
+
+          </span>
+
+        </div>
+
+        {% endif %}
+
+
+
+        <!-- Patient Profile Banner (Only visible after verified) -->
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+
+            <div>
+
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
+
+                
+
+                
+
+              </div>
+
+              <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--slate-900); margin: 0 0 0.25rem 0; letter-spacing: -0.02em;">
+
+                {{ patient.last_name | upper }}, {{ patient.first_name | upper }} {{ patient.middle_name or '' }}
+
+              </h2>
+
+              <p style="font-size: 0.8125rem; color: var(--slate-500); margin: 0;">
+
+                Patient ID: <code class="font-mono" style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none;">{{ patient.patient_number }}</code>
+
+              </p>
+
+            </div>
+
+            <div>
+
+              
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- Assigned Medical Package Details -->
+
+        <div class="card" style="margin-bottom: var(--space-5);">
+
+          <div class="card-header" style="padding-bottom: 0.5rem; margin-bottom: 0.75rem;">
+
+            <h3 class="card-title" style="font-size: 0.95rem;">Assigned Medical Details</h3>
+
+          </div>
+
+          <div class="track-meta-grid">
+
+            <div><span style="color: var(--slate-500); display: block;">Recruitment Agency</span><strong>{{ patient.agency_name }}</strong></div>
+
+            <div><span style="color: var(--slate-500); display: block;">Destination Country</span><strong>{{ patient.destination_country }}</strong></div>
+
+            <div><span style="color: var(--slate-500); display: block;">Medical Package</span><strong>{{ patient.package_name }}</strong></div>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- Station Clearance Stream Card -->
+
+        <div class="card">
+
+          <div class="card-header">
+
+            <div class="card-header-title-group">
+
+              <h3 class="card-title">Real-time Station Clearance Progress</h3>
+
+            </div>
+
+          </div>
+
+
+
+          {% if clearance_history %}
+
+          <div class="table-wrapper">
+
+            <table class="table">
+
+              <thead>
+
+                <tr>
+
+                  <th>Station</th>
+
+                  <th>Status</th>
+
+                  <th>Validated By</th>
+
+                  <th>Timestamp</th>
+
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                {% for c in clearance_history %}
+
+                <tr>
+
+                  <td><strong>{{ c.station_name }}</strong></td>
+
+                  <td><span class="badge badge-completed">{{ c.status }}</span></td>
+
+                  <td>{{ c.validator_name or 'Station Staff' }}</td>
+
+                  <td><code class="font-mono" style="font-size: 0.75rem; color: var(--slate-500);">{{ c.validated_at }}</code></td>
+
+                </tr>
+
+                {% endfor %}
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          {% else %}
+
+          <div style="text-align: center; padding: var(--space-8) var(--space-4); background-color: var(--slate-50); border-radius: var(--radius-lg); border: 1px dashed var(--border-color);">
+
+            <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #2563eb; margin-bottom: var(--space-3);">
+
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+
+            </svg>
+
+            <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--slate-800);">Awaiting Reception Queue Handoff</h4>
+
+            <p style="font-size: 0.8125rem; color: var(--slate-500); max-width: 440px; margin: 0.25rem auto 0 auto;">
+
+              Your registration is active. Please present your Patient ID <code class="font-mono" style="font-weight: 700;">{{ patient.patient_number }}</code> to Reception.
+
+            </p>
+
+          </div>
+
+          {% endif %}
+
+        </div>
+
+      </div>
+
+    {% endif %}
+
+  </div>
+
+  <script src="{{ url_for('static', filename='js/html2canvas.min.js') }}"></script>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=2.4"></script>
+
+  <script>
+
+    function saveTrackerAsImage() {
+
+      var captureArea = document.getElementById('patientTrackerCaptureArea');
+
+      var btn = document.getElementById('btnSaveTrackerImage');
+
+      var btnText = document.getElementById('saveBtnText');
+
+      if (!captureArea) return;
+
+
+
+      var originalText = btnText.textContent;
+
+      btn.disabled = true;
+
+      btnText.textContent = "Generating Image...";
+
+
+
+      html2canvas(captureArea, {
+
+        scale: 2,
+
+        useCORS: true,
+
+        backgroundColor: '#F8FAFC',
+
+        logging: false
+
+      }).then(function(canvas) {
+
+        var link = document.createElement('a');
+
+        var patientId = "{{ patient.patient_number if patient else 'TRACKER' }}".replace(/[^a-zA-Z0-9_-]/g, '_');
+
+        link.download = "IHSC_Tracker_" + patientId + ".png";
+
+        link.href = canvas.toDataURL('image/png');
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        document.body.removeChild(link);
+
+
+
+        btn.disabled = false;
+
+        btnText.textContent = originalText;
+
+      }).catch(function(err) {
+
+        console.error("Error capturing tracker details:", err);
+
+        alert("Could not generate image. Please try again.");
+
+        btn.disabled = false;
+
+        btnText.textContent = originalText;
+
+      });
+
+    }
+
+  </script>
+
+</body>
+
+
+
 </html>

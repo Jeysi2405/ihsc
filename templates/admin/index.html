@@ -206,22 +206,267 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Sleek Panel & Table Containers */
+  /* Sleek Panel & Table Containers matching Patient Today */
   .flat-panel {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-md);
     padding: 1.5rem 1.75rem;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    box-shadow: var(--shadow-sm);
   }
 
   .flat-panel-header {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    justify-content: space-between;
+    gap: 0.95rem;
     margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
+    padding-bottom: 1.15rem;
     border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  [data-theme="dark"] .flat-panel-header {
+    border-bottom-color: var(--border-color);
+  }
+
+  /* Interactive Listing Panel matching Patient Today */
+  .patient-listing-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .listing-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    background-color: transparent;
+  }
+
+  [data-theme="dark"] .listing-header {
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .listing-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+  }
+
+  .listing-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .listing-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  [data-theme="dark"] .listing-title {
+    color: #f1f5f9;
+  }
+
+  .listing-count-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    background: transparent !important;
+    color: var(--slate-500) !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-family: var(--font-mono);
+  }
+
+  .listing-sub {
+    font-size: 0.82rem;
+    color: var(--slate-500);
+    margin-top: 0.15rem;
+    margin-bottom: 0;
+  }
+
+  .listing-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .flat-search-input {
+    padding: 0.55rem 0.95rem;
+    font-size: 0.84rem;
+    border: 1.5px solid var(--border-color) !important;
+    border-radius: 8px !important;
+    background-color: var(--color-primary-light);
+    box-shadow: var(--glass-inner-shadow);
+    color: var(--color-text);
+    width: 280px;
+    transition: background-color var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+  }
+
+  .flat-search-input:focus {
+    outline: none;
+    background-color: var(--bg-surface);
+    border-color: var(--primary-600) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
+  }
+
+  [data-theme="dark"] .flat-search-input {
+    background-color: var(--slate-900);
+    color: var(--slate-100);
+    border-color: var(--border-color) !important;
+  }
+
+  [data-theme="dark"] .flat-search-input:focus {
+    border-color: var(--primary-600) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28) !important;
+  }
+
+  .patient-table-wrap {
+    max-height: 560px;
+    overflow-y: auto;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .clean-table thead th {
+    position: sticky;
+    top: 0;
+    background-color: var(--slate-50);
+    color: var(--slate-500);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    z-index: 10;
+  }
+
+  .clean-table tbody tr {
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    transition: background-color 0.1s ease;
+  }
+
+  .clean-table tbody tr:hover {
+    background-color: var(--slate-50);
+  }
+
+  .clean-table tbody td {
+    padding: 0.85rem 1.25rem;
+    color: var(--slate-700);
+    vertical-align: middle;
+  }
+
+  [data-theme="dark"] .clean-table thead th {
+    background-color: var(--bg-surface-elevated, #1e293b);
+    color: var(--slate-400);
+    border-bottom-color: var(--border-color);
+  }
+
+  [data-theme="dark"] .clean-table tbody tr {
+    border-bottom-color: var(--border-color);
+  }
+
+  [data-theme="dark"] .clean-table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.03);
+  }
+
+  [data-theme="dark"] .clean-table tbody td {
+    color: var(--slate-300);
+  }
+
+  .flat-kpi-icon-box,
+  .icon-gray {
+    width: auto;
+    height: auto;
+    padding: 0;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0;
+    box-shadow: none !important;
+    color: var(--slate-600);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  [data-theme="dark"] .flat-kpi-icon-box,
+  [data-theme="dark"] .icon-gray {
+    color: #ffffff !important;
+  }
+
+  .patient-empty-state {
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    color: var(--slate-500);
+  }
+
+  .empty-icon-box {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: var(--slate-400);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--slate-800);
+    margin: 0;
+  }
+
+  [data-theme="dark"] .empty-title {
+    color: #f1f5f9;
+  }
+
+  .empty-desc {
+    font-size: 0.85rem;
+    color: var(--slate-500);
+    max-width: 380px;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    .flat-search-input {
+      width: 100%;
+    }
+    .listing-header {
+      flex-direction: column;
+      align-items: stretch;
+    }
   }
 
   .flat-panel-title {
@@ -504,7 +749,7 @@
   <header class="admin-header-bar">
     <div>
       <h1 class="admin-page-title">Admin Control</h1>
-      
+      <p class="admin-page-sub">Central administration for staff authorization, partner agencies, and clinical packages</p>
     </div>
   </header>
 
@@ -515,9 +760,11 @@
       onclick="switchAdminTab('users', this)">
       <div class="tab-card-left">
         <span class="tab-card-title">Staff Accounts</span>
-        
+        <span class="tab-card-count">{{ users|length if users else 0 }} Accounts</span>
       </div>
-      
+      <div class="flat-kpi-icon-box icon-gray">
+        <span class="material-symbols-sharp" style="font-size: 22px;">manage_accounts</span>
+      </div>
     </button>
 
     <!-- Tab 2: Agencies (Google Material Design domain) -->
@@ -525,9 +772,11 @@
       onclick="switchAdminTab('agencies', this)">
       <div class="tab-card-left">
         <span class="tab-card-title">Agencies & Clients</span>
-        
+        <span class="tab-card-count">{{ agencies|length if agencies else 0 }} Agencies</span>
       </div>
-      
+      <div class="flat-kpi-icon-box icon-gray">
+        <span class="material-symbols-sharp" style="font-size: 22px;">domain</span>
+      </div>
     </button>
 
     <!-- Tab 3: Packages (Google Material Design inventory_2) -->
@@ -535,9 +784,11 @@
       onclick="switchAdminTab('packages', this)">
       <div class="tab-card-left">
         <span class="tab-card-title">Medical Packages</span>
-        
+        <span class="tab-card-count">{{ packages|length if packages else 0 }} Packages</span>
       </div>
-      
+      <div class="flat-kpi-icon-box icon-gray">
+        <span class="material-symbols-sharp" style="font-size: 22px;">inventory_2</span>
+      </div>
     </button>
   </div>
 
@@ -547,8 +798,13 @@
   <section id="pane-users" class="admin-tab-pane {% if active_tab == 'users' %}active{% endif %}">
     <div class="flat-panel">
       <div class="flat-panel-header">
-        
-        <span class="flat-panel-title">Register New Staff Account</span>
+        <div class="listing-title-group">
+          <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">person_add</span></div>
+          <div>
+            <h2 class="listing-title">Register New Staff Account</h2>
+            <p class="listing-sub">Create access credentials and assign system roles</p>
+          </div>
+        </div>
       </div>
 
       <form action="{{ url_for('admin.manage_users') }}" method="POST">
@@ -588,18 +844,28 @@
       </form>
     </div>
 
-    <div class="flat-table-card">
-      <div class="flat-table-bar">
-        <span class="flat-table-title">Registered Personnel ({{ users|length if users else 0 }})</span>
-        {% if users %}
-        <input type="text" id="staffSearchInput" class="flat-filter-input" placeholder="Search staff..."
-          onkeyup="filterTableRows('staffSearchInput', 'staffUsersTable')">
-        {% endif %}
+    <section class="patient-listing-panel" aria-live="polite">
+      <div class="listing-header">
+        <div class="listing-title-group">
+          <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">badge</span></div>
+          <div>
+            <div class="listing-title-row">
+              <h2 class="listing-title">Registered Personnel</h2>
+              <span class="listing-count-badge">{{ users|length if users else 0 }} Staff</span>
+            </div>
+            <p class="listing-sub">Active user directory, roles, and credential management</p>
+          </div>
+        </div>
+
+        <div class="listing-controls">
+          <input type="text" id="staffSearchInput" class="flat-search-input" placeholder="Search staff..."
+            onkeyup="filterTableRows('staffSearchInput', 'staffUsersTable')" aria-label="Search staff accounts">
+        </div>
       </div>
 
       {% if users %}
-      <div class="table-wrapper clean-table-wrap">
-        <table class="table" id="staffUsersTable">
+      <div class="patient-table-wrap">
+        <table class="clean-table" id="staffUsersTable">
           <thead>
             <tr>
               <th>ID</th>
@@ -628,7 +894,7 @@
               <td class="font-mono text-muted-mono">{{ u.created_at }}</td>
               <td class="col-end">
                 <div style="display: inline-flex; align-items: center; gap: 0.45rem; justify-content: flex-end;">
-                                    {% if u.username == 'admin' or (u.role_name == 'Administrator' and u.id == current_user.user_id) %}
+                  {% if u.username == 'admin' or (u.role_name == 'Administrator' and u.id == current_user.user_id) %}
                   <button type="button" class="btn btn-sm btn-cannot-deactivate" disabled title="System Administrator cannot be deactivated">Cannot Deactivate</button>
                   {% else %}
                   <form action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}" method="POST" style="margin: 0;">
@@ -641,7 +907,8 @@
                   {% endif %}
                   {% if u.id != current_user.user_id %}
                   <form action="{{ url_for('admin.delete_user', user_id=u.id) }}" method="POST" class="inline-form"
-                    onsubmit="return confirm('Are you sure you want to delete staff account \'{{ u.full_name }}\'?');">
+                    data-confirm-message="Are you sure you want to delete staff account '{{ u.full_name }}'?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn-trash-sleek" title="Delete Account">
                       <svg class="material-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
@@ -658,9 +925,13 @@
         </table>
       </div>
       {% else %}
-      <div class="flat-empty">No staff users registered yet.</div>
+      <div class="patient-empty-state">
+        <div class="empty-icon-box"><span class="material-symbols-sharp" style="font-size: 32px;">group_off</span></div>
+        <p class="empty-title">No Staff Accounts Registered</p>
+        <p class="empty-desc">Create your first staff account above to grant system access.</p>
+      </div>
       {% endif %}
-    </div>
+    </section>
   </section>
 
   <!-- ========================================================================
@@ -669,8 +940,13 @@
   <section id="pane-agencies" class="admin-tab-pane {% if active_tab == 'agencies' %}active{% endif %}">
     <div class="flat-panel">
       <div class="flat-panel-header">
-        
-        <span class="flat-panel-title">Register New Agency / Client</span>
+        <div class="listing-title-group">
+          <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">add_business</span></div>
+          <div>
+            <h2 class="listing-title">Register New Agency / Client</h2>
+            <p class="listing-sub">Add partner employer, recruitment agency, or client profile</p>
+          </div>
+        </div>
       </div>
 
       <form action="{{ url_for('admin.manage_agencies') }}" method="POST">
@@ -706,18 +982,28 @@
       </form>
     </div>
 
-    <div class="flat-table-card">
-      <div class="flat-table-bar">
-        <span class="flat-table-title">Accredited Directory ({{ agencies|length if agencies else 0 }})</span>
-        {% if agencies %}
-        <input type="text" id="agencySearchInput" class="flat-filter-input" placeholder="Search agencies..."
-          onkeyup="filterTableRows('agencySearchInput', 'agencyDirectoryTable')">
-        {% endif %}
+    <section class="patient-listing-panel" aria-live="polite">
+      <div class="listing-header">
+        <div class="listing-title-group">
+          <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">domain</span></div>
+          <div>
+            <div class="listing-title-row">
+              <h2 class="listing-title">Accredited Directory</h2>
+              <span class="listing-count-badge">{{ agencies|length if agencies else 0 }} Agencies</span>
+            </div>
+            <p class="listing-sub">Accredited recruitment agencies and employer partner list</p>
+          </div>
+        </div>
+
+        <div class="listing-controls">
+          <input type="text" id="agencySearchInput" class="flat-search-input" placeholder="Search agencies..."
+            onkeyup="filterTableRows('agencySearchInput', 'agencyDirectoryTable')" aria-label="Search agencies">
+        </div>
       </div>
 
       {% if agencies %}
-      <div class="table-wrapper clean-table-wrap">
-        <table class="table" id="agencyDirectoryTable">
+      <div class="patient-table-wrap">
+        <table class="clean-table" id="agencyDirectoryTable">
           <thead>
             <tr>
               <th>ID</th>
@@ -738,7 +1024,8 @@
               <td class="font-mono">{{ a.phone or '-' }}</td>
               <td class="col-end">
                 <form action="{{ url_for('admin.delete_agency', agency_id=a.id) }}" method="POST" class="inline-form"
-                  onsubmit="return confirm('Are you sure you want to delete agency \'{{ a.agency_name }}\'?');">
+                  data-confirm-message="Are you sure you want to delete agency '{{ a.agency_name }}'?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button type="submit" class="btn-trash-sleek" title="Delete Agency">
                     <svg class="material-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
@@ -753,9 +1040,13 @@
         </table>
       </div>
       {% else %}
-      <div class="flat-empty">No recruitment agencies registered yet.</div>
+      <div class="patient-empty-state">
+        <div class="empty-icon-box"><span class="material-symbols-sharp" style="font-size: 32px;">domain_disabled</span></div>
+        <p class="empty-title">No Recruitment Agencies Registered</p>
+        <p class="empty-desc">Add accredited partner agencies above to link incoming patients.</p>
+      </div>
       {% endif %}
-    </div>
+    </section>
   </section>
 
   <!-- ========================================================================
@@ -764,8 +1055,13 @@
   <section id="pane-packages" class="admin-tab-pane {% if active_tab == 'packages' %}active{% endif %}">
     <div class="flat-panel">
       <div class="flat-panel-header">
-        
-        <span class="flat-panel-title">Create Medical Package</span>
+        <div class="listing-title-group">
+          <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">medical_services</span></div>
+          <div>
+            <h2 class="listing-title">Create Medical Package</h2>
+            <p class="listing-sub">Define examination package, billing fee, and form reference</p>
+          </div>
+        </div>
       </div>
 
       <form action="{{ url_for('admin.manage_packages') }}" method="POST">
@@ -797,18 +1093,28 @@
       </form>
     </div>
 
-    <div class="flat-table-card">
-      <div class="flat-table-bar">
-        <span class="flat-table-title">Active Packages ({{ packages|length if packages else 0 }})</span>
-        {% if packages %}
-        <input type="text" id="packageSearchInput" class="flat-filter-input" placeholder="Search packages..."
-          onkeyup="filterTableRows('packageSearchInput', 'packagesTable')">
-        {% endif %}
+    <section class="patient-listing-panel" aria-live="polite">
+      <div class="listing-header">
+        <div class="listing-title-group">
+          <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">inventory_2</span></div>
+          <div>
+            <div class="listing-title-row">
+              <h2 class="listing-title">Active Packages</h2>
+              <span class="listing-count-badge">{{ packages|length if packages else 0 }} Packages</span>
+            </div>
+            <p class="listing-sub">Standardized examination packages, test inclusions, and pricing</p>
+          </div>
+        </div>
+
+        <div class="listing-controls">
+          <input type="text" id="packageSearchInput" class="flat-search-input" placeholder="Search packages..."
+            onkeyup="filterTableRows('packageSearchInput', 'packagesTable')" aria-label="Search packages">
+        </div>
       </div>
 
       {% if packages %}
-      <div class="table-wrapper clean-table-wrap">
-        <table class="table" id="packagesTable">
+      <div class="patient-table-wrap">
+        <table class="clean-table" id="packagesTable">
           <thead>
             <tr>
               <th>ID</th>
@@ -827,7 +1133,8 @@
               <td class="font-mono"><strong>&#8369; {{ "%.2f"|format(p.price) }}</strong></td>
               <td class="col-end">
                 <form action="{{ url_for('admin.delete_package', package_id=p.id) }}" method="POST" class="inline-form"
-                  onsubmit="return confirm('Are you sure you want to delete package \'{{ p.package_name }}\'?');">
+                  data-confirm-message="Are you sure you want to delete package '{{ p.package_name }}'?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button type="submit" class="btn-trash-sleek" title="Delete Package">
                     <svg class="material-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
@@ -842,9 +1149,13 @@
         </table>
       </div>
       {% else %}
-      <div class="flat-empty">No medical packages configured yet.</div>
+      <div class="patient-empty-state">
+        <div class="empty-icon-box"><span class="material-symbols-sharp" style="font-size: 32px;">inventory_2</span></div>
+        <p class="empty-title">No Medical Packages Configured</p>
+        <p class="empty-desc">Define medical screening examination packages and fee schedules above.</p>
+      </div>
       {% endif %}
-    </div>
+    </section>
   </section>
 
 </div>

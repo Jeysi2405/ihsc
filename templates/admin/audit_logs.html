@@ -4,27 +4,168 @@
 
 {% block extra_css %}
 <style>
-  .flat-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 1.65rem;
-    padding-bottom: 2rem;
+  /* Interactive Listing Panel matching Patient Today */
+  .patient-listing-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
   }
 
-  .flat-top-bar {
+  .listing-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 1rem;
-    padding-bottom: 1.25rem;
+    background-color: transparent;
+  }
+
+  [data-theme="dark"] .listing-header {
     border-bottom: 1px solid var(--border-color);
   }
 
-  .flat-header-left {
+  .listing-title-group {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.95rem;
+  }
+
+  .listing-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .listing-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  [data-theme="dark"] .listing-title {
+    color: #f1f5f9;
+  }
+
+  .listing-count-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    background: transparent !important;
+    color: var(--slate-500) !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-family: var(--font-mono);
+  }
+
+  .listing-sub {
+    font-size: 0.82rem;
+    color: var(--slate-500);
+    margin-top: 0.15rem;
+    margin-bottom: 0;
+  }
+
+  .listing-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .flat-search-input {
+    padding: 0.55rem 0.95rem;
+    font-size: 0.84rem;
+    border: 1.5px solid var(--border-color) !important;
+    border-radius: 8px !important;
+    background-color: var(--color-primary-light);
+    box-shadow: var(--glass-inner-shadow);
+    color: var(--color-text);
+    width: 280px;
+    transition: background-color var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+  }
+
+  .flat-search-input:focus {
+    outline: none;
+    background-color: var(--bg-surface);
+    border-color: var(--primary-600) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
+  }
+
+  [data-theme="dark"] .flat-search-input {
+    background-color: var(--slate-900);
+    color: var(--slate-100);
+    border-color: var(--border-color) !important;
+  }
+
+  [data-theme="dark"] .flat-search-input:focus {
+    border-color: var(--primary-600) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28) !important;
+  }
+
+  .patient-table-wrap {
+    max-height: 620px;
+    overflow-y: auto;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .clean-table thead th {
+    position: sticky;
+    top: 0;
+    background-color: var(--slate-50);
+    color: var(--slate-500);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    z-index: 10;
+  }
+
+  .clean-table tbody tr {
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    transition: background-color 0.1s ease;
+  }
+
+  .clean-table tbody tr:hover {
+    background-color: var(--slate-50);
+  }
+
+  .clean-table tbody td {
+    padding: 0.85rem 1.25rem;
+    color: var(--slate-700);
+    vertical-align: middle;
+  }
+
+  [data-theme="dark"] .clean-table thead th {
+    background-color: var(--bg-surface-elevated, #1e293b);
+    color: var(--slate-400);
+    border-bottom-color: var(--border-color);
+  }
+
+  [data-theme="dark"] .clean-table tbody tr {
+    border-bottom-color: var(--border-color);
+  }
+
+  [data-theme="dark"] .clean-table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.03);
+  }
+
+  [data-theme="dark"] .clean-table tbody td {
+    color: var(--slate-300);
   }
 
   .flat-kpi-icon-box,
@@ -43,84 +184,69 @@
     flex-shrink: 0;
   }
 
-  .flat-kpi-svg {
-    width: 24px;
-    height: 24px;
-  }
-
   [data-theme="dark"] .flat-kpi-icon-box,
-  [data-theme="dark"] .icon-gray,
-  [data-theme="dark"] .flat-kpi-svg {
+  [data-theme="dark"] .icon-gray {
     color: #ffffff !important;
-    stroke: #ffffff !important;
-  }
-
-  .flat-heading {
-    font-size: 1.65rem;
-    font-weight: 800;
-    color: var(--slate-900);
-    letter-spacing: -0.03em;
-  }
-
-  .flat-sub {
-    font-size: 0.9rem;
-    color: var(--slate-500);
-    margin-top: 0.15rem;
-  }
-
-  .flat-table-card {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-xl);
-    overflow: hidden;
-  }
-
-  .flat-table-bar {
-    padding: 1.15rem 1.5rem;
-    border-bottom: 1px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
-  .flat-table-title {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--slate-900);
-  }
-
-  .flat-filter-input {
-    padding: 0.5rem 0.9rem;
-    font-size: 0.88rem;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background-color: var(--slate-50);
-    color: var(--slate-900);
-    width: 260px;
-  }
-
-  .flat-filter-input:focus {
-    outline: none;
-    border-color: var(--slate-900);
-    background-color: var(--bg-surface);
-  }
-
-  .clean-table-wrap {
-    border: none;
-    border-radius: 0;
   }
 
   .text-muted-mono {
     color: var(--slate-500);
   }
 
-  .flat-empty {
+  /* Empty States */
+  .patient-empty-state {
     text-align: center;
-    padding: 3rem 1.5rem;
+    padding: 3.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
     color: var(--slate-500);
-    font-size: 0.92rem;
+  }
+
+  .empty-icon-box {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: var(--slate-400);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--slate-800);
+    margin: 0;
+  }
+
+  [data-theme="dark"] .empty-title {
+    color: #f1f5f9;
+  }
+
+  .empty-desc {
+    font-size: 0.85rem;
+    color: var(--slate-500);
+    max-width: 380px;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    .flat-search-input {
+      width: 100%;
+    }
+    .listing-header {
+      flex-direction: column;
+      align-items: stretch;
+    }
   }
 </style>
 {% endblock %}
@@ -133,21 +259,34 @@
       <h1 class="workspace-title">System Logs</h1>
       <p class="workspace-subtitle">Chronological ledger of operator actions and security audit trail</p>
     </div>
-
   </div>
 
-  <div class="flat-table-card">
-    <div class="flat-table-bar">
-      <span class="flat-table-title">System Event Stream ({{ logs|length if logs else 0 }})</span>
-      {% if logs %}
-      <input type="text" id="auditLogSearchInput" class="flat-filter-input" placeholder="Search operator, action, IP..."
-        onkeyup="filterFullAuditLogs()">
-      {% endif %}
+  <!-- Dynamic System Event Stream Listing Panel (Matching Patient Today) -->
+  <section class="patient-listing-panel" id="systemEventStreamPanel" aria-live="polite">
+
+    <!-- Listing Header -->
+    <div class="listing-header">
+      <div class="listing-title-group">
+        <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">receipt_long</span></div>
+        <div>
+          <div class="listing-title-row">
+            <h2 class="listing-title">System Event Stream</h2>
+            <span class="listing-count-badge">{{ logs|length if logs else 0 }} Events</span>
+          </div>
+          <p class="listing-sub">Real-time ledger of operator actions and security audit trail</p>
+        </div>
+      </div>
+
+      <div class="listing-controls">
+        <input type="text" id="auditLogSearchInput" class="flat-search-input"
+               placeholder="Filter by operator, action, module, IP..."
+               onkeyup="filterFullAuditLogs()" aria-label="Filter audit logs">
+      </div>
     </div>
 
     {% if logs %}
-    <div class="table-wrapper clean-table-wrap">
-      <table class="table" id="fullAuditLogsTable">
+    <div class="patient-table-wrap">
+      <table class="clean-table" id="fullAuditLogsTable">
         <thead>
           <tr>
             <th>ID</th>
@@ -175,9 +314,14 @@
       </table>
     </div>
     {% else %}
-    <div class="flat-empty">No system logs recorded yet.</div>
+    <div class="patient-empty-state">
+      <div class="empty-icon-box"><span class="material-symbols-sharp" style="font-size: 32px;">history</span></div>
+      <p class="empty-title">No System Logs Recorded</p>
+      <p class="empty-desc">New operator actions and security audit events will appear here in real time.</p>
+    </div>
     {% endif %}
-  </div>
+
+  </section>
 
 </div>
 {% endblock %}

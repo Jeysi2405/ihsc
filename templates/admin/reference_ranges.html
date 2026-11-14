@@ -315,7 +315,8 @@
             <td class="font-mono text-muted-mono">{{ r.created_at }}</td>
             <td style="text-align: right;">
               <form action="{{ url_for('admin.delete_reference_range', range_id=r.id) }}" method="POST" style="display: inline;"
-                onsubmit="return confirm('Are you sure you want to delete reference range for \'{{ r.parameter_name }}\'?');">
+                data-confirm-message="Are you sure you want to delete reference range for '{{ r.parameter_name }}'?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-sm btn-danger-outline" title="Delete Reference Range">
                   Delete
                 </button>

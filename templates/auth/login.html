@@ -50,44 +50,6 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Floating Theme Switcher Toggle */
-    .auth-theme-toggle {
-      position: absolute;
-      top: max(1rem, env(safe-area-inset-top, 0px));
-      right: max(1rem, env(safe-area-inset-right, 0px));
-      background-color: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      color: var(--slate-700);
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
-      min-height: 44px;
-      border-radius: var(--radius-md);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      z-index: 10;
-    }
-
-    .auth-theme-toggle:hover {
-      background-color: transparent !important;
-      color: var(--slate-900);
-      border: none !important;
-    }
-
-    svg,
-    svg path,
-    svg circle,
-    svg rect,
-    svg line,
-    svg polyline,
-    svg polygon {
-      stroke-width: 2.5px !important;
-    }
-
     /* Centered Single-Column Card */
     .auth-wrapper {
       width: 100%;
@@ -693,7 +655,8 @@
             class="auth-logo"
             width="96"
             height="96"
-            onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/ihsc_logo.png') }}';">
+            data-fallback="{{ url_for('static', filename='images/ihsc_logo.png') }}"
+            onerror="this.onerror=null; this.src=this.dataset.fallback;">
         </div>
         <div class="auth-brand-eyebrow">INTERNATIONAL HEALTH SCREENING CORPORATION</div>
         <h1 class="auth-title">Staff Portal</h1>

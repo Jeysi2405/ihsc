@@ -8974,3 +8974,59 @@ td code.font-mono[style*="background:transparent"] {
   width: 100% !important;
   box-sizing: border-box !important;
 }
+
+
+/* ==========================================================================
+   Accessibility & Mobile Responsive Polish
+   ========================================================================== */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.65rem 1rem;
+  background-color: var(--primary-600, #2563eb);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: 8px;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 991px) {
+  .mobile-menu-btn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .top-header {
+    padding: 0 1rem !important;
+    gap: 0.5rem !important;
+  }
+  .header-clock-sep,
+  .header-clock-date {
+    display: none !important;
+  }
+  .workspace-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.75rem !important;
+  }
+  .workspace-actions {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+  }
+}

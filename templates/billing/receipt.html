@@ -38,7 +38,7 @@
 <div class="card receipt-container" style="max-width: 680px; margin: 0 auto; box-shadow: var(--shadow-lg);">
   
   <!-- Receipt Action Buttons -->
-  <div class="btn-print-group" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+  <div class="btn-print-group" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
     <a href="{{ url_for('billing.dashboard') }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">Back to Billing</a>
 
     <button type="button" onclick="window.print()" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.45rem;">Print Official Receipt</button>
@@ -58,7 +58,7 @@
 
   <!-- Receipt Metadata Grid -->
   <div style="background-color: var(--slate-50); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.15rem; margin-bottom: 1.5rem; font-size: 0.82rem;">
-    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem;">
       <div>
         <span style="color: var(--slate-500); display: block;">Official Receipt No:</span>
         <strong class="font-mono" style="color: var(--primary-600); font-size: 0.95rem;">{{ r.official_receipt_number }}</strong>
@@ -80,7 +80,7 @@
 
   <!-- Patient Details -->
   <div style="margin-bottom: 1.5rem; padding: 0.5rem 0; font-size: 0.85rem;">
-    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.65rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.65rem;">
       <div>
         <span style="color: var(--slate-500); display: block; font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Patient / Payor</span>
         <strong style="font-size: 1rem; color: var(--slate-900);">{{ r.last_name }}, {{ r.first_name }} {{ r.middle_name or '' }}</strong>

@@ -12,13 +12,17 @@
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.6">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/low-spec-theme.css') }}?v=2.4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.9">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/low-spec-theme.css') }}?v=2.5">
   <style>
     body {
       font-family: var(--font-sans);
-      background-color: var(--color-bg);
-      background-image: radial-gradient(at 10% 15%, rgba(30, 99, 184, 0.08) 0px, transparent 55%), radial-gradient(at 85% 10%, rgba(11, 111, 153, 0.07) 0px, transparent 50%), radial-gradient(at 50% 85%, rgba(232, 241, 251, 0.8) 0px, transparent 65%);
+      background-color: var(--bg-body, #F8FAFC);
       color: var(--slate-900);
       min-height: 100vh;
       min-height: 100dvh;
@@ -356,17 +360,12 @@
         <div class="portal-form-grid-2">
           <div class="portal-form-group">
             <label for="agency_id">Recruitment Agency *</label>
-            <select id="agency_id" name="agency_id" class="form-control" required onchange="toggleCustomAgency(this)">
+            <select id="agency_id" name="agency_id" class="form-control" required>
               <option value="">-- Select Agency --</option>
               {% for a in agencies %}
               <option value="{{ a.id }}">{{ a.agency_name }}</option>
               {% endfor %}
-              <option value="other">+ Add / Other Agency</option>
             </select>
-            <!-- Dynamic input when user wants to add their own recruitment agency -->
-            <div id="customAgencyContainer" style="display: none; margin-top: 0.5rem;">
-              <input type="text" id="new_agency_name" name="new_agency_name" class="form-control" placeholder="Enter recruitment agency name">
-            </div>
           </div>
           <div class="portal-form-group">
             <label for="package_id">Medical Package *</label>
@@ -406,21 +405,6 @@
       </form>
     </div>
   </div>
-  <script>
-    function toggleCustomAgency(selectEl) {
-      var customBox = document.getElementById('customAgencyContainer');
-      var customInput = document.getElementById('new_agency_name');
-      if (selectEl.value === 'other') {
-        customBox.style.display = 'block';
-        customInput.setAttribute('required', 'required');
-        customInput.focus();
-      } else {
-        customBox.style.display = 'none';
-        customInput.removeAttribute('required');
-        customInput.value = '';
-      }
-    }
-  </script>
   <script src="{{ url_for('static', filename='js/main.js') }}?v=2.4"></script>
 </body>
 
