@@ -556,6 +556,65 @@
       border-radius: 10px !important;
     }
 
+    /* Patient Portal Shortcut Block */
+    .auth-portal-block {
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-color, #e2e8f0);
+    }
+    .auth-portal-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted, #64748b);
+      margin-bottom: 0.75rem;
+    }
+    .auth-portal-label .material-symbols-sharp {
+      font-size: 15px;
+      color: #0F52BA;
+    }
+    .auth-portal-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.625rem;
+    }
+    .auth-portal-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 40px;
+      padding: 0.5rem 0.75rem;
+      background-color: #f8fafc;
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--slate-700, #334155);
+      text-decoration: none;
+      text-align: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .auth-portal-link .material-symbols-sharp {
+      font-size: 17px;
+      color: #2563eb;
+    }
+    .auth-portal-link:hover {
+      background-color: #eff6ff;
+      border-color: #bfdbfe;
+      color: #0F52BA;
+    }
+    @media (max-width: 380px) {
+      .auth-portal-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
   </style>
 </head>
 
@@ -702,6 +761,23 @@
           <span>Login</span>
         </button>
       </form>
+
+      <div class="auth-portal-block">
+        <div class="auth-portal-label">
+          <span class="material-symbols-sharp" aria-hidden="true">medical_services</span>
+          <span>Patient Self-Service Portal</span>
+        </div>
+        <div class="auth-portal-actions">
+          <a href="{{ url_for('portal.register') }}" class="auth-portal-link">
+            <span class="material-symbols-sharp" aria-hidden="true">person_add</span>
+            <span>New Registration</span>
+          </a>
+          <a href="{{ url_for('portal.track_patient') }}" class="auth-portal-link">
+            <span class="material-symbols-sharp" aria-hidden="true">fact_check</span>
+            <span>Track My Exam</span>
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 

@@ -4,7 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F52BA">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Patient Registration Portal - International Health Screening Corporation</title>
+
   <!-- Website Tab Favicon: Enhanced Round IHSC Logo -->
   <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32x32.png') }}">
@@ -16,194 +19,782 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.9">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/low-spec-theme.css') }}?v=2.5">
+
+  <!-- Enforce Clinical Light Mode -->
+  <script>
+    document.documentElement.setAttribute('data-theme', 'light');
+  </script>
+
   <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      font-family: var(--font-sans);
-      background-color: var(--bg-body, #F8FAFC);
-      color: var(--slate-900);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
       min-height: 100vh;
       min-height: 100dvh;
-      padding: max(2rem, env(safe-area-inset-top, 0px)) max(1.25rem, env(safe-area-inset-right, 0px)) max(2.5rem, env(safe-area-inset-bottom, 0px)) max(1.25rem, env(safe-area-inset-left, 0px));
+      margin: 0;
+      padding: max(1.5rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(3rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+    }
+
+    .portal-shell {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Unified Portal Header */
+    .portal-header-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.125rem;
+    }
+
+    .portal-brand-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .portal-brand-identity {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      min-width: 0;
+    }
+
+    .portal-brand-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      flex-shrink: 0;
+      border-radius: 8px;
+    }
+
+    .portal-brand-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .portal-brand-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #0F52BA;
+      line-height: 1.2;
+    }
+
+    .portal-brand-title {
+      font-size: clamp(1.1rem, 2.2vw, 1.375rem);
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .portal-brand-subtitle {
+      font-size: 0.8125rem;
+      color: #64748B;
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .portal-staff-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #475569;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .portal-staff-link:hover {
+      background-color: #EFF6FF;
+      border-color: #BFDBFE;
+      color: #0F52BA;
+    }
+
+    .portal-staff-link .material-symbols-sharp {
+      font-size: 16px;
+    }
+
+    /* Mode Switcher Tabs */
+    .portal-mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.375rem;
+      padding: 0.25rem;
+      background-color: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+    }
+
+    .portal-mode-tab {
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
+      gap: 0.5rem;
+      min-height: 42px;
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #475569;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      text-align: center;
     }
+
+    .portal-mode-tab .material-symbols-sharp {
+      font-size: 18px;
+      color: #64748B;
+    }
+
+    .portal-mode-tab:hover:not(.is-active) {
+      background-color: rgba(255, 255, 255, 0.72);
+      color: #0F172A;
+    }
+
+    .portal-mode-tab:hover:not(.is-active) .material-symbols-sharp {
+      color: #2563EB;
+    }
+
+    .portal-mode-tab.is-active {
+      background-color: #FFFFFF;
+      color: #0F52BA;
+      border-color: #E2E8F0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    .portal-mode-tab.is-active .material-symbols-sharp {
+      color: #2563EB;
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .portal-session-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.18rem 0.5rem;
+      background-color: #EFF6FF;
+      color: #0F52BA;
+      border: 1px solid #BFDBFE;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    /* Main Registration Card */
     .portal-card {
-      padding: 2.25rem 2rem;
-      background-color: var(--bg-surface);
-      border-radius: var(--radius-md);
-      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
-      border: 1px solid var(--border-color) !important;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0 !important;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      padding: 1.75rem;
     }
+
+    .portal-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 1.125rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .portal-card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: #0F172A;
+      margin: 0 0 0.25rem 0;
+    }
+
+    .portal-card-subtitle {
+      font-size: 0.875rem;
+      color: #475569;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .required-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #64748B;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      white-space: nowrap;
+    }
+
+    .req-asterisk {
+      color: #DC2626;
+      font-weight: 700;
+    }
+
+    /* Step-Progress Pills */
+    .portal-step-pills {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.625rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .step-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 0.75rem;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #475569;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .step-pill:hover {
+      background-color: #F5F9FF;
+      border-color: #BFDBFE;
+      color: #0F172A;
+    }
+
+    .step-pill.is-active {
+      background-color: #EFF6FF;
+      border-color: #2563EB;
+      color: #0F52BA;
+    }
+
+    .step-pill.is-complete:not(.is-active) {
+      background-color: #FFFFFF;
+      border-color: #CBD5E1;
+      color: #0F172A;
+    }
+
+    .step-pill-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: #E2E8F0;
+      color: #475569;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .step-pill.is-active .step-pill-num {
+      background-color: #2563EB;
+      color: #FFFFFF;
+    }
+
+    .step-pill.is-complete .step-pill-num {
+      background-color: #DCFCE7;
+      color: #16A34A;
+    }
+
+    .step-pill.is-active.is-complete .step-pill-num {
+      background-color: #2563EB;
+      color: #FFFFFF;
+    }
+
+    .step-pill-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .step-pill-kicker {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748B;
+      line-height: 1.1;
+    }
+
+    .step-pill.is-active .step-pill-kicker {
+      color: #2563EB;
+    }
+
+    .step-pill-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: inherit;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+
+    /* Section Containers */
+    .portal-form-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .portal-section-block {
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      background-color: #FFFFFF;
+      padding: 1.35rem;
+      scroll-margin-top: 1.25rem;
+    }
+
+    .portal-section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.875rem;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .portal-section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background-color: #EFF6FF;
+      border: 1px solid #DBEAFE;
+      color: #0F52BA;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .portal-section-icon .material-symbols-sharp {
+      font-size: 20px;
+      color: #2563EB;
+    }
+
+    .portal-section-heading-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .portal-section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #0F172A;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .portal-section-desc {
+      font-size: 0.8125rem;
+      color: #64748B;
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    /* Responsive Form Grids */
+    .portal-grid-3,
+    .portal-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .portal-grid-3 + .portal-grid-3,
+    .portal-grid-2 + .portal-grid-2,
+    .portal-grid-2 + .portal-field-full,
+    .portal-grid-2 + .package-summary-box,
+    .package-summary-box + .portal-grid-2 {
+      margin-top: 1rem;
+    }
+
     .portal-form-group {
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: 0.375rem;
+      min-width: 0;
     }
+
     .portal-form-group label {
       font-size: 0.8125rem;
       font-weight: 600;
-      color: var(--slate-700);
-      letter-spacing: -0.01em;
+      color: #334155;
+      letter-spacing: -0.005em;
       margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
     }
-    .portal-form-group .form-control {
-      padding: 0.75rem 0.95rem;
-      font-size: 0.9rem;
-      background-color: var(--color-primary-light);
-      border-radius: var(--radius-sm);
-      min-height: 44px;
-      border: 1px solid transparent !important;
-      box-shadow: var(--glass-inner-shadow);
-      color: var(--color-text);
-      transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
-      box-sizing: border-box;
+
+    .portal-form-group .form-control.portal-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.875rem;
       font-family: inherit;
-    }
-    .portal-form-group .form-control:focus {
-      outline: none;
+      color: #0F172A;
       background-color: #FFFFFF;
-      border-color: var(--color-primary) !important;
-      box-shadow: var(--focus-ring);
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
-    /* Harmonize Select dropdowns with text input styling */
-    select.form-control {
+
+    .portal-form-group .form-control.portal-input::placeholder {
+      color: #94A3B8;
+    }
+
+    .portal-form-group .form-control.portal-input:hover {
+      border-color: #94A3B8;
+    }
+
+    .portal-form-group .form-control.portal-input:focus {
+      outline: none;
+      border-color: #2563EB;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      background-color: #FFFFFF;
+    }
+
+    .portal-form-group textarea.form-control.portal-textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    select.form-control.portal-input {
       appearance: none;
       -webkit-appearance: none;
       -moz-appearance: none;
       cursor: pointer;
-      padding-right: 2.25rem !important;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      padding-right: 2.25rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 0.85rem center;
+      background-position: right 0.75rem center;
       background-size: 1rem 1rem;
     }
-    select.form-control option {
-      background-color: #FFFFFF;
-      color: var(--slate-900);
-      padding: 8px 12px;
-    }
-    /* Harmonize Date picker input and calendar glyph */
-    input[type="date"].form-control {
+
+    input[type="date"].form-control.portal-input {
       cursor: pointer;
-      position: relative;
       color-scheme: light;
     }
-    input[type="date"].form-control::-webkit-calendar-picker-indicator {
-      cursor: pointer;
-      opacity: 0.75;
-      padding: 4px;
-      margin-right: -2px;
-      transition: opacity var(--transition-fast), transform var(--transition-fast);
+
+    /* Live Package Summary Box */
+    .package-summary-box {
+      background-color: #F5F9FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    input[type="date"].form-control::-webkit-calendar-picker-indicator:hover {
-      opacity: 1;
-      transform: scale(1.08);
+
+    .package-summary-box.is-empty {
+      background-color: #F8FAFC;
+      border: 1px dashed #CBD5E1;
     }
-    .portal-form-grid-3 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.25rem 1.15rem;
-      margin-bottom: 1.25rem;
+
+    .package-summary-empty {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: #64748B;
+      font-size: 0.84rem;
+      line-height: 1.45;
     }
-    .portal-form-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.25rem 1.15rem;
-      margin-bottom: 1.25rem;
+
+    .package-summary-empty .material-symbols-sharp {
+      font-size: 20px;
+      color: #64748B;
     }
-    .portal-section-header {
+
+    .package-summary-active {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .package-summary-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .package-summary-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .package-summary-kicker {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #0F52BA;
+    }
+
+    .package-summary-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0F172A;
+      margin: 0;
+    }
+
+    .package-summary-metrics {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .package-count-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.3rem 0.65rem;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .package-price-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.32rem 0.75rem;
+      background-color: #0F52BA;
+      color: #FFFFFF;
+      border-radius: 6px;
       font-size: 0.875rem;
       font-weight: 700;
-      color: var(--primary-700);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin: 0 0 1.25rem 0;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .package-summary-desc {
+      font-size: 0.84rem;
+      color: #475569;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .package-stations-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.45rem;
+    }
+
+    .package-station-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .package-station-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.65rem;
+      background-color: #FFFFFF;
+      border: 1px solid #BFDBFE;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #0F52BA;
+    }
+
+    .package-station-badge .material-symbols-sharp {
+      font-size: 15px;
+      color: #2563EB;
+    }
+
+    .package-summary-footnote {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      color: #64748B;
+      padding-top: 0.5rem;
+      border-top: 1px solid #DBEAFE;
     }
-    .portal-divider {
-      border: none;
-      border-top: 1px solid rgba(15, 23, 42, 0.08);
-      margin: 1.75rem 0 1.5rem 0;
+
+    .package-summary-footnote .material-symbols-sharp {
+      font-size: 15px;
+      color: #2563EB;
     }
+
+    /* Submit Footer */
+    .portal-submit-footer {
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
     .portal-submit-btn {
       width: 100%;
-      display: flex;
-      justify-content: center;
+      min-height: 46px;
+      padding: 0.75rem 1.5rem;
+      display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.5rem;
-      padding: 0.85rem 1.5rem;
-      font-weight: 700;
-      font-size: 1rem;
-      margin-top: 1.75rem;
-      min-height: 48px;
-      background-color: var(--color-primary);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
       color: #FFFFFF;
-      border: none !important;
-      border-radius: var(--radius-md);
-      box-shadow: 0 4px 14px rgba(30, 99, 184, 0.25);
+      background-color: #2563EB;
+      border: 1px solid #2563EB;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
       cursor: pointer;
-      transition: background-color var(--transition-fast), transform var(--transition-fast);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
+
     .portal-submit-btn:hover {
-      background-color: var(--color-primary-dark);
-      transform: translateY(-1px);
+      background-color: #1D4ED8;
+      border-color: #1D4ED8;
     }
+
+    .portal-submit-btn:active {
+      transform: scale(0.99);
+    }
+
+    .portal-submit-btn .material-symbols-sharp {
+      font-size: 19px;
+      color: #FFFFFF;
+    }
+
+    .portal-footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      font-size: 0.875rem;
+      color: #475569;
+      text-align: center;
+    }
+
+    .portal-footer-links a {
+      color: #2563EB;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .portal-footer-links a:hover {
+      color: #1D4ED8;
+      text-decoration: underline;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
     @media (min-width: 768px) {
-      .portal-form-grid-3 {
+      .portal-grid-3 {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
-      .portal-form-grid-2 {
+
+      .portal-grid-2 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .portal-card {
-      padding: 2.25rem 2rem;
-      background-color: var(--bg-surface);
-      border-radius: var(--radius-md);
-      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
-      border: 1px solid var(--border-color) !important;
     }
-    }
-    @media (max-width: 640px) {
-      .portal-card {
-      padding: 2.25rem 2rem;
-      background-color: var(--bg-surface);
-      border-radius: var(--radius-md);
-      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
-      border: 1px solid var(--border-color) !important;
-    }
-      .portal-form-grid-3,
-      .portal-form-grid-2 {
-        gap: 1.15rem;
-        margin-bottom: 1.15rem;
+
+    @media (max-width: 767px) {
+      .portal-step-pills {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .form-control, select.form-control, input.form-control {
+
+      .portal-card {
+        padding: 1.25rem;
+      }
+
+      .portal-header-card {
+        padding: 1rem 1.15rem;
+      }
+
+      .portal-section-block {
+        padding: 1rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .portal-mode-switcher {
+        grid-template-columns: 1fr;
+      }
+
+      .portal-form-group .form-control.portal-input {
         font-size: 16px !important;
         min-height: 46px;
       }
-      .btn {
-        min-height: 46px;
+
+      .portal-submit-btn {
+        min-height: 48px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .portal-step-pills {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 
 <body>
-  <div style="width: 100%; max-width: 820px; margin: 0 auto;">
-
-    <!-- Portal Header Banner -->
-    <div style="text-align: center; margin-bottom: 2rem;">
-      <span
-        style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; background: var(--primary-600); color: white; padding: 0.25rem 0.75rem; border-radius: var(--radius-xs); text-transform: uppercase; letter-spacing: 0.06em; display: inline-block; margin-bottom: 0.75rem;">IHSC Patient Portal</span>
-      <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--slate-900); margin-bottom: 0.35rem; letter-spacing: -0.02em;">International Health Screening Corporation</h1>
-      <p style="font-size: 0.92rem; color: var(--slate-500);">Pre-Employment Medical Examination (PEME) Online Self-Registration</p>
-    </div>
-
   <!-- Flash Notification Stack -->
   <div class="global-flash-container" id="globalFlashContainer" aria-live="polite">
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -212,29 +803,18 @@
     <div class="saas-toast {{ category }}" role="alert" data-category="{{ category }}">
       <div class="saas-toast-content">
         {% if category == 'success' %}
-        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-        </svg>
+        <span class="material-symbols-sharp saas-toast-icon">check_circle</span>
         {% elif category in ['danger', 'error'] %}
-        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-        </svg>
+        <span class="material-symbols-sharp saas-toast-icon">error</span>
         {% elif category == 'warning' %}
-        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
-        </svg>
+        <span class="material-symbols-sharp saas-toast-icon">warning</span>
         {% else %}
-        <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
-        </svg>
+        <span class="material-symbols-sharp saas-toast-icon">info</span>
         {% endif %}
         <span class="saas-toast-text">{{ message }}</span>
       </div>
       <button type="button" class="saas-toast-close" onclick="dismissToast(this)" aria-label="Dismiss notification">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
+        <span class="material-symbols-sharp saas-toast-close-icon" style="font-size: 16px;">close</span>
       </button>
       <div class="flash-progress-bar"></div>
     </div>
@@ -242,6 +822,7 @@
     {% endif %}
     {% endwith %}
   </div>
+
   <script>
     (function () {
       window.dismissToast = function (el) {
@@ -294,118 +875,555 @@
       } else {
         scheduleDismiss();
       }
-      scheduleDismiss();
     })();
   </script>
 
-    <!-- Registration Form Card -->
-    <div class="card portal-card">
-      <div class="card-header" style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
-        <div class="card-header-title-group">
-          <h2 class="card-title" style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem;">Patient Personal & Employment Information</h2>
-          <p class="card-subtitle" style="font-size: 0.85rem; color: var(--slate-500); margin: 0;">Please ensure all required information matches your official passport or government ID.</p>
+  <main class="portal-shell">
+    <!-- Unified Portal Header -->
+    <header class="portal-header-card">
+      <div class="portal-brand-row">
+        <div class="portal-brand-identity">
+          <img src="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}"
+               alt="IHSC Logo"
+               class="portal-brand-logo"
+               width="48"
+               height="48"
+               data-fallback="{{ url_for('static', filename='images/ihsc_logo.png') }}"
+               onerror="this.onerror=null; this.src=this.dataset.fallback;">
+          <div class="portal-brand-copy">
+            <span class="portal-brand-eyebrow">IHSC Patient Portal</span>
+            <h1 class="portal-brand-title">International Health Screening Corporation</h1>
+            <p class="portal-brand-subtitle">Pre-Employment Medical Examination (PEME) Online Self-Registration &amp; Station Tracker</p>
+          </div>
+        </div>
+        <a href="{{ url_for('auth.login') }}" class="portal-staff-link">
+          <span class="material-symbols-sharp">lock</span>
+          <span>Staff Login</span>
+        </a>
+      </div>
+
+      {% set active_patient_id = session.get('portal_verified_patient') %}
+      <nav class="portal-mode-switcher" aria-label="Patient Portal Navigation">
+        <a href="{{ url_for('portal.register') }}" class="portal-mode-tab is-active" aria-current="page">
+          <span class="material-symbols-sharp filled">person_add</span>
+          <span>New Patient Registration</span>
+        </a>
+        <a href="{{ url_for('portal.track_patient') }}" class="portal-mode-tab">
+          <span class="material-symbols-sharp">fact_check</span>
+          <span>My Exam &amp; Station Tracker</span>
+          {% if active_patient_id %}
+          <span class="portal-session-badge" title="Active Patient Session">
+            <span class="material-symbols-sharp filled" style="font-size: 13px;">verified_user</span>
+            <span>{{ active_patient_id }}</span>
+          </span>
+          {% endif %}
+        </a>
+      </nav>
+    </header>
+
+    <!-- Main 4-Section PEME Intake Form Card -->
+    <section class="portal-card" aria-labelledby="registerCardTitle">
+      <div class="portal-card-head">
+        <div>
+          <h2 id="registerCardTitle" class="portal-card-title">Patient PEME Intake Registration</h2>
+          <p class="portal-card-subtitle">Please ensure all personal and travel details match your valid passport or government-issued ID.</p>
+        </div>
+        <div class="required-legend">
+          <span class="req-asterisk">*</span>
+          <span>Required field</span>
         </div>
       </div>
 
-      <form action="{{ url_for('portal.register') }}" method="POST">
+      <!-- Step-Progress Pills -->
+      <nav class="portal-step-pills" id="portalStepPills" aria-label="Form Sections">
+        <a href="#section-1" class="step-pill is-active" data-step="1">
+          <span class="step-pill-num">1</span>
+          <span class="step-pill-meta">
+            <span class="step-pill-kicker">Step 1</span>
+            <span class="step-pill-title">Personal &amp; Demographics</span>
+          </span>
+        </a>
+        <a href="#section-2" class="step-pill" data-step="2">
+          <span class="step-pill-num">2</span>
+          <span class="step-pill-meta">
+            <span class="step-pill-kicker">Step 2</span>
+            <span class="step-pill-title">Contact &amp; Address</span>
+          </span>
+        </a>
+        <a href="#section-3" class="step-pill" data-step="3">
+          <span class="step-pill-num">3</span>
+          <span class="step-pill-meta">
+            <span class="step-pill-kicker">Step 3</span>
+            <span class="step-pill-title">ID &amp; Maritime Docs</span>
+          </span>
+        </a>
+        <a href="#section-4" class="step-pill" data-step="4">
+          <span class="step-pill-num">4</span>
+          <span class="step-pill-meta">
+            <span class="step-pill-kicker">Step 4</span>
+            <span class="step-pill-title">Agency &amp; Package</span>
+          </span>
+        </a>
+      </nav>
+
+      <form id="portalRegisterForm" action="{{ url_for('portal.register') }}" method="POST">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <!-- Personal Name Section -->
-        <div class="portal-form-grid-3">
-          <div class="portal-form-group">
-            <label for="first_name">First Name *</label>
-            <input type="text" id="first_name" name="first_name" class="form-control" placeholder="Given Name" required>
+
+        <div class="portal-form-sections">
+          <!-- Section 1: Personal & Demographic Information -->
+          <div id="section-1" class="portal-section-block" data-section-step="1">
+            <div class="portal-section-header">
+              <div class="portal-section-icon">
+                <span class="material-symbols-sharp">badge</span>
+              </div>
+              <div class="portal-section-heading-group">
+                <h3 class="portal-section-title">1. Personal &amp; Demographic Information</h3>
+                <p class="portal-section-desc">Legal name, date of birth, civil status, and birth demographics.</p>
+              </div>
+            </div>
+
+            <div class="portal-grid-3">
+              <div class="portal-form-group">
+                <label for="first_name">First Name <span class="req-asterisk">*</span></label>
+                <input type="text" id="first_name" name="first_name" class="form-control portal-input"
+                       value="{{ form_data.get('first_name', '') }}" placeholder="Given Name" autocomplete="given-name" required>
+              </div>
+              <div class="portal-form-group">
+                <label for="middle_name">Middle Name</label>
+                <input type="text" id="middle_name" name="middle_name" class="form-control portal-input"
+                       value="{{ form_data.get('middle_name', '') }}" placeholder="Middle Name" autocomplete="additional-name">
+              </div>
+              <div class="portal-form-group">
+                <label for="last_name">Last Name <span class="req-asterisk">*</span></label>
+                <input type="text" id="last_name" name="last_name" class="form-control portal-input"
+                       value="{{ form_data.get('last_name', '') }}" placeholder="Surname" autocomplete="family-name" required>
+              </div>
+            </div>
+
+            <div class="portal-grid-3">
+              <div class="portal-form-group">
+                <label for="gender">Gender <span class="req-asterisk">*</span></label>
+                <select id="gender" name="gender" class="form-control portal-input" required>
+                  <option value="">-- Select Gender --</option>
+                  <option value="Male" {% if form_data.get('gender') == 'Male' %}selected{% endif %}>Male</option>
+                  <option value="Female" {% if form_data.get('gender') == 'Female' %}selected{% endif %}>Female</option>
+                </select>
+              </div>
+              <div class="portal-form-group">
+                <label for="dob">Date of Birth <span class="req-asterisk">*</span></label>
+                <input type="date" id="dob" name="dob" class="form-control portal-input"
+                       value="{{ form_data.get('dob', '') }}" autocomplete="bday" required>
+              </div>
+              <div class="portal-form-group">
+                <label for="civil_status">Civil Status</label>
+                {% set selected_civil = form_data.get('civil_status') or 'Single' %}
+                <select id="civil_status" name="civil_status" class="form-control portal-input">
+                  <option value="Single" {% if selected_civil == 'Single' %}selected{% endif %}>Single</option>
+                  <option value="Married" {% if selected_civil == 'Married' %}selected{% endif %}>Married</option>
+                  <option value="Widowed" {% if selected_civil == 'Widowed' %}selected{% endif %}>Widowed</option>
+                  <option value="Separated" {% if selected_civil == 'Separated' %}selected{% endif %}>Separated</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="portal-grid-3">
+              <div class="portal-form-group">
+                <label for="nationality">Nationality</label>
+                <input type="text" id="nationality" name="nationality" class="form-control portal-input"
+                       value="{{ form_data.get('nationality') or 'Filipino' }}" placeholder="e.g. Filipino">
+              </div>
+              <div class="portal-form-group">
+                <label for="religion">Religion</label>
+                <input type="text" id="religion" name="religion" class="form-control portal-input"
+                       value="{{ form_data.get('religion', '') }}" placeholder="e.g. Roman Catholic">
+              </div>
+              <div class="portal-form-group">
+                <label for="place_of_birth">Place of Birth</label>
+                <input type="text" id="place_of_birth" name="place_of_birth" class="form-control portal-input"
+                       value="{{ form_data.get('place_of_birth', '') }}" placeholder="City / Province">
+              </div>
+            </div>
           </div>
-          <div class="portal-form-group">
-            <label for="middle_name">Middle Name</label>
-            <input type="text" id="middle_name" name="middle_name" class="form-control" placeholder="Middle Name">
+
+          <!-- Section 2: Contact & Permanent Address -->
+          <div id="section-2" class="portal-section-block" data-section-step="2">
+            <div class="portal-section-header">
+              <div class="portal-section-icon">
+                <span class="material-symbols-sharp">contact_mail</span>
+              </div>
+              <div class="portal-section-heading-group">
+                <h3 class="portal-section-title">2. Contact &amp; Permanent Address</h3>
+                <p class="portal-section-desc">Active contact information and residential address for clinic coordination.</p>
+              </div>
+            </div>
+
+            <div class="portal-grid-2">
+              <div class="portal-form-group">
+                <label for="contact_number">Contact Number</label>
+                <input type="tel" id="contact_number" name="contact_number" class="form-control portal-input"
+                       value="{{ form_data.get('contact_number', '') }}" placeholder="e.g. +63 917 123 4567" autocomplete="tel">
+              </div>
+              <div class="portal-form-group">
+                <label for="email_address">Email Address</label>
+                <input type="email" id="email_address" name="email_address" class="form-control portal-input"
+                       value="{{ form_data.get('email_address', '') }}" placeholder="e.g. applicant@email.com" autocomplete="email">
+              </div>
+            </div>
+
+            <div class="portal-field-full">
+              <div class="portal-form-group">
+                <label for="permanent_address">Permanent Address</label>
+                <textarea id="permanent_address" name="permanent_address" rows="2" class="form-control portal-input portal-textarea"
+                          placeholder="House/Unit No., Street, Barangay, City/Municipality, Province" autocomplete="street-address">{{ form_data.get('permanent_address', '') }}</textarea>
+              </div>
+            </div>
           </div>
-          <div class="portal-form-group">
-            <label for="last_name">Last Name *</label>
-            <input type="text" id="last_name" name="last_name" class="form-control" placeholder="Surname" required>
+
+          <!-- Section 3: Official Identification & Maritime Documents -->
+          <div id="section-3" class="portal-section-block" data-section-step="3">
+            <div class="portal-section-header">
+              <div class="portal-section-icon">
+                <span class="material-symbols-sharp">anchor</span>
+              </div>
+              <div class="portal-section-heading-group">
+                <h3 class="portal-section-title">3. Official Identification &amp; Maritime Documents</h3>
+                <p class="portal-section-desc">Provide your passport and maritime credentials if applicable to your deployment.</p>
+              </div>
+            </div>
+
+            <div class="portal-grid-3">
+              <div class="portal-form-group">
+                <label for="passport_number">Passport Number</label>
+                <input type="text" id="passport_number" name="passport_number" class="form-control portal-input"
+                       value="{{ form_data.get('passport_number', '') }}" placeholder="e.g. P1234567B">
+              </div>
+              <div class="portal-form-group">
+                <label for="seamans_book_no">Seaman's Book No. (SIRB)</label>
+                <input type="text" id="seamans_book_no" name="seamans_book_no" class="form-control portal-input"
+                       value="{{ form_data.get('seamans_book_no', '') }}" placeholder="e.g. SIRB / SRB Number">
+              </div>
+              <div class="portal-form-group">
+                <label for="flag_state">Flag State</label>
+                <input type="text" id="flag_state" name="flag_state" class="form-control portal-input"
+                       value="{{ form_data.get('flag_state', '') }}" placeholder="e.g. Panama, Liberia, Marshall Islands">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 4: Recruitment Agency, Employment & Medical Package -->
+          <div id="section-4" class="portal-section-block" data-section-step="4">
+            <div class="portal-section-header">
+              <div class="portal-section-icon">
+                <span class="material-symbols-sharp">medical_services</span>
+              </div>
+              <div class="portal-section-heading-group">
+                <h3 class="portal-section-title">4. Recruitment Agency, Employment &amp; Medical Package</h3>
+                <p class="portal-section-desc">Assign your sponsoring recruitment agency, medical screening package, and deployment details.</p>
+              </div>
+            </div>
+
+            <div class="portal-grid-2">
+              <div class="portal-form-group">
+                <label for="agency_id">Recruitment Agency <span class="req-asterisk">*</span></label>
+                <select id="agency_id" name="agency_id" class="form-control portal-input" required>
+                  <option value="">-- Select Recruitment Agency --</option>
+                  {% for a in agencies %}
+                  <option value="{{ a.id }}" {% if (form_data.get('agency_id') | string) == (a.id | string) %}selected{% endif %}>{{ a.agency_name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="portal-form-group">
+                <label for="package_id">Medical Package <span class="req-asterisk">*</span></label>
+                <select id="package_id" name="package_id" class="form-control portal-input" required>
+                  <option value="">-- Select Medical Package --</option>
+                  {% for p in packages %}
+                  <option value="{{ p.id }}"
+                          data-name="{{ p.package_name }}"
+                          data-price="{{ '%.2f'|format(p.price or 0) }}"
+                          data-description="{{ p.description or 'Standard Pre-Employment Medical Examination screening package.' }}"
+                          {% if (form_data.get('package_id') | string) == (p.id | string) %}selected{% endif %}>
+                    {{ p.package_name }} (&#8369; {{ "%.2f"|format(p.price or 0) }})
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <!-- Interactive Live Package Summary Box -->
+            <div id="packageSummaryBox" class="package-summary-box is-empty" aria-live="polite">
+              <div id="packageSummaryEmpty" class="package-summary-empty">
+                <span class="material-symbols-sharp">clinical_notes</span>
+                <span>Select a medical package above to preview the package fee, clinical scope, and included examination stations.</span>
+              </div>
+              <div id="packageSummaryActive" class="package-summary-active is-hidden">
+                <div class="package-summary-top">
+                  <div class="package-summary-title-wrap">
+                    <span class="package-summary-kicker">Selected Medical Package</span>
+                    <h4 id="pkgSummaryName" class="package-summary-name"></h4>
+                  </div>
+                  <div class="package-summary-metrics">
+                    <span id="pkgSummaryCount" class="package-count-chip"></span>
+                    <span id="pkgSummaryPrice" class="package-price-pill"></span>
+                  </div>
+                </div>
+                <p id="pkgSummaryDesc" class="package-summary-desc"></p>
+                <div>
+                  <div class="package-stations-label">Included Clinical Stations</div>
+                  <div id="pkgSummaryStations" class="package-station-badges"></div>
+                </div>
+                <div class="package-summary-footnote">
+                  <span class="material-symbols-sharp">info</span>
+                  <span>Reception Intake, Cashier Settlement, and Final Certificate Release are automatically included in your roadmap.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="portal-grid-2">
+              <div class="portal-form-group">
+                <label for="destination_country">Destination Country <span class="req-asterisk">*</span></label>
+                <input type="text" id="destination_country" name="destination_country" class="form-control portal-input"
+                       value="{{ form_data.get('destination_country', '') }}" placeholder="e.g. Saudi Arabia, Japan, Worldwide" required>
+              </div>
+              <div class="portal-form-group">
+                <label for="employer">Principal / Employer <span class="req-asterisk">*</span></label>
+                <input type="text" id="employer" name="employer" class="form-control portal-input"
+                       value="{{ form_data.get('employer', '') }}" placeholder="e.g. Gulf Marine Lines" required>
+              </div>
+            </div>
+
+            <div class="portal-grid-2">
+              <div class="portal-form-group">
+                <label for="occupation">Occupation / Position</label>
+                <input type="text" id="occupation" name="occupation" class="form-control portal-input"
+                       value="{{ form_data.get('occupation', '') }}" placeholder="e.g. Marine Engineer, Welder, Nurse">
+              </div>
+              <div class="portal-form-group">
+                <label for="seafarer_rank">Seafarer Rank</label>
+                <input type="text" id="seafarer_rank" name="seafarer_rank" class="form-control portal-input"
+                       value="{{ form_data.get('seafarer_rank', '') }}" placeholder="e.g. Able Seaman, Chief Cook, N/A">
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Demographics & Passport Section -->
-        <div class="portal-form-grid-3">
-          <div class="portal-form-group">
-            <label for="gender">Gender *</label>
-            <select id="gender" name="gender" class="form-control" required>
-              <option value="">-- Select Gender --</option>
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-            </select>
-          </div>
-          <div class="portal-form-group">
-            <label for="dob">Date of Birth *</label>
-            <input type="date" id="dob" name="dob" class="form-control" required>
-          </div>
-          <div class="portal-form-group">
-            <label for="passport_number">Passport Number</label>
-            <input type="text" id="passport_number" name="passport_number" class="form-control"
-              placeholder="e.g. P1234567B">
-          </div>
-        </div>
+        <div class="portal-submit-footer">
+          <button type="submit" class="portal-submit-btn" id="portalSubmitBtn">
+            <span class="material-symbols-sharp">how_to_reg</span>
+            <span>Submit Registration &amp; Generate Patient ID</span>
+          </button>
 
-        <hr class="portal-divider">
-
-        <!-- Employment & Agency Section -->
-        <h3 class="portal-section-header">
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-          </svg>
-          <span>Agency & Medical Examination Assignment</span>
-        </h3>
-
-        <div class="portal-form-grid-2">
-          <div class="portal-form-group">
-            <label for="agency_id">Recruitment Agency *</label>
-            <select id="agency_id" name="agency_id" class="form-control" required>
-              <option value="">-- Select Agency --</option>
-              {% for a in agencies %}
-              <option value="{{ a.id }}">{{ a.agency_name }}</option>
-              {% endfor %}
-            </select>
+          <div class="portal-footer-links">
+            <span>Already registered?</span>
+            <a href="{{ url_for('portal.track_patient') }}">Proceed to My Exam &amp; Station Tracker</a>
           </div>
-          <div class="portal-form-group">
-            <label for="package_id">Medical Package *</label>
-            <select id="package_id" name="package_id" class="form-control" required>
-              <option value="">-- Select Package --</option>
-              {% for p in packages %}
-              <option value="{{ p.id }}">{{ p.package_name }} (₱ {{ "%.2f"|format(p.price) }})</option>
-              {% endfor %}
-            </select>
-          </div>
-        </div>
-
-        <div class="portal-form-grid-2">
-          <div class="portal-form-group">
-            <label for="destination_country">Destination Country *</label>
-            <input type="text" id="destination_country" name="destination_country" class="form-control"
-              placeholder="e.g. Saudi Arabia, Japan, Worldwide" required>
-          </div>
-          <div class="portal-form-group">
-            <label for="employer">Principal / Employer *</label>
-            <input type="text" id="employer" name="employer" class="form-control" placeholder="e.g. Gulf Marine Lines"
-              required>
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-primary btn-block btn-lg portal-submit-btn">
-          <span>Submit Registration</span>
-        </button>
-
-        <!-- Redirect to Station Track for Patients who already registered -->
-        <div style="text-align: center; margin-top: 1.25rem; font-size: 0.9rem; color: var(--slate-600);">
-          Already registered?
-          <a href="{{ url_for('portal.track_patient') }}" style="color: var(--color-primary); font-weight: 700; text-decoration: underline; margin-left: 0.35rem; transition: color var(--transition-fast);">
-            Proceed to Station Track
-          </a>
         </div>
       </form>
-    </div>
-  </div>
+    </section>
+  </main>
+
+  <script type="application/json" id="packageStationsData">{{ package_stations_map | tojson }}</script>
   <script src="{{ url_for('static', filename='js/main.js') }}?v=2.4"></script>
+  <script>
+    (function () {
+      var STATION_ICONS = {
+        RECEPTION: 'how_to_reg',
+        CASHIER: 'payments',
+        LAB: 'biotech',
+        XRAY: 'radiology',
+        OPTICAL: 'visibility',
+        VITALS: 'monitor_heart',
+        ECG: 'ecg_heart',
+        AUDIO: 'hearing',
+        DENTAL: 'dentistry',
+        PHYSICIAN: 'stethoscope',
+        PSYCH: 'psychology',
+        RELEASE: 'verified'
+      };
+
+      var stationsMap = {};
+      var dataEl = document.getElementById('packageStationsData');
+      if (dataEl) {
+        try {
+          stationsMap = JSON.parse(dataEl.textContent || '{}');
+        } catch (err) {
+          stationsMap = {};
+        }
+      }
+
+      var packageSelect = document.getElementById('package_id');
+      var summaryBox = document.getElementById('packageSummaryBox');
+      var summaryEmpty = document.getElementById('packageSummaryEmpty');
+      var summaryActive = document.getElementById('packageSummaryActive');
+      var summaryName = document.getElementById('pkgSummaryName');
+      var summaryCount = document.getElementById('pkgSummaryCount');
+      var summaryPrice = document.getElementById('pkgSummaryPrice');
+      var summaryDesc = document.getElementById('pkgSummaryDesc');
+      var summaryStations = document.getElementById('pkgSummaryStations');
+
+      function formatPeso(priceRaw) {
+        var amount = parseFloat(priceRaw);
+        if (isNaN(amount)) amount = 0;
+        return '\u20B1 ' + amount.toLocaleString('en-PH', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function updatePackageSummary() {
+        if (!packageSelect || !summaryBox) return;
+        var pkgId = packageSelect.value;
+        var selectedOption = packageSelect.options[packageSelect.selectedIndex];
+
+        if (!pkgId || !selectedOption) {
+          summaryBox.classList.add('is-empty');
+          summaryEmpty.classList.remove('is-hidden');
+          summaryActive.classList.add('is-hidden');
+          summaryStations.textContent = '';
+          return;
+        }
+
+        var pkgName = selectedOption.getAttribute('data-name') || selectedOption.textContent || 'Selected Package';
+        var pkgPrice = selectedOption.getAttribute('data-price') || '0.00';
+        var pkgDesc = selectedOption.getAttribute('data-description') || 'Pre-Employment Medical Examination screening package.';
+        var stations = Array.isArray(stationsMap[String(pkgId)]) ? stationsMap[String(pkgId)] : [];
+
+        summaryName.textContent = pkgName;
+        summaryPrice.textContent = formatPeso(pkgPrice);
+        summaryDesc.textContent = pkgDesc;
+        summaryCount.textContent = stations.length + (stations.length === 1 ? ' Clinical Station' : ' Clinical Stations');
+
+        summaryStations.textContent = '';
+        if (stations.length === 0) {
+          var fallbackBadge = document.createElement('span');
+          fallbackBadge.className = 'package-station-badge';
+          fallbackBadge.textContent = 'Assigned at Reception Intake';
+          summaryStations.appendChild(fallbackBadge);
+        } else {
+          stations.forEach(function (st) {
+            var code = (st && st.code ? String(st.code) : '').toUpperCase();
+            var label = (st && st.name) ? String(st.name) : code;
+            var iconName = STATION_ICONS[code] || 'medical_services';
+
+            var badge = document.createElement('span');
+            badge.className = 'package-station-badge';
+
+            var iconEl = document.createElement('span');
+            iconEl.className = 'material-symbols-sharp';
+            iconEl.setAttribute('aria-hidden', 'true');
+            iconEl.textContent = iconName;
+
+            var textEl = document.createElement('span');
+            textEl.textContent = label;
+
+            badge.appendChild(iconEl);
+            badge.appendChild(textEl);
+            summaryStations.appendChild(badge);
+          });
+        }
+
+        summaryBox.classList.remove('is-empty');
+        summaryEmpty.classList.add('is-hidden');
+        summaryActive.classList.remove('is-hidden');
+      }
+
+      // Step-progress pill state tracking
+      var stepPills = document.querySelectorAll('#portalStepPills .step-pill');
+      var sectionBlocks = document.querySelectorAll('.portal-section-block');
+      var formEl = document.getElementById('portalRegisterForm');
+
+      function setActiveStep(stepNum) {
+        stepPills.forEach(function (pill) {
+          if (pill.getAttribute('data-step') === String(stepNum)) {
+            pill.classList.add('is-active');
+          } else {
+            pill.classList.remove('is-active');
+          }
+        });
+      }
+
+      function checkSectionCompletion() {
+        var s1Ready = ['first_name', 'last_name', 'gender', 'dob'].every(function (id) {
+          var el = document.getElementById(id);
+          return el && el.value.trim().length > 0;
+        });
+        var s2Ready = ['contact_number', 'email_address', 'permanent_address'].some(function (id) {
+          var el = document.getElementById(id);
+          return el && el.value.trim().length > 0;
+        });
+        var s3Ready = ['passport_number', 'seamans_book_no', 'flag_state'].some(function (id) {
+          var el = document.getElementById(id);
+          return el && el.value.trim().length > 0;
+        });
+        var s4Ready = ['agency_id', 'package_id', 'destination_country', 'employer'].every(function (id) {
+          var el = document.getElementById(id);
+          return el && el.value.trim().length > 0;
+        });
+
+        var states = { '1': s1Ready, '2': s2Ready, '3': s3Ready, '4': s4Ready };
+        stepPills.forEach(function (pill) {
+          var key = pill.getAttribute('data-step');
+          var numEl = pill.querySelector('.step-pill-num');
+          if (states[key]) {
+            pill.classList.add('is-complete');
+            if (numEl && !pill.classList.contains('is-active')) {
+              numEl.textContent = '\u2713';
+            } else if (numEl) {
+              numEl.textContent = key;
+            }
+          } else {
+            pill.classList.remove('is-complete');
+            if (numEl) numEl.textContent = key;
+          }
+        });
+      }
+
+      sectionBlocks.forEach(function (block) {
+        block.addEventListener('focusin', function () {
+          var step = block.getAttribute('data-section-step');
+          if (step) {
+            setActiveStep(step);
+            checkSectionCompletion();
+          }
+        });
+      });
+
+      stepPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          var step = pill.getAttribute('data-step');
+          if (step) {
+            setActiveStep(step);
+            checkSectionCompletion();
+          }
+        });
+      });
+
+      if (formEl) {
+        formEl.addEventListener('input', checkSectionCompletion);
+        formEl.addEventListener('change', checkSectionCompletion);
+      }
+
+      var dobInput = document.getElementById('dob');
+      if (dobInput && !dobInput.getAttribute('max')) {
+        dobInput.setAttribute('max', new Date().toISOString().split('T')[0]);
+      }
+
+      if (packageSelect) {
+        packageSelect.addEventListener('change', updatePackageSummary);
+      }
+
+      function initPortalRegister() {
+        updatePackageSummary();
+        checkSectionCompletion();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPortalRegister);
+      } else {
+        initPortalRegister();
+      }
+      window.addEventListener('pageshow', initPortalRegister);
+    })();
+  </script>
 </body>
 
 </html>
