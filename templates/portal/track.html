@@ -1,741 +1,4020 @@
 <!DOCTYPE html>
-
 <html lang="en" data-theme="light">
 
-
-
 <head>
-
   <meta charset="UTF-8">
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F52BA">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>My Exam &amp; Station Tracker - International Health Screening Corporation</title>
 
-  <title>Patient Station Tracker - International Health Screening Corporation</title>
-
+  <!-- Website Tab Favicon: Enhanced Round IHSC Logo -->
   <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
-
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32x32.png') }}">
-
   <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/favicon-192x192.png') }}">
-
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}">
-
   <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
 
-
-
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.9">
-
   <link rel="stylesheet" href="{{ url_for('static', filename='css/low-spec-theme.css') }}?v=2.5">
 
+  <!-- Enforce Clinical Light Mode -->
+  <script>
+    document.documentElement.setAttribute('data-theme', 'light');
+  </script>
+
   <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
-
-      font-family: var(--font-sans);
-
-      background-color: var(--bg-body, #F8FAFC);
-
-      color: var(--slate-900);
-
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
       min-height: 100vh;
-
       min-height: 100dvh;
-
-      padding: max(1.5rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(2rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
-
+      margin: 0;
+      padding: max(1.5rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(3rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
     }
 
-    .track-verify-card {
-
-      background: var(--bg-surface);
-
-      border: 1px solid var(--border-color) !important;
-
-      border-radius: var(--radius-md);
-
-      padding: clamp(1.25rem, 4vw, 2.25rem);
-
-      max-width: 520px;
-
-      margin: 1.5rem auto;
-
-      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
-
+    .portal-shell {
       width: 100%;
-
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
     }
 
-    .track-meta-grid {
+    /* Unified Portal Header */
+    .portal-header-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.125rem;
+    }
 
-      display: grid;
+    .portal-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
 
-      grid-template-columns: 1fr;
+    .portal-brand-identity {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      min-width: 0;
+    }
 
-      gap: var(--space-3);
+    .portal-brand-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      flex-shrink: 0;
+      border-radius: 8px;
+    }
 
+    .portal-brand-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .portal-brand-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #0F52BA;
+      line-height: 1.2;
+    }
+
+    .portal-brand-title {
+      font-size: clamp(1.1rem, 2.2vw, 1.375rem);
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .portal-brand-subtitle {
       font-size: 0.8125rem;
-
+      color: #64748B;
+      margin: 0;
+      line-height: 1.4;
     }
 
-    @media (min-width: 640px) {
+    .portal-staff-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #475569;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
 
-      .track-meta-grid {
+    .portal-staff-link:hover {
+      background-color: #EFF6FF;
+      border-color: #BFDBFE;
+      color: #0F52BA;
+    }
 
+    .portal-staff-link .material-symbols-sharp {
+      font-size: 16px;
+    }
+
+    /* Mode Switcher Tabs */
+    .portal-mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.375rem;
+      padding: 0.25rem;
+      background-color: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+    }
+
+    .portal-mode-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 42px;
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #475569;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      text-align: center;
+      flex-wrap: wrap;
+    }
+
+    .portal-mode-tab .material-symbols-sharp {
+      font-size: 18px;
+      color: #64748B;
+    }
+
+    .portal-mode-tab:hover:not(.is-active) {
+      background-color: rgba(255, 255, 255, 0.72);
+      color: #0F172A;
+    }
+
+    .portal-mode-tab:hover:not(.is-active) .material-symbols-sharp {
+      color: #2563EB;
+    }
+
+    .portal-mode-tab.is-active {
+      background-color: #FFFFFF;
+      color: #0F52BA;
+      border-color: #E2E8F0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    .portal-mode-tab.is-active .material-symbols-sharp {
+      color: #2563EB;
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .portal-session-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.18rem 0.5rem;
+      background-color: #EFF6FF;
+      color: #0F52BA;
+      border: 1px solid #BFDBFE;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    /* Core Card */
+    .portal-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0 !important;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      padding: 1.5rem;
+    }
+
+    .portal-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .portal-card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: #0F172A;
+      margin: 0 0 0.25rem 0;
+    }
+
+    .portal-card-subtitle {
+      font-size: 0.875rem;
+      color: #475569;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Form Controls */
+    .portal-grid-3,
+    .portal-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .portal-grid-3 + .portal-grid-3,
+    .portal-grid-2 + .portal-grid-2,
+    .portal-grid-2 + .portal-field-full,
+    .portal-grid-2 + .package-summary-box,
+    .package-summary-box + .portal-grid-2 {
+      margin-top: 1rem;
+    }
+
+    .portal-form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      min-width: 0;
+    }
+
+    .portal-form-group label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #334155;
+      letter-spacing: -0.005em;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .req-asterisk {
+      color: #DC2626;
+      font-weight: 700;
+    }
+
+    .portal-form-group .form-control.portal-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.875rem;
+      font-family: inherit;
+      color: #0F172A;
+      background-color: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .portal-form-group .form-control.portal-input::placeholder {
+      color: #94A3B8;
+    }
+
+    .portal-form-group .form-control.portal-input:hover {
+      border-color: #94A3B8;
+    }
+
+    .portal-form-group .form-control.portal-input:focus {
+      outline: none;
+      border-color: #2563EB;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      background-color: #FFFFFF;
+    }
+
+    .portal-form-group textarea.form-control.portal-textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    select.form-control.portal-input {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      cursor: pointer;
+      padding-right: 2.25rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 1rem 1rem;
+    }
+
+    input[type="date"].form-control.portal-input {
+      cursor: pointer;
+      color-scheme: light;
+    }
+
+    .portal-field-hint {
+      font-size: 0.75rem;
+      color: #64748B;
+      line-height: 1.4;
+    }
+
+    /* Buttons */
+    .portal-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 42px;
+      padding: 0.6rem 1.15rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      background-color: #2563EB;
+      border: 1px solid #2563EB;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .portal-btn-primary:hover:not(:disabled) {
+      background-color: #1D4ED8;
+      border-color: #1D4ED8;
+    }
+
+    .portal-btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .portal-btn-primary .material-symbols-sharp {
+      font-size: 18px;
+      color: #FFFFFF;
+    }
+
+    .portal-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 38px;
+      padding: 0.45rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #0F52BA;
+      background-color: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .portal-btn-secondary:hover:not(:disabled) {
+      background-color: #DBEAFE;
+      border-color: #93C5FD;
+    }
+
+    .portal-btn-secondary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .portal-btn-secondary .material-symbols-sharp {
+      font-size: 17px;
+      color: #2563EB;
+    }
+
+    .portal-btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 38px;
+      padding: 0.45rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #475569;
+      background-color: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .portal-btn-ghost:hover {
+      background-color: #F8FAFC;
+      border-color: #94A3B8;
+      color: #0F172A;
+    }
+
+    .portal-btn-ghost .material-symbols-sharp {
+      font-size: 17px;
+      color: #64748B;
+    }
+
+    /* State A: Verification Gate */
+    .portal-verify-card {
+      width: 100%;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .verify-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .verify-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background-color: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #0F52BA;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .verify-icon-box .material-symbols-sharp {
+      font-size: 22px;
+      color: #2563EB;
+    }
+
+    .verify-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.375rem;
+      padding: 0.25rem;
+      background-color: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      margin-bottom: 1.25rem;
+    }
+
+    .verify-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 40px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .verify-tab-btn .material-symbols-sharp {
+      font-size: 17px;
+      color: #64748B;
+    }
+
+    .verify-tab-btn[aria-selected="true"] {
+      background-color: #FFFFFF;
+      color: #0F52BA;
+      border-color: #E2E8F0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    .verify-tab-btn[aria-selected="true"] .material-symbols-sharp {
+      color: #2563EB;
+    }
+
+    .verify-callout {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.8rem 0.95rem;
+      border-radius: 8px;
+      background-color: #F5F9FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      margin-bottom: 1.15rem;
+    }
+
+    .verify-callout .material-symbols-sharp {
+      font-size: 18px;
+      color: #2563EB;
+      margin-top: 1px;
+    }
+
+    .verify-form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .verify-footer {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.8125rem;
+      color: #475569;
+    }
+
+    .verify-footer a {
+      color: #2563EB;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .verify-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* State B: Top Patient Identity & Session Bar */
+    .portal-session-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1.15rem 1.4rem;
+    }
+
+    .session-identity-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .session-name-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .session-patient-name {
+      font-size: 1.1875rem;
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .session-id-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.6rem;
+      background-color: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 6px;
+      color: #0F52BA;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .session-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8125rem;
+      color: #475569;
+    }
+
+    .session-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .session-meta-item .material-symbols-sharp {
+      font-size: 16px;
+      color: #64748B;
+    }
+
+    .session-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .portal-logout-form {
+      margin: 0;
+      display: inline-flex;
+    }
+
+    .portal-live-sync {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.38rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid #BBF7D0;
+      background-color: #F0FDF4;
+      color: #166534;
+      white-space: nowrap;
+    }
+
+    .portal-live-sync.is-syncing {
+      border-color: #BFDBFE;
+      background-color: #EFF6FF;
+      color: #0F52BA;
+    }
+
+    .portal-live-sync.is-warning {
+      border-color: #FDE68A;
+      background-color: #FFFBEB;
+      color: #92400E;
+    }
+
+    .portal-live-sync .live-sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #16A34A;
+      flex-shrink: 0;
+    }
+
+    .portal-live-sync.is-syncing .live-sync-dot {
+      background-color: #2563EB;
+    }
+
+    .portal-live-sync.is-warning .live-sync-dot {
+      background-color: #F59E0B;
+    }
+
+    /* Current Station Spotlight */
+    .portal-spotlight-card {
+      padding: 1.35rem 1.5rem;
+      border-left-width: 4px !important;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .portal-spotlight-card.spotlight-tone-info {
+      background-color: #F5F9FF;
+      border-color: #BFDBFE !important;
+      border-left-color: #2563EB !important;
+    }
+
+    .portal-spotlight-card.spotlight-tone-warning {
+      background-color: #FFFBEB;
+      border-color: #FDE68A !important;
+      border-left-color: #F59E0B !important;
+    }
+
+    .portal-spotlight-card.spotlight-tone-danger {
+      background-color: #FEF2F2;
+      border-color: #FECACA !important;
+      border-left-color: #DC2626 !important;
+    }
+
+    .portal-spotlight-card.spotlight-tone-success {
+      background-color: #F0FDF4;
+      border-color: #BBF7D0 !important;
+      border-left-color: #16A34A !important;
+    }
+
+    .spotlight-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .spotlight-station-ident {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .spotlight-icon-wrap {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #2563EB;
+    }
+
+    .spotlight-tone-warning .spotlight-icon-wrap {
+      color: #D97706;
+      border-color: #FDE68A;
+    }
+
+    .spotlight-tone-danger .spotlight-icon-wrap {
+      color: #DC2626;
+      border-color: #FECACA;
+    }
+
+    .spotlight-tone-success .spotlight-icon-wrap {
+      color: #16A34A;
+      border-color: #BBF7D0;
+    }
+
+    .spotlight-icon-wrap .material-symbols-sharp {
+      font-size: 22px;
+    }
+
+    .spotlight-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #475569;
+    }
+
+    .spotlight-station-name {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .spotlight-headline {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0F172A;
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    .spotlight-instruction {
+      font-size: 0.875rem;
+      color: #334155;
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .spotlight-lock-callout {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.65rem 0.85rem;
+      background-color: rgba(255, 255, 255, 0.85);
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .spotlight-lock-callout .material-symbols-sharp {
+      font-size: 17px;
+      color: #D97706;
+      margin-top: 1px;
+    }
+
+    .spotlight-footer-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem 1.25rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      font-size: 0.8125rem;
+      color: #475569;
+    }
+
+    .spotlight-meta-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .spotlight-meta-pair strong {
+      color: #0F172A;
+    }
+
+    /* Portal Status Pills (Isolated from main.css .badge !important overrides) */
+    .portal-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .portal-status-pill.tone-completed,
+    .portal-status-pill.tone-success {
+      background-color: #DCFCE7;
+      color: #166534;
+      border-color: #BBF7D0;
+    }
+
+    .portal-status-pill.tone-ready,
+    .portal-status-pill.tone-info {
+      background-color: #DBEAFE;
+      color: #1E40AF;
+      border-color: #BFDBFE;
+    }
+
+    .portal-status-pill.tone-sample_submitted {
+      background-color: #E0F2FE;
+      color: #0369A1;
+      border-color: #BAE6FD;
+    }
+
+    .portal-status-pill.tone-on_hold,
+    .portal-status-pill.tone-warning {
+      background-color: #FEF3C7;
+      color: #92400E;
+      border-color: #FDE68A;
+    }
+
+    .portal-status-pill.tone-danger {
+      background-color: #FEE2E2;
+      color: #991B1B;
+      border-color: #FECACA;
+    }
+
+    .portal-status-pill.tone-locked,
+    .portal-status-pill.tone-neutral {
+      background-color: #F1F5F9;
+      color: #475569;
+      border-color: #E2E8F0;
+    }
+
+    /* Progress Card */
+    .portal-progress-card {
+      padding: 1.15rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .progress-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .progress-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .progress-sub {
+      font-size: 0.8125rem;
+      color: #475569;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-percent-chip {
+      padding: 0.25rem 0.65rem;
+      background-color: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 6px;
+      color: #0F52BA;
+      font-size: 0.875rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .portal-progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: #E2E8F0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .portal-progress-fill {
+      height: 100%;
+      background-color: #2563EB;
+      border-radius: 6px;
+      transition: width 0.25s ease;
+    }
+
+    .portal-progress-fill.is-complete {
+      background-color: #16A34A;
+    }
+
+    /* 4 Accessible Sub-Tabs Navigation */
+    .portal-subtabs-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.375rem;
+      padding: 0.3rem;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .portal-subtab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .portal-subtab-btn .material-symbols-sharp {
+      font-size: 18px;
+      color: #64748B;
+    }
+
+    .portal-subtab-btn:hover:not([aria-selected="true"]) {
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    .portal-subtab-btn[aria-selected="true"] {
+      background-color: #EFF6FF;
+      color: #0F52BA;
+      border-color: #BFDBFE;
+    }
+
+    .portal-subtab-btn[aria-selected="true"] .material-symbols-sharp {
+      color: #2563EB;
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .portal-tabpanel[hidden] {
+      display: none !important;
+    }
+
+    /* Sub-Tab 1: Station Roadmap */
+    .roadmap-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.15rem;
+    }
+
+    .roadmap-filter-group {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .roadmap-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      background-color: #FFFFFF;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .roadmap-filter-pill:hover:not(.is-active) {
+      background-color: #F8FAFC;
+      border-color: #94A3B8;
+      color: #0F172A;
+    }
+
+    .roadmap-filter-pill.is-active {
+      background-color: #2563EB;
+      border-color: #2563EB;
+      color: #FFFFFF;
+    }
+
+    .roadmap-filter-count {
+      padding: 0.1rem 0.4rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background-color: #F1F5F9;
+      color: #334155;
+    }
+
+    .roadmap-filter-pill.is-active .roadmap-filter-count {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .roadmap-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .roadmap-step-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      padding: 1rem 1.1rem;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-left: 4px solid #CBD5E1;
+      border-radius: 8px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .roadmap-step-card.is-status-completed {
+      border-left-color: #16A34A;
+    }
+
+    .roadmap-step-card.is-status-ready {
+      border-left-color: #2563EB;
+      background-color: #F5F9FF;
+      border-color: #BFDBFE;
+    }
+
+    .roadmap-step-card.is-status-sample_submitted {
+      border-left-color: #0EA5E9;
+      background-color: #F0F9FF;
+      border-color: #BAE6FD;
+    }
+
+    .roadmap-step-card.is-status-on_hold {
+      border-left-color: #F59E0B;
+      background-color: #FFFBEB;
+      border-color: #FDE68A;
+    }
+
+    .roadmap-step-card.is-status-locked {
+      border-left-color: #CBD5E1;
+      background-color: #F8FAFC;
+    }
+
+    .step-node-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .step-node-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background-color: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .roadmap-step-card.is-status-completed .step-node-icon {
+      background-color: #DCFCE7;
+      border-color: #BBF7D0;
+      color: #16A34A;
+    }
+
+    .roadmap-step-card.is-status-ready .step-node-icon {
+      background-color: #DBEAFE;
+      border-color: #BFDBFE;
+      color: #2563EB;
+    }
+
+    .roadmap-step-card.is-status-sample_submitted .step-node-icon {
+      background-color: #E0F2FE;
+      border-color: #BAE6FD;
+      color: #0284C7;
+    }
+
+    .roadmap-step-card.is-status-on_hold .step-node-icon {
+      background-color: #FEF3C7;
+      border-color: #FDE68A;
+      color: #D97706;
+    }
+
+    .step-node-icon .material-symbols-sharp {
+      font-size: 20px;
+    }
+
+    .step-num-tag {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: #64748B;
+      font-variant-numeric: tabular-nums;
+      text-transform: uppercase;
+    }
+
+    .step-card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .step-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .step-title-block {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .step-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0F172A;
+      margin: 0;
+    }
+
+    .step-category-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.14rem 0.5rem;
+      border-radius: 6px;
+      background-color: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      color: #475569;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .step-badges-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .step-desc {
+      font-size: 0.8125rem;
+      color: #475569;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .step-lock-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+      padding: 0.48rem 0.65rem;
+      background-color: #FFFFFF;
+      border: 1px dashed #CBD5E1;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      color: #475569;
+      line-height: 1.4;
+    }
+
+    .step-lock-note .material-symbols-sharp {
+      font-size: 15px;
+      color: #64748B;
+      margin-top: 1px;
+    }
+
+    .step-remarks-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: #334155;
+      line-height: 1.4;
+    }
+
+    .step-remarks-note .material-symbols-sharp {
+      font-size: 16px;
+      color: #2563EB;
+      margin-top: 1px;
+    }
+
+    .step-meta-footer {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
+      font-size: 0.75rem;
+      color: #64748B;
+      padding-top: 0.35rem;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .step-meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .step-meta-chip .material-symbols-sharp {
+      font-size: 14px;
+    }
+
+    /* Sub-Tab 2: Digital Routing Pass */
+    .pass-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .pass-action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pass-capture-card {
+      background-color: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .pass-header-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid #0F52BA;
+    }
+
+    .pass-clinic-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .pass-clinic-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .pass-clinic-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0F172A;
+      margin: 0;
+    }
+
+    .pass-clinic-sub {
+      font-size: 0.78rem;
+      color: #0F52BA;
+      font-weight: 600;
+      margin: 0.1rem 0 0 0;
+    }
+
+    .pass-id-box {
+      text-align: right;
+    }
+
+    .pass-id-label {
+      display: block;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748B;
+    }
+
+    .pass-id-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0F52BA;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pass-identity-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .pass-qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.9rem;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .pass-qr-img {
+      width: 136px;
+      height: 136px;
+      object-fit: contain;
+      background-color: #FFFFFF;
+      padding: 6px;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+    }
+
+    .pass-qr-caption {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .pass-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem 1rem;
+    }
+
+    .pass-info-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .pass-info-cell.is-span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .pass-info-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #64748B;
+    }
+
+    .pass-info-val {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #0F172A;
+      word-break: break-word;
+    }
+
+    .pass-status-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+    }
+
+    .pass-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+    }
+
+    .pass-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+    }
+
+    .pass-table th {
+      background-color: #F8FAFC;
+      color: #334155;
+      font-weight: 600;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid #E2E8F0;
+      white-space: nowrap;
+    }
+
+    .pass-table td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid #F1F5F9;
+      color: #0F172A;
+      vertical-align: top;
+    }
+
+    .pass-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pass-empty-stamps {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      background-color: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 8px;
+      color: #475569;
+      font-size: 0.84rem;
+    }
+
+    /* Sub-Tab 3: Registration Details & Package */
+    .portal-section-block {
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      background-color: #FFFFFF;
+      padding: 1.25rem;
+    }
+
+    .portal-section-block + .portal-section-block {
+      margin-top: 1.15rem;
+    }
+
+    .portal-section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .portal-section-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background-color: #EFF6FF;
+      border: 1px solid #DBEAFE;
+      color: #0F52BA;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .portal-section-icon .material-symbols-sharp {
+      font-size: 19px;
+      color: #2563EB;
+    }
+
+    .portal-section-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #0F172A;
+      margin: 0;
+    }
+
+    .portal-section-desc {
+      font-size: 0.8rem;
+      color: #64748B;
+      margin: 0.15rem 0 0 0;
+    }
+
+    /* Live Package Summary Box (Matches register.html) */
+    .package-summary-box {
+      background-color: #F5F9FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+    }
+
+    .package-summary-box.is-empty {
+      background-color: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+    }
+
+    .package-summary-empty {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: #64748B;
+      font-size: 0.84rem;
+    }
+
+    .package-summary-active {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .package-summary-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .package-summary-kicker {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #0F52BA;
+      display: block;
+    }
+
+    .package-summary-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0F172A;
+      margin: 0.15rem 0 0 0;
+    }
+
+    .package-summary-metrics {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .package-count-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.28rem 0.6rem;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .package-price-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.3rem 0.7rem;
+      background-color: #0F52BA;
+      color: #FFFFFF;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .package-summary-desc {
+      font-size: 0.84rem;
+      color: #475569;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .package-stations-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.45rem;
+    }
+
+    .package-station-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .package-station-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.6rem;
+      background-color: #FFFFFF;
+      border: 1px solid #BFDBFE;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #0F52BA;
+    }
+
+    .package-station-badge .material-symbols-sharp {
+      font-size: 15px;
+      color: #2563EB;
+    }
+
+    .profile-lock-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.95rem 1.1rem;
+      background-color: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-left: 4px solid #F59E0B;
+      border-radius: 8px;
+      margin-bottom: 1.15rem;
+      font-size: 0.84rem;
+      color: #92400E;
+      line-height: 1.45;
+    }
+
+    .profile-lock-banner .material-symbols-sharp {
+      font-size: 20px;
+      color: #D97706;
+      margin-top: 1px;
+    }
+
+    .readonly-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem 1.15rem;
+    }
+
+    .readonly-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      padding: 0.55rem 0.75rem;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+    }
+
+    .readonly-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #64748B;
+    }
+
+    .readonly-value {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #0F172A;
+      word-break: break-word;
+    }
+
+    /* Sub-Tab 4: Medical Results & Data */
+    .med-modular-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.85rem 1rem;
+      background-color: #F5F9FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      color: #1E3A8A;
+      line-height: 1.45;
+      margin-bottom: 1.15rem;
+    }
+
+    .med-modular-note .material-symbols-sharp {
+      font-size: 19px;
+      color: #2563EB;
+      margin-top: 1px;
+    }
+
+    .med-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .med-kpi-card {
+      padding: 0.9rem 1rem;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .med-kpi-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748B;
+    }
+
+    .med-kpi-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .med-review-box {
+      padding: 1rem 1.1rem;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      background-color: #FFFFFF;
+      margin-bottom: 1.15rem;
+    }
+
+    .med-stations-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    .med-station-card {
+      padding: 0.95rem 1.05rem;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      background-color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .med-station-card.is-recorded {
+      border-color: #BBF7D0;
+      background-color: #FCFFFD;
+    }
+
+    .med-station-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .med-station-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .med-station-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background-color: #EFF6FF;
+      border: 1px solid #DBEAFE;
+      color: #2563EB;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .med-station-icon .material-symbols-sharp {
+      font-size: 18px;
+    }
+
+    .med-station-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1rem;
+      font-size: 0.78rem;
+      color: #475569;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    @media (min-width: 768px) {
+      .portal-grid-3 {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-
       }
 
+      .portal-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pass-identity-layout {
+        grid-template-columns: 180px 1fr;
+      }
+
+      .pass-status-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .med-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .med-stations-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 767px) {
+      .portal-card {
+        padding: 1.15rem;
+      }
+
+      .portal-header-card {
+        padding: 1rem 1.15rem;
+      }
+
+      .portal-subtabs-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 640px) {
+      .portal-mode-switcher,
+      .verify-tabs {
+        grid-template-columns: 1fr;
+      }
 
-      .form-control {
-
+      .portal-form-group .form-control.portal-input {
         font-size: 16px !important;
-
-        min-height: 44px;
-
+        min-height: 46px;
       }
 
-      .btn {
-
-        min-height: 44px;
-
+      .pass-info-grid {
+        grid-template-columns: 1fr;
       }
 
+      .pass-id-box {
+        text-align: left;
+      }
     }
 
-    .save-image-btn {
+    @media (max-width: 480px) {
+      .portal-subtabs-nav {
+        grid-template-columns: 1fr;
+      }
 
-      display: inline-flex;
-
-      align-items: center;
-
-      gap: 0.45rem;
-
-      padding: 0.5rem 0.95rem;
-
-      font-size: 0.8125rem;
-
-      font-weight: 700;
-
-      color: var(--primary-700);
-
-      background-color: var(--primary-50);
-
-      border: 1px solid var(--primary-300);
-
-      border-radius: var(--radius-sm);
-
-      cursor: pointer;
-
-      transition: all var(--transition-fast);
-
+      .med-kpi-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .save-image-btn:hover {
+    /* Clean Print Styles for Digital Routing Pass */
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        color: #0F172A !important;
+      }
 
-      background-color: var(--primary-100);
+      .no-print,
+      .global-flash-container,
+      .portal-header-card,
+      .portal-session-bar,
+      #currentStationSpotlight,
+      .portal-progress-card,
+      .portal-subtabs-nav,
+      #tab-roadmap,
+      #tab-profile,
+      #tab-medical-data,
+      .pass-action-bar {
+        display: none !important;
+      }
 
-      border-color: var(--primary-400);
+      .portal-shell {
+        max-width: 100% !important;
+        gap: 0 !important;
+      }
 
-      color: var(--primary-800);
+      #tab-pass {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
 
-      transform: translateY(-1px);
+      #tab-pass[hidden] {
+        display: block !important;
+      }
 
+      .pass-capture-card {
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        padding: 1rem !important;
+        break-inside: avoid;
+      }
     }
-
   </style>
-
 </head>
 
-
-
 <body>
-
-  <div style="width: 100%; max-width: 820px; margin: 0 auto;">
-
-
-
-    <!-- Flash Notifications -->
-
-    <div class="global-flash-container" id="globalFlashContainer" aria-live="polite">
-
-      {% with messages = get_flashed_messages(with_categories=true) %}
-
-      {% if messages %}
-
-      {% for category, message in messages %}
-
-      <div class="saas-toast {{ category }}" role="alert" data-category="{{ category }}">
-
-        <div class="saas-toast-content">
-
-          {% if category == 'success' %}
-
-          <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-
-          </svg>
-
-          {% elif category in ['danger', 'error'] %}
-
-          <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-
-          </svg>
-
-          {% elif category == 'warning' %}
-
-          <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-
-            <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
-
-          </svg>
-
-          {% else %}
-
-          <svg class="saas-toast-icon material-icon" viewBox="0 0 24 24" fill="currentColor">
-
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
-
-          </svg>
-
-          {% endif %}
-
-          <span class="saas-toast-text">{{ message }}</span>
-
-        </div>
-
-        <button type="button" class="saas-toast-close" onclick="dismissToast(this)" aria-label="Dismiss notification">
-
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-
-          </svg>
-
-        </button>
-
-        <div class="flash-progress-bar"></div>
-
-      </div>
-
-      {% endfor %}
-
-      {% endif %}
-
-      {% endwith %}
-
-    </div>
-
-    <script>
-
-      (function () {
-
-        window.dismissToast = function (el) {
-
-          if (!el) return;
-
-          var toast = el.closest ? el.closest('.saas-toast') : el;
-
-          if (!toast || toast.dataset.dismissing === 'true') return;
-
-          toast.dataset.dismissing = 'true';
-
-          toast.style.setProperty('animation', 'none', 'important');
-
-          toast.style.setProperty('transition', 'opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)', 'important');
-
-          toast.style.setProperty('opacity', '0', 'important');
-
-          toast.style.setProperty('transform', 'translateY(-16px) scale(0.95)', 'important');
-
-          toast.style.setProperty('pointer-events', 'none', 'important');
-
-          setTimeout(function () {
-
-            try { toast.remove(); } catch (e) {
-
-              if (toast.parentElement) toast.parentElement.removeChild(toast);
-
-            }
-
-          }, 260);
-
-        };
-
-
-
-        function scheduleDismiss() {
-
-          document.querySelectorAll('.saas-toast').forEach(function (toast) {
-
-            if (toast.dataset.autoDismissSet) return;
-
-            toast.dataset.autoDismissSet = 'true';
-
-            var timer = setTimeout(function () {
-
-              window.dismissToast(toast);
-
-            }, 3500);
-
-            var maxTimer = setTimeout(function () {
-
-              window.dismissToast(toast);
-
-            }, 6500);
-
-            toast.addEventListener('click', function () {
-
-              clearTimeout(timer);
-
-              clearTimeout(maxTimer);
-
-              window.dismissToast(toast);
-
-            });
-
-            toast.addEventListener('mouseenter', function () {
-
-              clearTimeout(timer);
-
-            });
-
-            toast.addEventListener('mouseleave', function () {
-
-              if (toast.dataset.dismissing !== 'true') {
-
-                timer = setTimeout(function () {
-
-                  window.dismissToast(toast);
-
-                }, 1000);
-
-              }
-
-            });
-
-          });
-
-        }
-
-
-
-        if (document.readyState === 'loading') {
-
-          document.addEventListener('DOMContentLoaded', scheduleDismiss);
-
-        } else {
-
-          scheduleDismiss();
-
-        }
-
-        scheduleDismiss();
-
-      })();
-
-    </script>
-
-
-
-    {% if not is_verified or not patient %}
-
-      <!-- Secure Patient Verification Gate -->
-
-      <div class="track-verify-card">
-
-        <div style="text-align: center; margin-bottom: 1.5rem;">
-
-          <img src="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}" alt="IHSC Logo" class="track-logo" style="width: 76px; height: 76px; margin-bottom: 0.75rem; object-fit: contain;">
-
-          <h2 style="font-size: 1.35rem; font-weight: 800; margin: 0 0 0.35rem 0;">Verify Patient Identity</h2>
-
-          <p style="font-size: 0.85rem; color: var(--slate-500); margin: 0;">To protect patient confidentiality, please confirm your identity to view examination milestones.</p>
-
-        </div>
-
-
-
-        <form method="POST" action="{{ url_for('portal.track_patient') }}">
-
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-          <div class="form-group" style="margin-bottom: 1.15rem;">
-
-            <label class="form-label">Patient ID Number</label>
-
-            <input type="text" name="patient_number" class="form-control" value="{{ target_patient_number or '' }}" placeholder="e.g. IHSC-2026-0001" required>
-
-          </div>
-
-
-
-          <div class="form-group" style="margin-bottom: 1.15rem;">
-
-            <label class="form-label">Date of Birth</label>
-
-            <input type="date" name="dob" class="form-control" required>
-
-          </div>
-
-
-
-          <div class="form-group" style="margin-bottom: 1.5rem;">
-
-            <label class="form-label">Passport Number (if registered)</label>
-
-            <input type="text" name="passport" class="form-control" placeholder="Enter your registered passport number">
-
-            <small style="color: var(--slate-500); font-size: 0.75rem;">Leave empty if you registered without a passport.</small>
-
-          </div>
-
-
-
-          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem;">Verify & View Tracking Status</button>
-
-        </form>
-
-
-
-        <div style="text-align: center; margin-top: 1.25rem;">
-
-          <a href="{{ url_for('portal.register') }}" style="font-size: 0.82rem; color: var(--primary-600); text-decoration: none;">&larr; Back to Patient Registration</a>
-
-        </div>
-
-      </div>
-
-
-
-    {% else %}
-
-      <!-- Action Bar for Tracker -->
-
-      <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
-
-        <button type="button" id="btnSaveTrackerImage" class="save-image-btn" onclick="saveTrackerAsImage()">
-
-          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-
-          </svg>
-
-          <span id="saveBtnText">Save as Image</span>
-
-        </button>
-
-      </div>
-
-
-
-      <!-- Printable / Capturable Tracker Container -->
-
-      <div id="patientTrackerCaptureArea" style="background: transparent; border-radius: var(--radius-md);">
-
-
-
-        {% if patient.payment_status not in ['Paid', 'Billed to Company', 'Company Covered', 'Waived'] %}
-
-        <!-- Payment Hold Banner (Flowchart: Unpaid status / hold exam route) -->
-
-        <div style="background-color: #fffbeb; border: 1.5px solid #fde68a; border-left: 4px solid #f59e0b; border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: flex-start; gap: 0.75rem;">
-
-          <svg width="22" height="22" fill="none" stroke="#d97706" viewBox="0 0 24 24" stroke-width="2" style="flex-shrink: 0; margin-top: 0.15rem;">
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-
-          </svg>
-
-          <div>
-
-            <h4 style="margin: 0 0 0.25rem 0; font-size: 0.95rem; font-weight: 700; color: #92400e;">Payment Pending &mdash; Examination Route On Hold</h4>
-
-            <p style="margin: 0; font-size: 0.825rem; color: #b45309; line-height: 1.45;">
-
-              Your examination route is currently held pending billing confirmation. Please proceed to the clinic Cashier counter to settle payment or verify corporate account coverage.
-
-            </p>
-
-          </div>
-
-        </div>
-
+  <!-- Flash Notification Stack -->
+  <div class="global-flash-container" id="globalFlashContainer" aria-live="polite">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="saas-toast {{ category }}" role="alert" data-category="{{ category }}">
+      <div class="saas-toast-content">
+        {% if category == 'success' %}
+        <span class="material-symbols-sharp saas-toast-icon">check_circle</span>
+        {% elif category in ['danger', 'error'] %}
+        <span class="material-symbols-sharp saas-toast-icon">error</span>
+        {% elif category == 'warning' %}
+        <span class="material-symbols-sharp saas-toast-icon">warning</span>
         {% else %}
-
-        <!-- Active Route Banner (Flowchart: Activate route in patient portal) -->
-
-        <div style="background-color: #f0fdf4; border: 1.5px solid #bbf7d0; border-left: 4px solid #16a34a; border-radius: var(--radius-md); padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
-
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-
-            <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #16a34a;"></span>
-
-            <span style="font-weight: 700; font-size: 0.875rem; color: #166534;">Active Examination Route</span>
-
-          </div>
-
-          <span style="font-size: 0.8rem; font-weight: 600; color: #15803d;">
-
-            Payment: {% if patient.payment_status == 'Billed to Company' %}Corporate Billed ({{ patient.agency_name }}){% else %}Paid & Cleared{% endif %}
-
-          </span>
-
-        </div>
-
+        <span class="material-symbols-sharp saas-toast-icon">info</span>
         {% endif %}
-
-
-
-        <!-- Patient Profile Banner (Only visible after verified) -->
-
-        <div class="card" style="margin-bottom: 1.5rem;">
-
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
-
-            <div>
-
-              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
-
-                
-
-                
-
-              </div>
-
-              <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--slate-900); margin: 0 0 0.25rem 0; letter-spacing: -0.02em;">
-
-                {{ patient.last_name | upper }}, {{ patient.first_name | upper }} {{ patient.middle_name or '' }}
-
-              </h2>
-
-              <p style="font-size: 0.8125rem; color: var(--slate-500); margin: 0;">
-
-                Patient ID: <code class="font-mono" style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none;">{{ patient.patient_number }}</code>
-
-              </p>
-
-            </div>
-
-            <div>
-
-              
-
-            </div>
-
-          </div>
-
-        </div>
-
-
-
-        <!-- Assigned Medical Package Details -->
-
-        <div class="card" style="margin-bottom: var(--space-5);">
-
-          <div class="card-header" style="padding-bottom: 0.5rem; margin-bottom: 0.75rem;">
-
-            <h3 class="card-title" style="font-size: 0.95rem;">Assigned Medical Details</h3>
-
-          </div>
-
-          <div class="track-meta-grid">
-
-            <div><span style="color: var(--slate-500); display: block;">Recruitment Agency</span><strong>{{ patient.agency_name }}</strong></div>
-
-            <div><span style="color: var(--slate-500); display: block;">Destination Country</span><strong>{{ patient.destination_country }}</strong></div>
-
-            <div><span style="color: var(--slate-500); display: block;">Medical Package</span><strong>{{ patient.package_name }}</strong></div>
-
-          </div>
-
-        </div>
-
-
-
-        <!-- Station Clearance Stream Card -->
-
-        <div class="card">
-
-          <div class="card-header">
-
-            <div class="card-header-title-group">
-
-              <h3 class="card-title">Real-time Station Clearance Progress</h3>
-
-            </div>
-
-          </div>
-
-
-
-          {% if clearance_history %}
-
-          <div class="table-wrapper">
-
-            <table class="table">
-
-              <thead>
-
-                <tr>
-
-                  <th>Station</th>
-
-                  <th>Status</th>
-
-                  <th>Validated By</th>
-
-                  <th>Timestamp</th>
-
-                </tr>
-
-              </thead>
-
-              <tbody>
-
-                {% for c in clearance_history %}
-
-                <tr>
-
-                  <td><strong>{{ c.station_name }}</strong></td>
-
-                  <td><span class="badge badge-completed">{{ c.status }}</span></td>
-
-                  <td>{{ c.validator_name or 'Station Staff' }}</td>
-
-                  <td><code class="font-mono" style="font-size: 0.75rem; color: var(--slate-500);">{{ c.validated_at }}</code></td>
-
-                </tr>
-
-                {% endfor %}
-
-              </tbody>
-
-            </table>
-
-          </div>
-
-          {% else %}
-
-          <div style="text-align: center; padding: var(--space-8) var(--space-4); background-color: var(--slate-50); border-radius: var(--radius-lg); border: 1px dashed var(--border-color);">
-
-            <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #2563eb; margin-bottom: var(--space-3);">
-
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-
-            </svg>
-
-            <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--slate-800);">Awaiting Reception Queue Handoff</h4>
-
-            <p style="font-size: 0.8125rem; color: var(--slate-500); max-width: 440px; margin: 0.25rem auto 0 auto;">
-
-              Your registration is active. Please present your Patient ID <code class="font-mono" style="font-weight: 700;">{{ patient.patient_number }}</code> to Reception.
-
-            </p>
-
-          </div>
-
-          {% endif %}
-
-        </div>
-
+        <span class="saas-toast-text">{{ message }}</span>
       </div>
-
+      <button type="button" class="saas-toast-close" onclick="dismissToast(this)" aria-label="Dismiss notification">
+        <span class="material-symbols-sharp saas-toast-close-icon" style="font-size: 16px;">close</span>
+      </button>
+      <div class="flash-progress-bar"></div>
+    </div>
+    {% endfor %}
     {% endif %}
-
+    {% endwith %}
   </div>
 
-  <script src="{{ url_for('static', filename='js/html2canvas.min.js') }}"></script>
-
-  <script src="{{ url_for('static', filename='js/main.js') }}?v=2.4"></script>
-
   <script>
+    (function () {
+      window.dismissToast = function (el) {
+        if (!el) return;
+        var toast = el.closest ? el.closest('.saas-toast') : el;
+        if (!toast || toast.dataset.dismissing === 'true') return;
+        toast.dataset.dismissing = 'true';
+        toast.style.setProperty('animation', 'none', 'important');
+        toast.style.setProperty('transition', 'opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)', 'important');
+        toast.style.setProperty('opacity', '0', 'important');
+        toast.style.setProperty('transform', 'translateY(-16px) scale(0.95)', 'important');
+        toast.style.setProperty('pointer-events', 'none', 'important');
+        setTimeout(function () {
+          try { toast.remove(); } catch (e) {
+            if (toast.parentElement) toast.parentElement.removeChild(toast);
+          }
+        }, 260);
+      };
 
-    function saveTrackerAsImage() {
+      function scheduleDismiss() {
+        document.querySelectorAll('.saas-toast').forEach(function (toast) {
+          if (toast.dataset.autoDismissSet) return;
+          toast.dataset.autoDismissSet = 'true';
+          var timer = setTimeout(function () {
+            window.dismissToast(toast);
+          }, 3500);
+          var maxTimer = setTimeout(function () {
+            window.dismissToast(toast);
+          }, 6500);
+          toast.addEventListener('click', function () {
+            clearTimeout(timer);
+            clearTimeout(maxTimer);
+            window.dismissToast(toast);
+          });
+          toast.addEventListener('mouseenter', function () {
+            clearTimeout(timer);
+          });
+          toast.addEventListener('mouseleave', function () {
+            if (toast.dataset.dismissing !== 'true') {
+              timer = setTimeout(function () {
+                window.dismissToast(toast);
+              }, 1000);
+            }
+          });
+        });
+      }
 
-      var captureArea = document.getElementById('patientTrackerCaptureArea');
-
-      var btn = document.getElementById('btnSaveTrackerImage');
-
-      var btnText = document.getElementById('saveBtnText');
-
-      if (!captureArea) return;
-
-
-
-      var originalText = btnText.textContent;
-
-      btn.disabled = true;
-
-      btnText.textContent = "Generating Image...";
-
-
-
-      html2canvas(captureArea, {
-
-        scale: 2,
-
-        useCORS: true,
-
-        backgroundColor: '#F8FAFC',
-
-        logging: false
-
-      }).then(function(canvas) {
-
-        var link = document.createElement('a');
-
-        var patientId = "{{ patient.patient_number if patient else 'TRACKER' }}".replace(/[^a-zA-Z0-9_-]/g, '_');
-
-        link.download = "IHSC_Tracker_" + patientId + ".png";
-
-        link.href = canvas.toDataURL('image/png');
-
-        document.body.appendChild(link);
-
-        link.click();
-
-        document.body.removeChild(link);
-
-
-
-        btn.disabled = false;
-
-        btnText.textContent = originalText;
-
-      }).catch(function(err) {
-
-        console.error("Error capturing tracker details:", err);
-
-        alert("Could not generate image. Please try again.");
-
-        btn.disabled = false;
-
-        btnText.textContent = originalText;
-
-      });
-
-    }
-
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', scheduleDismiss);
+      } else {
+        scheduleDismiss();
+      }
+    })();
   </script>
 
+  <main class="portal-shell">
+    <!-- Unified Portal Header -->
+    <header class="portal-header-card no-print">
+      <div class="portal-brand-row">
+        <div class="portal-brand-identity">
+          <img src="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}"
+               alt="IHSC Logo"
+               class="portal-brand-logo"
+               width="48"
+               height="48"
+               data-fallback="{{ url_for('static', filename='images/ihsc_logo.png') }}"
+               onerror="this.onerror=null; this.src=this.dataset.fallback;">
+          <div class="portal-brand-copy">
+            <span class="portal-brand-eyebrow">IHSC Patient Portal</span>
+            <h1 class="portal-brand-title">International Health Screening Corporation</h1>
+            <p class="portal-brand-subtitle">Pre-Employment Medical Examination (PEME) Online Self-Registration &amp; Station Tracker</p>
+          </div>
+        </div>
+        <a href="{{ url_for('auth.login') }}" class="portal-staff-link">
+          <span class="material-symbols-sharp">lock</span>
+          <span>Staff Login</span>
+        </a>
+      </div>
+
+      {% set active_patient_id = verified_patient_number or session.get('portal_verified_patient') or (patient.patient_number if is_verified and patient else None) %}
+      <nav class="portal-mode-switcher" aria-label="Patient Portal Navigation">
+        <a href="{{ url_for('portal.register') }}" class="portal-mode-tab">
+          <span class="material-symbols-sharp">person_add</span>
+          <span>New Patient Registration</span>
+        </a>
+        <a href="{{ url_for('portal.track_patient') }}" class="portal-mode-tab is-active" aria-current="page">
+          <span class="material-symbols-sharp filled">fact_check</span>
+          <span>My Exam &amp; Station Tracker</span>
+          {% if active_patient_id %}
+          <span class="portal-session-badge" title="Verified Patient Session">
+            <span class="material-symbols-sharp filled" style="font-size: 13px;">verified_user</span>
+            <span>{{ active_patient_id }}</span>
+          </span>
+          {% endif %}
+        </a>
+      </nav>
+    </header>
+
+    {% if not is_verified or not patient %}
+    <!-- ================================================================== -->
+    <!-- STATE A: Dual-Mode Identity Verification Gate                      -->
+    <!-- ================================================================== -->
+    {% set active_lookup_mode = (lookup_mode if lookup_mode is defined and lookup_mode else request.form.get('lookup_mode', 'id')) | lower %}
+    {% set prefill_patient_number = target_patient_number or (request.form.get('patient_number', '') if active_lookup_mode != 'name' else '') %}
+
+    <section class="portal-card portal-verify-card" aria-labelledby="verifyGateTitle">
+      <div class="verify-header">
+        <div class="verify-icon-box" aria-hidden="true">
+          <span class="material-symbols-sharp">verified_user</span>
+        </div>
+        <div>
+          <h2 id="verifyGateTitle" class="portal-card-title">Verify Patient Identity</h2>
+          <p class="portal-card-subtitle">
+            To protect patient confidentiality, verify your identity to view your real-time station roadmap, digital QR routing pass, and registration details.
+          </p>
+        </div>
+      </div>
+
+      {% if needs_verification and target_patient_number %}
+      <div class="verify-callout" role="status">
+        <span class="material-symbols-sharp" aria-hidden="true">info</span>
+        <div>
+          Confirm the Date of Birth (and Passport Number, if registered) linked to Patient ID <strong>{{ target_patient_number }}</strong> to unlock your tracker.
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="verify-tabs" role="tablist" aria-label="Identity Lookup Modes">
+        <button type="button"
+                id="lookupTabId"
+                class="verify-tab-btn"
+                role="tab"
+                aria-controls="lookupPanelId"
+                aria-selected="{{ 'true' if active_lookup_mode != 'name' else 'false' }}"
+                data-lookup-mode="id">
+          <span class="material-symbols-sharp" aria-hidden="true">badge</span>
+          <span>Verify by Patient ID</span>
+        </button>
+        <button type="button"
+                id="lookupTabName"
+                class="verify-tab-btn"
+                role="tab"
+                aria-controls="lookupPanelName"
+                aria-selected="{{ 'true' if active_lookup_mode == 'name' else 'false' }}"
+                data-lookup-mode="name">
+          <span class="material-symbols-sharp" aria-hidden="true">person_search</span>
+          <span>Forgot ID? Look Up by Name / Passport</span>
+        </button>
+      </div>
+
+      <!-- Tab Panel 1: Lookup by Patient ID -->
+      <div id="lookupPanelId"
+           role="tabpanel"
+           aria-labelledby="lookupTabId"
+           {% if active_lookup_mode == 'name' %}hidden{% endif %}>
+        <form method="POST" action="{{ url_for('portal.track_patient') }}" class="verify-form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="lookup_mode" value="id">
+
+          <div class="portal-form-group">
+            <label for="verify_patient_number">Patient ID Number <span class="req-asterisk">*</span></label>
+            <input type="text"
+                   id="verify_patient_number"
+                   name="patient_number"
+                   class="form-control portal-input font-mono"
+                   value="{{ prefill_patient_number }}"
+                   placeholder="e.g. IHSC-2026-0001"
+                   autocomplete="off"
+                   required>
+          </div>
+
+          <div class="portal-grid-2">
+            <div class="portal-form-group">
+              <label for="verify_id_dob">Date of Birth <span class="req-asterisk">*</span></label>
+              <input type="date"
+                     id="verify_id_dob"
+                     name="dob"
+                     class="form-control portal-input"
+                     value="{{ request.form.get('dob', '') if active_lookup_mode != 'name' else '' }}"
+                     autocomplete="bday"
+                     required>
+            </div>
+            <div class="portal-form-group">
+              <label for="verify_id_passport">Passport Number (if registered)</label>
+              <input type="text"
+                     id="verify_id_passport"
+                     name="passport"
+                     class="form-control portal-input"
+                     value="{{ request.form.get('passport', '') if active_lookup_mode != 'name' else '' }}"
+                     placeholder="Optional — enter if registered">
+            </div>
+          </div>
+          <span class="portal-field-hint">Leave Passport Number empty if you self-registered without one.</span>
+
+          <button type="submit" class="portal-btn-primary">
+            <span class="material-symbols-sharp">lock_open</span>
+            <span>Verify &amp; View Tracking Status</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Tab Panel 2: Forgot ID? Look Up by Name / Passport -->
+      <div id="lookupPanelName"
+           role="tabpanel"
+           aria-labelledby="lookupTabName"
+           {% if active_lookup_mode != 'name' %}hidden{% endif %}>
+        <form method="POST" action="{{ url_for('portal.track_patient') }}" class="verify-form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="lookup_mode" value="name">
+
+          <div class="verify-callout" style="margin-bottom: 0.25rem;">
+            <span class="material-symbols-sharp" aria-hidden="true">help</span>
+            <div>
+              Enter your <strong>Date of Birth</strong> along with your <strong>First &amp; Last Name</strong> or your registered <strong>Passport Number</strong>.
+            </div>
+          </div>
+
+          <div class="portal-grid-2">
+            <div class="portal-form-group">
+              <label for="lookup_last_name">Last Name</label>
+              <input type="text"
+                     id="lookup_last_name"
+                     name="last_name"
+                     class="form-control portal-input"
+                     value="{{ request.form.get('last_name', '') if active_lookup_mode == 'name' else '' }}"
+                     placeholder="Surname"
+                     autocomplete="family-name">
+            </div>
+            <div class="portal-form-group">
+              <label for="lookup_first_name">First Name</label>
+              <input type="text"
+                     id="lookup_first_name"
+                     name="first_name"
+                     class="form-control portal-input"
+                     value="{{ request.form.get('first_name', '') if active_lookup_mode == 'name' else '' }}"
+                     placeholder="Given Name"
+                     autocomplete="given-name">
+            </div>
+          </div>
+
+          <div class="portal-grid-2">
+            <div class="portal-form-group">
+              <label for="lookup_dob">Date of Birth <span class="req-asterisk">*</span></label>
+              <input type="date"
+                     id="lookup_dob"
+                     name="dob"
+                     class="form-control portal-input"
+                     value="{{ request.form.get('dob', '') if active_lookup_mode == 'name' else '' }}"
+                     autocomplete="bday"
+                     required>
+            </div>
+            <div class="portal-form-group">
+              <label for="lookup_passport">Passport Number (optional if full name entered)</label>
+              <input type="text"
+                     id="lookup_passport"
+                     name="passport"
+                     class="form-control portal-input"
+                     value="{{ request.form.get('passport', '') if active_lookup_mode == 'name' else '' }}"
+                     placeholder="e.g. P1234567B">
+            </div>
+          </div>
+
+          <button type="submit" class="portal-btn-primary">
+            <span class="material-symbols-sharp">search</span>
+            <span>Find My Record &amp; Open Tracker</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="verify-footer">
+        <span>Not registered yet? <a href="{{ url_for('portal.register') }}">Complete New Patient Registration</a></span>
+        {% if verified_patient_number %}
+        <a href="{{ url_for('portal.track_patient', patient_number=verified_patient_number) }}">
+          Resume session ({{ verified_patient_number }}) &rarr;
+        </a>
+        {% endif %}
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        var tabButtons = document.querySelectorAll('.verify-tab-btn[data-lookup-mode]');
+        var panelId = document.getElementById('lookupPanelId');
+        var panelName = document.getElementById('lookupPanelName');
+
+        function activateLookupTab(mode) {
+          var isName = (mode === 'name');
+          tabButtons.forEach(function (btn) {
+            var active = (btn.getAttribute('data-lookup-mode') === (isName ? 'name' : 'id'));
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          if (panelId) panelId.hidden = isName;
+          if (panelName) panelName.hidden = !isName;
+        }
+
+        tabButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activateLookupTab(btn.getAttribute('data-lookup-mode'));
+          });
+          btn.addEventListener('keydown', function (ev) {
+            if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+              ev.preventDefault();
+              var nextMode = btn.getAttribute('data-lookup-mode') === 'id' ? 'name' : 'id';
+              activateLookupTab(nextMode);
+              var targetBtn = document.querySelector('.verify-tab-btn[data-lookup-mode="' + nextMode + '"]');
+              if (targetBtn) targetBtn.focus();
+            }
+          });
+        });
+
+        var todayStr = new Date().toISOString().split('T')[0];
+        ['verify_id_dob', 'lookup_dob'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && !el.getAttribute('max')) el.setAttribute('max', todayStr);
+        });
+      })();
+    </script>
+
+    {% else %}
+    <!-- ================================================================== -->
+    <!-- STATE B: Verified Patient Tracker Workspace                        -->
+    <!-- ================================================================== -->
+    {% set cs = roadmap.current_station %}
+    {% set prog = roadmap.progress %}
+    {% set med = roadmap.medical_data_summary %}
+
+    <!-- Top Patient Identity & Session Bar -->
+    <section class="portal-card portal-session-bar no-print" aria-label="Verified Patient Session">
+      <div class="session-identity-group">
+        <div class="session-name-row">
+          <h2 class="session-patient-name">
+            {{ patient.last_name | upper }}, {{ patient.first_name | upper }}{% if patient.middle_name %} {{ patient.middle_name | upper }}{% endif %}
+          </h2>
+          <span class="session-id-chip font-mono" id="sessionPatientNumber">{{ patient.patient_number }}</span>
+        </div>
+        <div class="session-meta-row">
+          <span class="session-meta-item">
+            <span class="material-symbols-sharp" aria-hidden="true">business</span>
+            <span>Agency: <strong>{{ patient.agency_name }}</strong></span>
+          </span>
+          <span class="session-meta-item">
+            <span class="material-symbols-sharp" aria-hidden="true">medical_services</span>
+            <span>Package: <strong id="sessionPackageName">{{ patient.package_name }}</strong></span>
+          </span>
+          <span class="session-meta-item">
+            <span class="material-symbols-sharp" aria-hidden="true">sync_alt</span>
+            <span>Workflow: <strong id="sessionWorkflowStatus">{{ roadmap.workflow_status }}</strong></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="session-actions-group">
+        <div id="liveSyncStatus" class="portal-live-sync" aria-live="polite">
+          <span class="live-sync-dot" aria-hidden="true"></span>
+          <span id="liveSyncText">Live sync active</span>
+        </div>
+
+        <button type="button" id="btnManualRefresh" class="portal-btn-secondary" onclick="pollPatientStatus(true)">
+          <span class="material-symbols-sharp" aria-hidden="true">refresh</span>
+          <span>Refresh</span>
+        </button>
+
+        <form method="POST" action="{{ url_for('portal.logout_portal') }}" class="portal-logout-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="portal-btn-ghost">
+            <span class="material-symbols-sharp" aria-hidden="true">logout</span>
+            <span>Switch Patient / Exit</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Current Station Spotlight -->
+    {% set spotlight_tone = (cs.banner_tone if cs and cs.banner_tone in ['info', 'warning', 'danger', 'success'] else 'info') %}
+    <section id="currentStationSpotlight"
+             class="portal-card portal-spotlight-card spotlight-tone-{{ spotlight_tone }} no-print"
+             data-banner-tone="{{ spotlight_tone }}"
+             aria-live="polite">
+      <div class="spotlight-top">
+        <div class="spotlight-station-ident">
+          <div class="spotlight-icon-wrap" aria-hidden="true">
+            <span id="spotlightIcon" class="material-symbols-sharp">{{ cs.icon if cs and cs.icon else 'directions_walk' }}</span>
+          </div>
+          <div>
+            <div class="spotlight-kicker-row">
+              <span id="spotlightStepTag">
+                {% if cs and cs.station_code == 'COMPLETED' %}
+                  All Examinations Complete
+                {% elif cs and cs.step_number %}
+                  Step {{ cs.step_number }}
+                {% else %}
+                  Current Station
+                {% endif %}
+              </span>
+              <span>&bull;</span>
+              <span id="spotlightStationName" class="spotlight-station-name">{{ cs.station_name if cs else 'Reception & Intake' }}</span>
+            </div>
+          </div>
+        </div>
+        <span id="spotlightBadge" class="portal-status-pill tone-{{ spotlight_tone }}">
+          {{ cs.badge_label if cs else 'Active' }}
+        </span>
+      </div>
+
+      <div>
+        <h3 id="spotlightHeadline" class="spotlight-headline">{{ cs.headline if cs else 'Examination Route Active' }}</h3>
+        <p id="spotlightInstruction" class="spotlight-instruction">{{ cs.instruction if cs else 'Present your Patient ID or QR pass to clinic staff.' }}</p>
+      </div>
+
+      <div id="spotlightLockWrap" class="spotlight-lock-callout {% if not (cs and cs.lock_reason) %}is-hidden{% endif %}">
+        <span class="material-symbols-sharp" aria-hidden="true">lock</span>
+        <span id="spotlightLockReason">{{ cs.lock_reason if cs and cs.lock_reason else '' }}</span>
+      </div>
+
+      <div class="spotlight-footer-meta">
+        <span class="spotlight-meta-pair">
+          <span>Payment Status:</span>
+          <strong id="spotlightPaymentStatus">{{ patient.payment_status or 'Pending' }}</strong>
+        </span>
+        <span class="spotlight-meta-pair">
+          <span>Payer Type:</span>
+          <strong id="spotlightPayerType">{{ patient.payer_type or 'Patient' }}</strong>
+        </span>
+        <span class="spotlight-meta-pair">
+          <span>Workflow Status:</span>
+          <strong id="spotlightWorkflowStatus">{{ roadmap.workflow_status }}</strong>
+        </span>
+      </div>
+    </section>
+
+    <!-- Progress Card -->
+    <section class="portal-card portal-progress-card no-print" aria-label="Station Completion Progress">
+      <div class="progress-header-row">
+        <div class="progress-title-group">
+          <span class="progress-label">Examination Station Progress</span>
+          <span class="progress-sub">
+            <strong id="progressCompletedCount">{{ prog.completed_count }}</strong> of
+            <strong id="progressTotalCount">{{ prog.total_count }}</strong> stations completed
+          </span>
+        </div>
+        <span id="progressPercentText" class="progress-percent-chip">{{ prog.percent }}%</span>
+      </div>
+      <div id="progressBarTrack"
+           class="portal-progress-track"
+           role="progressbar"
+           aria-valuemin="0"
+           aria-valuemax="100"
+           aria-valuenow="{{ prog.percent }}"
+           aria-label="Examination Station Progress">
+        <div id="progressBarFill"
+             class="portal-progress-fill {% if prog.percent == 100 %}is-complete{% endif %}"
+             style="width: {{ prog.percent }}%;"></div>
+      </div>
+    </section>
+
+    <!-- 4 Accessible Sub-Tabs Navigation -->
+    <nav class="portal-subtabs-nav no-print" role="tablist" aria-label="Tracker Workspace Sections">
+      <button type="button"
+              id="subtabBtn-roadmap"
+              class="portal-subtab-btn"
+              role="tab"
+              aria-controls="tab-roadmap"
+              aria-selected="true"
+              data-tab-target="tab-roadmap">
+        <span class="material-symbols-sharp" aria-hidden="true">route</span>
+        <span>Station Roadmap</span>
+      </button>
+      <button type="button"
+              id="subtabBtn-pass"
+              class="portal-subtab-btn"
+              role="tab"
+              aria-controls="tab-pass"
+              aria-selected="false"
+              data-tab-target="tab-pass">
+        <span class="material-symbols-sharp" aria-hidden="true">qr_code_2</span>
+        <span>Digital Routing Pass</span>
+      </button>
+      <button type="button"
+              id="subtabBtn-profile"
+              class="portal-subtab-btn"
+              role="tab"
+              aria-controls="tab-profile"
+              aria-selected="false"
+              data-tab-target="tab-profile">
+        <span class="material-symbols-sharp" aria-hidden="true">badge</span>
+        <span>Registration Details &amp; Package</span>
+      </button>
+      <button type="button"
+              id="subtabBtn-medical-data"
+              class="portal-subtab-btn"
+              role="tab"
+              aria-controls="tab-medical-data"
+              aria-selected="false"
+              data-tab-target="tab-medical-data">
+        <span class="material-symbols-sharp" aria-hidden="true">clinical_notes</span>
+        <span>Medical Results &amp; Data</span>
+      </button>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- Sub-Tab 1: Station Roadmap                                         -->
+    <!-- ================================================================== -->
+    <section id="tab-roadmap"
+             class="portal-card portal-tabpanel"
+             role="tabpanel"
+             aria-labelledby="subtabBtn-roadmap">
+      <div class="roadmap-toolbar">
+        <div>
+          <h3 class="portal-card-title">Station-by-Station Roadmap</h3>
+          <p class="portal-card-subtitle">Follow each required station in sequence. Completed and pending statuses refresh automatically.</p>
+        </div>
+        <div class="roadmap-filter-group" role="group" aria-label="Filter Roadmap Stations">
+          <button type="button" class="roadmap-filter-pill is-active" data-roadmap-filter="all">
+            <span>All</span>
+            <span id="filterCountAll" class="roadmap-filter-count">{{ roadmap.steps | length }}</span>
+          </button>
+          <button type="button" class="roadmap-filter-pill" data-roadmap-filter="pending">
+            <span>Pending / Next</span>
+            <span id="filterCountPending" class="roadmap-filter-count">{{ roadmap.steps | rejectattr('status', 'equalto', 'completed') | list | length }}</span>
+          </button>
+          <button type="button" class="roadmap-filter-pill" data-roadmap-filter="completed">
+            <span>Completed</span>
+            <span id="filterCountCompleted" class="roadmap-filter-count">{{ roadmap.steps | selectattr('status', 'equalto', 'completed') | list | length }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="roadmapStepsList" class="roadmap-steps-list">
+        {% for step in roadmap.steps %}
+        {% set st_status = step.status if step.status in ['completed', 'sample_submitted', 'ready', 'on_hold', 'locked'] else 'locked' %}
+        <article class="roadmap-step-card is-status-{{ st_status }}"
+                 data-step-status="{{ st_status }}"
+                 data-station-code="{{ step.station_code }}">
+          <div class="step-node-rail">
+            <div class="step-node-icon" aria-hidden="true">
+              <span class="material-symbols-sharp">{{ step.icon or 'medical_services' }}</span>
+            </div>
+            <span class="step-num-tag">Step {{ step.step_number }}</span>
+          </div>
+
+          <div class="step-card-body">
+            <div class="step-card-top">
+              <div class="step-title-block">
+                <h4 class="step-title">{{ step.station_name }}</h4>
+                <span class="step-category-chip">{{ step.category }}</span>
+              </div>
+              <div class="step-badges-wrap">
+                <span class="portal-status-pill tone-{{ st_status }}">{{ step.badge_label }}</span>
+                {% if step.overall_status and step.overall_status != step.badge_label %}
+                <span class="portal-status-pill tone-neutral">{{ step.overall_status }}</span>
+                {% endif %}
+              </div>
+            </div>
+
+            {% if step.description %}
+            <p class="step-desc">{{ step.description }}</p>
+            {% endif %}
+
+            {% if step.lock_reason %}
+            <div class="step-lock-note">
+              <span class="material-symbols-sharp" aria-hidden="true">lock</span>
+              <span>{{ step.lock_reason }}</span>
+            </div>
+            {% endif %}
+
+            {% if step.remarks %}
+            <div class="step-remarks-note">
+              <span class="material-symbols-sharp" aria-hidden="true">notes</span>
+              <span>{{ step.remarks }}</span>
+            </div>
+            {% endif %}
+
+            {% if step.validator_name or step.validated_at or step.overall_status %}
+            <div class="step-meta-footer">
+              {% if step.overall_status %}
+              <span class="step-meta-chip">
+                <span class="material-symbols-sharp" aria-hidden="true">flag</span>
+                <span>Status: {{ step.overall_status }}</span>
+              </span>
+              {% endif %}
+              {% if step.validator_name %}
+              <span class="step-meta-chip">
+                <span class="material-symbols-sharp" aria-hidden="true">person</span>
+                <span>Staff: {{ step.validator_name }}</span>
+              </span>
+              {% endif %}
+              {% if step.validated_at %}
+              <span class="step-meta-chip font-mono">
+                <span class="material-symbols-sharp" aria-hidden="true">schedule</span>
+                <span>{{ step.validated_at }}</span>
+              </span>
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <div id="roadmapEmptyFilter" class="pass-empty-stamps is-hidden" style="margin-top: 0.75rem;">
+        No stations match the selected filter right now.
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- Sub-Tab 2: Digital Routing Pass                                    -->
+    <!-- ================================================================== -->
+    <section id="tab-pass"
+             class="portal-card portal-tabpanel"
+             role="tabpanel"
+             aria-labelledby="subtabBtn-pass"
+             hidden>
+      <div class="pass-action-bar no-print">
+        <div>
+          <h3 class="portal-card-title">Digital Routing Pass &amp; Clearance Stamps</h3>
+          <p class="portal-card-subtitle">Present this QR pass at Reception, Cashier, and Clinical Stations, or save/print a copy.</p>
+        </div>
+        <div class="pass-action-buttons">
+          <button type="button" id="btnSaveTrackerImage" class="portal-btn-secondary" onclick="saveTrackerAsImage()">
+            <span class="material-symbols-sharp" aria-hidden="true">download</span>
+            <span id="saveBtnText">Save Pass as Image</span>
+          </button>
+          <button type="button" id="btnPrintPass" class="portal-btn-primary" onclick="window.print()">
+            <span class="material-symbols-sharp" aria-hidden="true">print</span>
+            <span>Print Pass</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="patientTrackerCaptureArea" class="pass-capture-card">
+        <div class="pass-header-strip">
+          <div class="pass-clinic-brand">
+            <img src="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}"
+                 alt="IHSC Logo"
+                 class="pass-clinic-logo"
+                 width="44"
+                 height="44">
+            <div>
+              <h4 class="pass-clinic-title">International Health Screening Corporation</h4>
+              <p class="pass-clinic-sub">Official PEME Digital Routing Pass</p>
+            </div>
+          </div>
+          <div class="pass-id-box">
+            <span class="pass-id-label">Patient ID Number</span>
+            <span class="pass-id-value font-mono">{{ patient.patient_number }}</span>
+          </div>
+        </div>
+
+        <div class="pass-identity-layout">
+          <div class="pass-qr-box">
+            {% if qr_code_base64 %}
+            <img src="{{ qr_code_base64 }}"
+                 alt="Patient QR Code for {{ patient.patient_number }}"
+                 class="pass-qr-img">
+            {% endif %}
+            <span class="pass-qr-caption">Scan at Clinic Stations</span>
+          </div>
+
+          <div class="pass-info-grid">
+            <div class="pass-info-cell is-span-2">
+              <span class="pass-info-label">Applicant Full Name</span>
+              <span class="pass-info-val">
+                {{ patient.last_name | upper }}, {{ patient.first_name | upper }}{% if patient.middle_name %} {{ patient.middle_name | upper }}{% endif %}
+              </span>
+            </div>
+            <div class="pass-info-cell">
+              <span class="pass-info-label">Date of Birth &amp; Gender</span>
+              <span class="pass-info-val">{{ (patient.dob | string)[:10] if patient.dob else 'N/A' }} &bull; {{ patient.gender }}</span>
+            </div>
+            <div class="pass-info-cell">
+              <span class="pass-info-label">Recruitment Agency</span>
+              <span class="pass-info-val">{{ patient.agency_name }}</span>
+            </div>
+            <div class="pass-info-cell">
+              <span class="pass-info-label">Destination Country</span>
+              <span class="pass-info-val">{{ patient.destination_country }}</span>
+            </div>
+            <div class="pass-info-cell">
+              <span class="pass-info-label">Principal / Employer</span>
+              <span class="pass-info-val">{{ patient.employer }}</span>
+            </div>
+            <div class="pass-info-cell is-span-2">
+              <span class="pass-info-label">Assigned Medical Package</span>
+              <span class="pass-info-val" id="passPackageName">{{ patient.package_name }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pass-status-strip">
+          <div class="pass-info-cell">
+            <span class="pass-info-label">Workflow Status</span>
+            <span class="pass-info-val" id="passWorkflowStatus">{{ roadmap.workflow_status }}</span>
+          </div>
+          <div class="pass-info-cell">
+            <span class="pass-info-label">Payment Status</span>
+            <span class="pass-info-val" id="passPaymentStatus">{{ patient.payment_status or 'Pending' }}</span>
+          </div>
+          <div class="pass-info-cell">
+            <span class="pass-info-label">Payer Type</span>
+            <span class="pass-info-val" id="passPayerType">{{ patient.payer_type or 'Patient' }}</span>
+          </div>
+          <div class="pass-info-cell">
+            <span class="pass-info-label">Registered At</span>
+            <span class="pass-info-val font-mono">{{ (patient.registered_at | string)[:16] if patient.registered_at else 'Active' }}</span>
+          </div>
+        </div>
+
+        <div>
+          <h5 class="portal-section-title" style="margin-bottom: 0.65rem;">Station Clearance Stamp Log</h5>
+          {% if clearance_history %}
+          <div class="pass-table-wrap">
+            <table class="pass-table">
+              <thead>
+                <tr>
+                  <th>Station</th>
+                  <th>Status</th>
+                  <th>Validated By</th>
+                  <th>Timestamp</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for c in clearance_history %}
+                <tr>
+                  <td><strong>{{ c.station_name }}</strong></td>
+                  <td>
+                    {% set cl_tone = 'completed' if c.status == 'Passed' else ('on_hold' if c.status in ['Hold', 'Failed'] else 'ready') %}
+                    <span class="portal-status-pill tone-{{ cl_tone }}">{{ c.status }}</span>
+                  </td>
+                  <td>{{ c.validator_name or 'Station Staff' }}</td>
+                  <td class="font-mono" style="color: #475569; white-space: nowrap;">{{ c.validated_at }}</td>
+                  <td style="color: #475569;">{{ c.remarks or '—' }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="pass-empty-stamps">
+            <strong>Awaiting Reception Queue Handoff</strong>
+            <p style="margin: 0.35rem 0 0 0;">Your registration is active. Present your Patient ID <code class="font-mono">{{ patient.patient_number }}</code> or QR pass at Reception to begin your examination route.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- Sub-Tab 3: Registration Details & Package                          -->
+    <!-- ================================================================== -->
+    <section id="tab-profile"
+             class="portal-card portal-tabpanel"
+             role="tabpanel"
+             aria-labelledby="subtabBtn-profile"
+             hidden>
+      <div class="portal-card-head">
+        <div>
+          <h3 class="portal-card-title">Registration Details &amp; Medical Package</h3>
+          <p class="portal-card-subtitle">
+            {% if is_editable %}
+            You may update your registration information and medical package before Reception intake begins.
+            {% else %}
+            Review your registered demographic, maritime, agency, and package details on file.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div id="profilePollLockNotice"
+           class="profile-lock-banner {% if is_editable %}is-hidden{% endif %}"
+           role="status">
+        <span class="material-symbols-sharp" aria-hidden="true">lock</span>
+        <div>
+          <strong>Profile Editing Locked</strong> &mdash; Workflow status is currently
+          <strong id="profileLockWorkflowStatus">{{ patient.workflow_status }}</strong>.
+          Online edits are disabled once clinic intake has begun. Please contact Reception for any corrections.
+        </div>
+      </div>
+
+      {% if is_editable %}
+      <form id="portalProfileForm" method="POST" action="{{ url_for('portal.update_profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="patient_number" value="{{ patient.patient_number }}">
+
+        <!-- Section 1: Personal & Demographic Information -->
+        <div class="portal-section-block">
+          <div class="portal-section-header">
+            <div class="portal-section-icon" aria-hidden="true">
+              <span class="material-symbols-sharp">badge</span>
+            </div>
+            <div>
+              <h4 class="portal-section-title">1. Personal &amp; Demographic Information</h4>
+              <p class="portal-section-desc">Ensure your legal name and birth details match your valid passport or ID.</p>
+            </div>
+          </div>
+
+          <div class="portal-grid-3">
+            <div class="portal-form-group">
+              <label for="edit_first_name">First Name <span class="req-asterisk">*</span></label>
+              <input type="text" id="edit_first_name" name="first_name" class="form-control portal-input"
+                     value="{{ patient.first_name or '' }}" required>
+            </div>
+            <div class="portal-form-group">
+              <label for="edit_middle_name">Middle Name</label>
+              <input type="text" id="edit_middle_name" name="middle_name" class="form-control portal-input"
+                     value="{{ patient.middle_name or '' }}">
+            </div>
+            <div class="portal-form-group">
+              <label for="edit_last_name">Last Name <span class="req-asterisk">*</span></label>
+              <input type="text" id="edit_last_name" name="last_name" class="form-control portal-input"
+                     value="{{ patient.last_name or '' }}" required>
+            </div>
+          </div>
+
+          <div class="portal-grid-3">
+            <div class="portal-form-group">
+              <label for="edit_gender">Gender <span class="req-asterisk">*</span></label>
+              <select id="edit_gender" name="gender" class="form-control portal-input" required>
+                <option value="">-- Select Gender --</option>
+                <option value="Male" {% if patient.gender == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if patient.gender == 'Female' %}selected{% endif %}>Female</option>
+              </select>
+            </div>
+            <div class="portal-form-group">
+              <label for="edit_dob">Date of Birth <span class="req-asterisk">*</span></label>
+              <input type="date" id="edit_dob" name="dob" class="form-control portal-input"
+                     value="{{ (patient.dob | string)[:10] if patient.dob else '' }}" required>
+            </div>
+            <div class="portal-form-group">
+              <label for="edit_civil_status">Civil Status</label>
+              {% set cur_civil = patient.civil_status or 'Single' %}
+              <select id="edit_civil_status" name="civil_status" class="form-control portal-input">
+                <option value="Single" {% if cur_civil == 'Single' %}selected{% endif %}>Single</option>
+                <option value="Married" {% if cur_civil == 'Married' %}selected{% endif %}>Married</option>
+                <option value="Widowed" {% if cur_civil == 'Widowed' %}selected{% endif %}>Widowed</option>
+                <option value="Separated" {% if cur_civil == 'Separated' %}selected{% endif %}>Separated</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="portal-grid-3">
+            <div class="portal-form-group">
+              <label for="edit_nationality">Nationality</label>
+              <input type="text" id="edit_nationality" name="nationality" class="form-control portal-input"
+                     value="{{ patient.nationality or 'Filipino' }}">
+            </div>
+            <div class="portal-form-group">
+              <label for="edit_religion">Religion</label>
+              <input type="text" id="edit_religion" name="religion" class="form-control portal-input"
+                     value="{{ patient.religion or '' }}">
+            </div>
+            <div class="portal-form-group">
+              <label for="edit_place_of_birth">Place of Birth</label>
+              <input type="text" id="edit_place_of_birth" name="place_of_birth" class="form-control portal-input"
+                     value="{{ patient.place_of_birth or '' }}">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Contact & Permanent Address -->
+        <div class="portal-section-block">
+          <div class="portal-section-header">
+            <div class="portal-section-icon" aria-hidden="true">
+              <span class="material-symbols-sharp">contact_mail</span>
+            </div>
+            <div>
+              <h4 class="portal-section-title">2. Contact &amp; Permanent Address</h4>
+              <p class="portal-section-desc">Active phone number, email address, and home address.</p>
+            </div>
+          </div>
+
+          <div class="portal-grid-2">
+            <div class="portal-form-group">
+              <label for="edit_contact_number">Contact Number</label>
+              <input type="tel" id="edit_contact_number" name="contact_number" class="form-control portal-input"
+                     value="{{ patient.contact_number or '' }}">
+            </div>
+            <div class="portal-form-group">
+              <label for="edit_email_address">Email Address</label>
+              <input type="email" id="edit_email_address" name="email_address" class="form-control portal-input"
+                     value="{{ patient.email_address or '' }}">
+            </div>
+          </div>
+
+          <div class="portal-field-full" style="margin-top: 1rem;">
+            <div class="portal-form-group">
+              <label for="edit_permanent_address">Permanent Address</label>
+              <textarea id="edit_permanent_address" name="permanent_address" rows="2" class="form-control portal-input portal-textarea">{{ patient.permanent_address or '' }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Official Identification & Maritime Documents -->
+        <div class="portal-section-block">
+          <div class="portal-section-header">
+            <div class="portal-section-icon" aria-hidden="true">
+              <span class="material-symbols-sharp">anchor</span>
+            </div>
+            <div>
+              <h4 class="portal-section-title">3. Official Identification &amp; Maritime Documents</h4>
+              <p class="portal-section-desc">Passport and seafarer credentials if applicable.</p>
+            </div>
+          </div>
+
+          <div class="portal-grid-3">
+            <div class="portal-form-group">
+              <label for="edit_passport_number">Passport Number</label>
+              <input type="text" id="edit_passport_number" name="passport_number" class="form-control portal-input"
+                     value="{{ patient.passport_number or '' }}">
+            </div>
+            <div class="portal-form-group">
+              <label for="edit_seamans_book_no">Seaman's Book No. (SIRB)</label>
+              <input type="text" id="edit_seamans_book_no" name="seamans_book_no" class="form-control portal-input"
+                     value="{{ patient.seamans_book_no or '' }}">
+            </div>
+            <div class="portal-form-group">
+              <label for="edit_flag_state">Flag State</label>
+              <input type="text" id="edit_flag_state" name="flag_state" class="form-control portal-input"
+                     value="{{ patient.flag_state or '' }}">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Recruitment Agency, Employment & Medical Package -->
+        <div class="portal-section-block">
+          <div class="portal-section-header">
+            <div class="portal-section-icon" aria-hidden="true">
+              <span class="material-symbols-sharp">medical_services</span>
+            </div>
+            <div>
+              <h4 class="portal-section-title">4. Recruitment Agency, Employment &amp; Medical Package</h4>
+              <p class="portal-section-desc">Adjust your sponsoring agency, medical screening package, or deployment details.</p>
+            </div>
+          </div>
+
+          <div class="portal-grid-2">
+            <div class="portal-form-group">
+              <label for="edit_agency_id">Recruitment Agency <span class="req-asterisk">*</span></label>
+              <select id="edit_agency_id" name="agency_id" class="form-control portal-input" required>
+                <option value="">-- Select Recruitment Agency --</option>
+                {% for a in agencies %}
+                <option value="{{ a.id }}" {% if (patient.agency_id | string) == (a.id | string) %}selected{% endif %}>{{ a.agency_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="portal-form-group">
+              <label for="edit_package_id">Medical Package <span class="req-asterisk">*</span></label>
+              <select id="edit_package_id" name="package_id" class="form-control portal-input" required>
+                <option value="">-- Select Medical Package --</option>
+                {% for p in packages %}
+                <option value="{{ p.id }}"
+                        data-name="{{ p.package_name }}"
+                        data-price="{{ '%.2f'|format(p.price or 0) }}"
+                        data-description="{{ p.description or 'Standard Pre-Employment Medical Examination screening package.' }}"
+                        {% if (patient.package_id | string) == (p.id | string) %}selected{% endif %}>
+                  {{ p.package_name }} (&#8369; {{ "%.2f"|format(p.price or 0) }})
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <!-- Interactive Package Summary Preview -->
+          <div id="editPackageSummaryBox" class="package-summary-box is-empty" style="margin-top: 1rem;" aria-live="polite">
+            <div id="editPkgSummaryEmpty" class="package-summary-empty">
+              <span class="material-symbols-sharp" aria-hidden="true">clinical_notes</span>
+              <span>Select a medical package above to preview fee, scope, and included clinical stations.</span>
+            </div>
+            <div id="editPkgSummaryActive" class="package-summary-active is-hidden">
+              <div class="package-summary-top">
+                <div>
+                  <span class="package-summary-kicker">Selected Medical Package</span>
+                  <h4 id="editPkgSummaryName" class="package-summary-name"></h4>
+                </div>
+                <div class="package-summary-metrics">
+                  <span id="editPkgSummaryCount" class="package-count-chip"></span>
+                  <span id="editPkgSummaryPrice" class="package-price-pill"></span>
+                </div>
+              </div>
+              <p id="editPkgSummaryDesc" class="package-summary-desc"></p>
+              <div>
+                <div class="package-stations-label">Included Clinical Stations</div>
+                <div id="editPkgSummaryStations" class="package-station-badges"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="portal-grid-2" style="margin-top: 1rem;">
+            <div class="portal-form-group">
+              <label for="edit_destination_country">Destination Country <span class="req-asterisk">*</span></label>
+              <input type="text" id="edit_destination_country" name="destination_country" class="form-control portal-input"
+                     value="{{ patient.destination_country or '' }}" required>
+            </div>
+            <div class="portal-form-group">
+              <label for="edit_employer">Principal / Employer <span class="req-asterisk">*</span></label>
+              <input type="text" id="edit_employer" name="employer" class="form-control portal-input"
+                     value="{{ patient.employer or '' }}" required>
+            </div>
+          </div>
+
+          <div class="portal-grid-2">
+            <div class="portal-form-group">
+              <label for="edit_occupation">Occupation / Position</label>
+              <input type="text" id="edit_occupation" name="occupation" class="form-control portal-input"
+                     value="{{ patient.occupation or '' }}">
+            </div>
+            <div class="portal-form-group">
+              <label for="edit_seafarer_rank">Seafarer Rank</label>
+              <input type="text" id="edit_seafarer_rank" name="seafarer_rank" class="form-control portal-input"
+                     value="{{ patient.seafarer_rank or '' }}">
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end;">
+          <button type="submit" id="btnSaveProfile" class="portal-btn-primary">
+            <span class="material-symbols-sharp" aria-hidden="true">save</span>
+            <span>Save Registration &amp; Package Changes</span>
+          </button>
+        </div>
+      </form>
+
+      {% else %}
+      <!-- Read-Only Profile Summary (Workflow Started) -->
+      <div class="portal-section-block">
+        <div class="portal-section-header">
+          <div class="portal-section-icon" aria-hidden="true">
+            <span class="material-symbols-sharp">badge</span>
+          </div>
+          <div>
+            <h4 class="portal-section-title">Personal &amp; Contact Information</h4>
+            <p class="portal-section-desc">Demographic and contact details recorded for your encounter.</p>
+          </div>
+        </div>
+        <div class="readonly-grid">
+          <div class="readonly-item">
+            <span class="readonly-label">Full Name</span>
+            <span class="readonly-value">{{ patient.last_name }}, {{ patient.first_name }} {{ patient.middle_name or '' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Gender</span>
+            <span class="readonly-value">{{ patient.gender or '—' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Date of Birth</span>
+            <span class="readonly-value">{{ (patient.dob | string)[:10] if patient.dob else '—' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Civil Status</span>
+            <span class="readonly-value">{{ patient.civil_status or 'Single' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Nationality</span>
+            <span class="readonly-value">{{ patient.nationality or 'Filipino' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Religion</span>
+            <span class="readonly-value">{{ patient.religion or '—' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Place of Birth</span>
+            <span class="readonly-value">{{ patient.place_of_birth or '—' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Contact Number</span>
+            <span class="readonly-value">{{ patient.contact_number or '—' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Email Address</span>
+            <span class="readonly-value">{{ patient.email_address or '—' }}</span>
+          </div>
+          <div class="readonly-item" style="grid-column: 1 / -1;">
+            <span class="readonly-label">Permanent Address</span>
+            <span class="readonly-value">{{ patient.permanent_address or '—' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="portal-section-block">
+        <div class="portal-section-header">
+          <div class="portal-section-icon" aria-hidden="true">
+            <span class="material-symbols-sharp">medical_services</span>
+          </div>
+          <div>
+            <h4 class="portal-section-title">Maritime Documents, Agency &amp; Package</h4>
+            <p class="portal-section-desc">Sponsoring agency, deployment details, and assigned PEME package.</p>
+          </div>
+        </div>
+        <div class="readonly-grid">
+          <div class="readonly-item">
+            <span class="readonly-label">Passport Number</span>
+            <span class="readonly-value">{{ patient.passport_number or '—' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Seaman's Book No. (SIRB)</span>
+            <span class="readonly-value">{{ patient.seamans_book_no or '—' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Flag State</span>
+            <span class="readonly-value">{{ patient.flag_state or '—' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Recruitment Agency</span>
+            <span class="readonly-value">{{ patient.agency_name }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Medical Package</span>
+            <span class="readonly-value">{{ patient.package_name }} (&#8369; {{ "%.2f"|format(patient.package_price or 0) }})</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Destination Country</span>
+            <span class="readonly-value">{{ patient.destination_country }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Principal / Employer</span>
+            <span class="readonly-value">{{ patient.employer }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Occupation / Position</span>
+            <span class="readonly-value">{{ patient.occupation or '—' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Seafarer Rank</span>
+            <span class="readonly-value">{{ patient.seafarer_rank or '—' }}</span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- Sub-Tab 4: Medical Results & Data (Modular)                        -->
+    <!-- ================================================================== -->
+    <section id="tab-medical-data"
+             class="portal-card portal-tabpanel"
+             role="tabpanel"
+             aria-labelledby="subtabBtn-medical-data"
+             hidden>
+      <div class="portal-card-head">
+        <div>
+          <h3 class="portal-card-title">Medical Results &amp; Evaluation Summary</h3>
+          <p class="portal-card-subtitle">Track recorded clinical stations, attending physician evaluation, and certificate release details.</p>
+        </div>
+      </div>
+
+      <div class="med-modular-note">
+        <span class="material-symbols-sharp" aria-hidden="true">science</span>
+        <div>
+          <strong>Modular Clinical Data View:</strong> This section currently displays your station recording status, physician review summary, and release status. Full clinical test measurement tables and detailed diagnostic values will appear here in a future update.
+        </div>
+      </div>
+
+      <div class="med-kpi-grid">
+        <div class="med-kpi-card">
+          <span class="med-kpi-label">Clinical Stations Recorded</span>
+          <span class="med-kpi-value">
+            <span id="medRecordedCount">{{ med.recorded_stations_count }}</span> /
+            <span id="medTotalCount">{{ med.total_clinical_stations }}</span>
+          </span>
+        </div>
+        <div class="med-kpi-card">
+          <span class="med-kpi-label">Medical Fit Status</span>
+          <span id="medFitStatus" class="med-kpi-value">{{ med.fit_status or 'Pending Evaluation' }}</span>
+        </div>
+        <div class="med-kpi-card">
+          <span class="med-kpi-label">Review Decision</span>
+          <span id="medReviewDecision" class="med-kpi-value">{{ med.review_decision or 'Awaiting Review' }}</span>
+        </div>
+        <div class="med-kpi-card">
+          <span class="med-kpi-label">Certificate Release</span>
+          <span id="medReleaseStatus" class="med-kpi-value">{{ 'Released' if med.is_released else 'Pending Release' }}</span>
+        </div>
+      </div>
+
+      <div class="med-review-box">
+        <h4 class="portal-section-title" style="margin-bottom: 0.75rem;">Physician Evaluation &amp; Release Details</h4>
+        <div class="readonly-grid">
+          <div class="readonly-item">
+            <span class="readonly-label">Attending Physician</span>
+            <span id="medPhysicianName" class="readonly-value">{{ med.physician_name or 'Pending Assignment' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Review Validated At</span>
+            <span id="medValidatedAt" class="readonly-value font-mono">{{ med.validated_at or '—' }}</span>
+          </div>
+          <div class="readonly-item" style="grid-column: 1 / -1;">
+            <span class="readonly-label">Medical Remarks</span>
+            <span id="medRemarks" class="readonly-value">{{ med.medical_remarks or 'No physician remarks recorded yet.' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Release Date</span>
+            <span id="medReleaseDate" class="readonly-value font-mono">{{ med.release_date or '—' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Released To</span>
+            <span id="medReleaseTo" class="readonly-value">{{ med.release_to or '—' }}</span>
+          </div>
+          <div class="readonly-item">
+            <span class="readonly-label">Dispatch Channel</span>
+            <span id="medDispatchChannel" class="readonly-value">{{ med.dispatch_channel or '—' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <h4 class="portal-section-title" style="margin-bottom: 0.75rem;">Clinical Station Summary</h4>
+      <div id="medStationsGrid" class="med-stations-grid">
+        {% for st in med.stations %}
+        {% set st_tone = st.status if st.status in ['completed', 'sample_submitted', 'ready', 'on_hold', 'locked'] else 'locked' %}
+        <article class="med-station-card {% if st.recorded %}is-recorded{% endif %}">
+          <div class="med-station-head">
+            <div class="med-station-title-wrap">
+              <div class="med-station-icon" aria-hidden="true">
+                <span class="material-symbols-sharp">{{ st.icon or 'medical_services' }}</span>
+              </div>
+              <div>
+                <h5 style="margin: 0; font-size: 0.9rem; font-weight: 700; color: #0F172A;">{{ st.station_name }}</h5>
+                <span style="font-size: 0.72rem; color: #64748B;">{{ st.category }}</span>
+              </div>
+            </div>
+            <span class="portal-status-pill tone-{{ st_tone }}">{{ st.badge_label }}</span>
+          </div>
+
+          <div class="med-station-meta">
+            <span>Record: <strong>{{ 'Recorded' if st.recorded else 'Not Yet Recorded' }}</strong></span>
+            <span>Overall: <strong>{{ st.overall_status or 'Pending' }}</strong></span>
+            {% if st.recorded_by %}
+            <span>Staff: <strong>{{ st.recorded_by }}</strong></span>
+            {% endif %}
+            {% if st.recorded_at %}
+            <span class="font-mono">At: {{ st.recorded_at }}</span>
+            {% endif %}
+          </div>
+
+          {% if st.remarks %}
+          <p style="margin: 0; font-size: 0.78rem; color: #475569; line-height: 1.4;">{{ st.remarks }}</p>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <script type="application/json" id="packageStationsData">{{ package_stations_map | tojson }}</script>
+    {% endif %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/html2canvas.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=2.4"></script>
+
+  {% if is_verified and patient %}
+  <script>
+    (function () {
+      var STATUS_API_URL = {{ url_for('portal.api_patient_status', patient_number=patient.patient_number) | tojson }};
+      var PATIENT_NUMBER = {{ patient.patient_number | tojson }};
+      var STATION_ICONS = {
+        RECEPTION: 'how_to_reg',
+        CASHIER: 'payments',
+        LAB: 'biotech',
+        XRAY: 'radiology',
+        OPTICAL: 'visibility',
+        VITALS: 'monitor_heart',
+        ECG: 'ecg_heart',
+        AUDIO: 'hearing',
+        DENTAL: 'dentistry',
+        PHYSICIAN: 'stethoscope',
+        PSYCH: 'psychology',
+        RELEASE: 'verified'
+      };
+      var VALID_STATUSES = {
+        completed: true,
+        sample_submitted: true,
+        ready: true,
+        on_hold: true,
+        locked: true
+      };
+      var VALID_TONES = {
+        info: true,
+        warning: true,
+        danger: true,
+        success: true
+      };
+
+      var activeTabId = 'tab-roadmap';
+      var activeRoadmapFilter = 'all';
+      var latestSteps = [];
+      var pollTimerId = null;
+      var isPolling = false;
+
+      // ------------------------------------------------------------------
+      // 1. Accessible 4-Tab Controller
+      // ------------------------------------------------------------------
+      var subtabButtons = Array.prototype.slice.call(
+        document.querySelectorAll('.portal-subtab-btn[data-tab-target]')
+      );
+      var tabPanels = Array.prototype.slice.call(
+        document.querySelectorAll('.portal-tabpanel')
+      );
+
+      function activateSubTab(tabId, updateHash) {
+        var exists = tabPanels.some(function (panel) { return panel.id === tabId; });
+        if (!exists) tabId = 'tab-roadmap';
+        activeTabId = tabId;
+
+        subtabButtons.forEach(function (btn) {
+          var isMatch = (btn.getAttribute('data-tab-target') === tabId);
+          btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+
+        tabPanels.forEach(function (panel) {
+          panel.hidden = (panel.id !== tabId);
+        });
+
+        if (updateHash && window.history && window.history.replaceState) {
+          try {
+            window.history.replaceState(null, '', '#' + tabId);
+          } catch (e) {}
+        }
+      }
+
+      subtabButtons.forEach(function (btn, idx) {
+        btn.addEventListener('click', function () {
+          activateSubTab(btn.getAttribute('data-tab-target'), true);
+        });
+        btn.addEventListener('keydown', function (ev) {
+          if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+            ev.preventDefault();
+            var delta = (ev.key === 'ArrowRight') ? 1 : -1;
+            var nextIdx = (idx + delta + subtabButtons.length) % subtabButtons.length;
+            var nextBtn = subtabButtons[nextIdx];
+            activateSubTab(nextBtn.getAttribute('data-tab-target'), true);
+            nextBtn.focus();
+          }
+        });
+      });
+
+      if (window.location.hash) {
+        var hashTarget = window.location.hash.slice(1);
+        if (['tab-roadmap', 'tab-pass', 'tab-profile', 'tab-medical-data'].indexOf(hashTarget) !== -1) {
+          activateSubTab(hashTarget, false);
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // 2. Roadmap Filter Controller
+      // ------------------------------------------------------------------
+      var filterButtons = Array.prototype.slice.call(
+        document.querySelectorAll('.roadmap-filter-pill[data-roadmap-filter]')
+      );
+
+      function applyRoadmapFilter(filterMode) {
+        activeRoadmapFilter = filterMode || 'all';
+        filterButtons.forEach(function (btn) {
+          var active = (btn.getAttribute('data-roadmap-filter') === activeRoadmapFilter);
+          btn.classList.toggle('is-active', active);
+        });
+
+        var listEl = document.getElementById('roadmapStepsList');
+        var emptyEl = document.getElementById('roadmapEmptyFilter');
+        if (!listEl) return;
+
+        var cards = Array.prototype.slice.call(listEl.querySelectorAll('.roadmap-step-card'));
+        var visibleCount = 0;
+        cards.forEach(function (card) {
+          var st = card.getAttribute('data-step-status') || 'locked';
+          var show = true;
+          if (activeRoadmapFilter === 'completed') {
+            show = (st === 'completed');
+          } else if (activeRoadmapFilter === 'pending') {
+            show = (st !== 'completed');
+          }
+          card.classList.toggle('is-hidden', !show);
+          if (show) visibleCount += 1;
+        });
+
+        if (emptyEl) {
+          emptyEl.classList.toggle('is-hidden', visibleCount > 0);
+        }
+      }
+
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyRoadmapFilter(btn.getAttribute('data-roadmap-filter'));
+        });
+      });
+
+      // ------------------------------------------------------------------
+      // 3. Editable Profile Package Summary Preview
+      // ------------------------------------------------------------------
+      var stationsMap = {};
+      var mapEl = document.getElementById('packageStationsData');
+      if (mapEl) {
+        try {
+          stationsMap = JSON.parse(mapEl.textContent || '{}');
+        } catch (err) {
+          stationsMap = {};
+        }
+      }
+
+      var editPkgSelect = document.getElementById('edit_package_id');
+      var editPkgBox = document.getElementById('editPackageSummaryBox');
+      var editPkgEmpty = document.getElementById('editPkgSummaryEmpty');
+      var editPkgActive = document.getElementById('editPkgSummaryActive');
+      var editPkgName = document.getElementById('editPkgSummaryName');
+      var editPkgCount = document.getElementById('editPkgSummaryCount');
+      var editPkgPrice = document.getElementById('editPkgSummaryPrice');
+      var editPkgDesc = document.getElementById('editPkgSummaryDesc');
+      var editPkgStations = document.getElementById('editPkgSummaryStations');
+
+      function formatPeso(priceRaw) {
+        var amount = parseFloat(priceRaw);
+        if (isNaN(amount)) amount = 0;
+        return '\u20B1 ' + amount.toLocaleString('en-PH', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function updateEditPackageSummary() {
+        if (!editPkgSelect || !editPkgBox) return;
+        var pkgId = editPkgSelect.value;
+        var selectedOption = editPkgSelect.options[editPkgSelect.selectedIndex];
+
+        if (!pkgId || !selectedOption) {
+          editPkgBox.classList.add('is-empty');
+          if (editPkgEmpty) editPkgEmpty.classList.remove('is-hidden');
+          if (editPkgActive) editPkgActive.classList.add('is-hidden');
+          if (editPkgStations) editPkgStations.textContent = '';
+          return;
+        }
+
+        var pkgName = selectedOption.getAttribute('data-name') || selectedOption.textContent || 'Selected Package';
+        var pkgPrice = selectedOption.getAttribute('data-price') || '0.00';
+        var pkgDesc = selectedOption.getAttribute('data-description') || 'Pre-Employment Medical Examination screening package.';
+        var stations = Array.isArray(stationsMap[String(pkgId)]) ? stationsMap[String(pkgId)] : [];
+
+        if (editPkgName) editPkgName.textContent = pkgName;
+        if (editPkgPrice) editPkgPrice.textContent = formatPeso(pkgPrice);
+        if (editPkgDesc) editPkgDesc.textContent = pkgDesc;
+        if (editPkgCount) {
+          editPkgCount.textContent = stations.length + (stations.length === 1 ? ' Clinical Station' : ' Clinical Stations');
+        }
+
+        if (editPkgStations) {
+          editPkgStations.textContent = '';
+          if (stations.length === 0) {
+            var fallbackBadge = document.createElement('span');
+            fallbackBadge.className = 'package-station-badge';
+            fallbackBadge.textContent = 'Assigned at Reception Intake';
+            editPkgStations.appendChild(fallbackBadge);
+          } else {
+            stations.forEach(function (st) {
+              var code = (st && st.code ? String(st.code) : '').toUpperCase();
+              var label = (st && st.name) ? String(st.name) : code;
+              var iconName = STATION_ICONS[code] || 'medical_services';
+
+              var badge = document.createElement('span');
+              badge.className = 'package-station-badge';
+
+              var iconEl = document.createElement('span');
+              iconEl.className = 'material-symbols-sharp';
+              iconEl.setAttribute('aria-hidden', 'true');
+              iconEl.textContent = iconName;
+
+              var textEl = document.createElement('span');
+              textEl.textContent = label;
+
+              badge.appendChild(iconEl);
+              badge.appendChild(textEl);
+              editPkgStations.appendChild(badge);
+            });
+          }
+        }
+
+        editPkgBox.classList.remove('is-empty');
+        if (editPkgEmpty) editPkgEmpty.classList.add('is-hidden');
+        if (editPkgActive) editPkgActive.classList.remove('is-hidden');
+      }
+
+      if (editPkgSelect) {
+        editPkgSelect.addEventListener('change', updateEditPackageSummary);
+        updateEditPackageSummary();
+      }
+
+      var editDobEl = document.getElementById('edit_dob');
+      if (editDobEl && !editDobEl.getAttribute('max')) {
+        editDobEl.setAttribute('max', new Date().toISOString().split('T')[0]);
+      }
+
+      // ------------------------------------------------------------------
+      // 4. Safe DOM Updaters for Live Polling
+      // ------------------------------------------------------------------
+      function createIcon(name) {
+        var span = document.createElement('span');
+        span.className = 'material-symbols-sharp';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = name || 'medical_services';
+        return span;
+      }
+
+      function setLiveSyncState(mode, message) {
+        var box = document.getElementById('liveSyncStatus');
+        var text = document.getElementById('liveSyncText');
+        if (!box || !text) return;
+        box.classList.remove('is-syncing', 'is-warning');
+        if (mode === 'syncing') box.classList.add('is-syncing');
+        if (mode === 'warning') box.classList.add('is-warning');
+        text.textContent = message;
+      }
+
+      function updateSpotlightDOM(data, roadmap) {
+        var spotlightEl = document.getElementById('currentStationSpotlight');
+        if (!spotlightEl || !roadmap) return;
+
+        var cs = roadmap.current_station || {};
+        var tone = VALID_TONES[cs.banner_tone] ? cs.banner_tone : 'info';
+
+        spotlightEl.classList.remove(
+          'spotlight-tone-info',
+          'spotlight-tone-warning',
+          'spotlight-tone-danger',
+          'spotlight-tone-success'
+        );
+        spotlightEl.classList.add('spotlight-tone-' + tone);
+        spotlightEl.setAttribute('data-banner-tone', tone);
+
+        var iconEl = document.getElementById('spotlightIcon');
+        if (iconEl) iconEl.textContent = cs.icon || 'directions_walk';
+
+        var stepTagEl = document.getElementById('spotlightStepTag');
+        if (stepTagEl) {
+          if (cs.station_code === 'COMPLETED') {
+            stepTagEl.textContent = 'All Examinations Complete';
+          } else if (cs.step_number) {
+            stepTagEl.textContent = 'Step ' + cs.step_number;
+          } else {
+            stepTagEl.textContent = 'Current Station';
+          }
+        }
+
+        var stationNameEl = document.getElementById('spotlightStationName');
+        if (stationNameEl) stationNameEl.textContent = cs.station_name || '';
+
+        var badgeEl = document.getElementById('spotlightBadge');
+        if (badgeEl) {
+          badgeEl.className = 'portal-status-pill tone-' + tone;
+          badgeEl.textContent = cs.badge_label || '';
+        }
+
+        var headlineEl = document.getElementById('spotlightHeadline');
+        if (headlineEl) headlineEl.textContent = cs.headline || '';
+
+        var instructionEl = document.getElementById('spotlightInstruction');
+        if (instructionEl) instructionEl.textContent = cs.instruction || '';
+
+        var lockWrapEl = document.getElementById('spotlightLockWrap');
+        var lockReasonEl = document.getElementById('spotlightLockReason');
+        if (lockWrapEl && lockReasonEl) {
+          var lockText = cs.lock_reason ? String(cs.lock_reason).trim() : '';
+          lockReasonEl.textContent = lockText;
+          lockWrapEl.classList.toggle('is-hidden', lockText.length === 0);
+        }
+
+        var payStatus = data.payment_status || roadmap.payment_status || 'Pending';
+        var payerType = data.payer_type || roadmap.payer_type || 'Patient';
+        var wfStatus = data.workflow_status || roadmap.workflow_status || 'Not Started';
+
+        var spotPayEl = document.getElementById('spotlightPaymentStatus');
+        var spotPayerEl = document.getElementById('spotlightPayerType');
+        var spotWfEl = document.getElementById('spotlightWorkflowStatus');
+        if (spotPayEl) spotPayEl.textContent = payStatus;
+        if (spotPayerEl) spotPayerEl.textContent = payerType;
+        if (spotWfEl) spotWfEl.textContent = wfStatus;
+
+        var sessWfEl = document.getElementById('sessionWorkflowStatus');
+        var sessPkgEl = document.getElementById('sessionPackageName');
+        if (sessWfEl) sessWfEl.textContent = wfStatus;
+        if (sessPkgEl && data.package_name) sessPkgEl.textContent = data.package_name;
+
+        var passWfEl = document.getElementById('passWorkflowStatus');
+        var passPayEl = document.getElementById('passPaymentStatus');
+        var passPayerEl = document.getElementById('passPayerType');
+        var passPkgEl = document.getElementById('passPackageName');
+        if (passWfEl) passWfEl.textContent = wfStatus;
+        if (passPayEl) passPayEl.textContent = payStatus;
+        if (passPayerEl) passPayerEl.textContent = payerType;
+        if (passPkgEl && data.package_name) passPkgEl.textContent = data.package_name;
+      }
+
+      function updateProgressDOM(progress) {
+        if (!progress) return;
+        var completed = Number(progress.completed_count || 0);
+        var total = Number(progress.total_count || 0);
+        var percent = Number(progress.percent || 0);
+
+        var cEl = document.getElementById('progressCompletedCount');
+        var tEl = document.getElementById('progressTotalCount');
+        var pTextEl = document.getElementById('progressPercentText');
+        var trackEl = document.getElementById('progressBarTrack');
+        var fillEl = document.getElementById('progressBarFill');
+
+        if (cEl) cEl.textContent = String(completed);
+        if (tEl) tEl.textContent = String(total);
+        if (pTextEl) pTextEl.textContent = String(percent) + '%';
+        if (trackEl) trackEl.setAttribute('aria-valuenow', String(percent));
+        if (fillEl) {
+          fillEl.style.width = String(percent) + '%';
+          fillEl.classList.toggle('is-complete', percent === 100);
+        }
+      }
+
+      function buildRoadmapStepElement(step) {
+        var status = VALID_STATUSES[step.status] ? step.status : 'locked';
+
+        var card = document.createElement('article');
+        card.className = 'roadmap-step-card is-status-' + status;
+        card.setAttribute('data-step-status', status);
+        card.setAttribute('data-station-code', String(step.station_code || ''));
+
+        var rail = document.createElement('div');
+        rail.className = 'step-node-rail';
+
+        var iconWrap = document.createElement('div');
+        iconWrap.className = 'step-node-icon';
+        iconWrap.setAttribute('aria-hidden', 'true');
+        iconWrap.appendChild(createIcon(step.icon || 'medical_services'));
+
+        var numTag = document.createElement('span');
+        numTag.className = 'step-num-tag';
+        numTag.textContent = 'Step ' + String(step.step_number || '');
+
+        rail.appendChild(iconWrap);
+        rail.appendChild(numTag);
+        card.appendChild(rail);
+
+        var body = document.createElement('div');
+        body.className = 'step-card-body';
+
+        var topRow = document.createElement('div');
+        topRow.className = 'step-card-top';
+
+        var titleBlock = document.createElement('div');
+        titleBlock.className = 'step-title-block';
+
+        var titleEl = document.createElement('h4');
+        titleEl.className = 'step-title';
+        titleEl.textContent = String(step.station_name || step.station_code || '');
+
+        var catEl = document.createElement('span');
+        catEl.className = 'step-category-chip';
+        catEl.textContent = String(step.category || 'Clinical');
+
+        titleBlock.appendChild(titleEl);
+        titleBlock.appendChild(catEl);
+
+        var badgesWrap = document.createElement('div');
+        badgesWrap.className = 'step-badges-wrap';
+
+        var statusPill = document.createElement('span');
+        statusPill.className = 'portal-status-pill tone-' + status;
+        statusPill.textContent = String(step.badge_label || status);
+        badgesWrap.appendChild(statusPill);
+
+        if (step.overall_status && step.overall_status !== step.badge_label) {
+          var overallPill = document.createElement('span');
+          overallPill.className = 'portal-status-pill tone-neutral';
+          overallPill.textContent = String(step.overall_status);
+          badgesWrap.appendChild(overallPill);
+        }
+
+        topRow.appendChild(titleBlock);
+        topRow.appendChild(badgesWrap);
+        body.appendChild(topRow);
+
+        if (step.description) {
+          var descEl = document.createElement('p');
+          descEl.className = 'step-desc';
+          descEl.textContent = String(step.description);
+          body.appendChild(descEl);
+        }
+
+        if (step.lock_reason) {
+          var lockNote = document.createElement('div');
+          lockNote.className = 'step-lock-note';
+          lockNote.appendChild(createIcon('lock'));
+          var lockSpan = document.createElement('span');
+          lockSpan.textContent = String(step.lock_reason);
+          lockNote.appendChild(lockSpan);
+          body.appendChild(lockNote);
+        }
+
+        if (step.remarks) {
+          var remNote = document.createElement('div');
+          remNote.className = 'step-remarks-note';
+          remNote.appendChild(createIcon('notes'));
+          var remSpan = document.createElement('span');
+          remSpan.textContent = String(step.remarks);
+          remNote.appendChild(remSpan);
+          body.appendChild(remNote);
+        }
+
+        if (step.validator_name || step.validated_at || step.overall_status) {
+          var metaFooter = document.createElement('div');
+          metaFooter.className = 'step-meta-footer';
+
+          if (step.overall_status) {
+            var ovChip = document.createElement('span');
+            ovChip.className = 'step-meta-chip';
+            ovChip.appendChild(createIcon('flag'));
+            var ovTxt = document.createElement('span');
+            ovTxt.textContent = 'Status: ' + String(step.overall_status);
+            ovChip.appendChild(ovTxt);
+            metaFooter.appendChild(ovChip);
+          }
+          if (step.validator_name) {
+            var valChip = document.createElement('span');
+            valChip.className = 'step-meta-chip';
+            valChip.appendChild(createIcon('person'));
+            var valTxt = document.createElement('span');
+            valTxt.textContent = 'Staff: ' + String(step.validator_name);
+            valChip.appendChild(valTxt);
+            metaFooter.appendChild(valChip);
+          }
+          if (step.validated_at) {
+            var tsChip = document.createElement('span');
+            tsChip.className = 'step-meta-chip font-mono';
+            tsChip.appendChild(createIcon('schedule'));
+            var tsTxt = document.createElement('span');
+            tsTxt.textContent = String(step.validated_at);
+            tsChip.appendChild(tsTxt);
+            metaFooter.appendChild(tsChip);
+          }
+          body.appendChild(metaFooter);
+        }
+
+        card.appendChild(body);
+        return card;
+      }
+
+      function updateRoadmapDOM(steps) {
+        var listEl = document.getElementById('roadmapStepsList');
+        if (!listEl || !Array.isArray(steps)) return;
+        latestSteps = steps;
+
+        var completedCnt = 0;
+        var pendingCnt = 0;
+        var fragment = document.createDocumentFragment();
+
+        steps.forEach(function (step) {
+          if (step.status === 'completed') {
+            completedCnt += 1;
+          } else {
+            pendingCnt += 1;
+          }
+          fragment.appendChild(buildRoadmapStepElement(step));
+        });
+
+        listEl.textContent = '';
+        listEl.appendChild(fragment);
+
+        var cntAllEl = document.getElementById('filterCountAll');
+        var cntPendEl = document.getElementById('filterCountPending');
+        var cntCompEl = document.getElementById('filterCountCompleted');
+        if (cntAllEl) cntAllEl.textContent = String(steps.length);
+        if (cntPendEl) cntPendEl.textContent = String(pendingCnt);
+        if (cntCompEl) cntCompEl.textContent = String(completedCnt);
+
+        applyRoadmapFilter(activeRoadmapFilter);
+      }
+
+      function updateMedicalSummaryDOM(med) {
+        if (!med) return;
+        var recEl = document.getElementById('medRecordedCount');
+        var totEl = document.getElementById('medTotalCount');
+        var fitEl = document.getElementById('medFitStatus');
+        var decEl = document.getElementById('medReviewDecision');
+        var relStatEl = document.getElementById('medReleaseStatus');
+        var physEl = document.getElementById('medPhysicianName');
+        var valAtEl = document.getElementById('medValidatedAt');
+        var remEl = document.getElementById('medRemarks');
+        var relDateEl = document.getElementById('medReleaseDate');
+        var relToEl = document.getElementById('medReleaseTo');
+        var dispEl = document.getElementById('medDispatchChannel');
+
+        if (recEl) recEl.textContent = String(med.recorded_stations_count || 0);
+        if (totEl) totEl.textContent = String(med.total_clinical_stations || 0);
+        if (fitEl) fitEl.textContent = med.fit_status || 'Pending Evaluation';
+        if (decEl) decEl.textContent = med.review_decision || 'Awaiting Review';
+        if (relStatEl) relStatEl.textContent = med.is_released ? 'Released' : 'Pending Release';
+        if (physEl) physEl.textContent = med.physician_name || 'Pending Assignment';
+        if (valAtEl) valAtEl.textContent = med.validated_at || '\u2014';
+        if (remEl) remEl.textContent = med.medical_remarks || 'No physician remarks recorded yet.';
+        if (relDateEl) relDateEl.textContent = med.release_date || '\u2014';
+        if (relToEl) relToEl.textContent = med.release_to || '\u2014';
+        if (dispEl) dispEl.textContent = med.dispatch_channel || '\u2014';
+
+        var gridEl = document.getElementById('medStationsGrid');
+        if (!gridEl || !Array.isArray(med.stations)) return;
+
+        var frag = document.createDocumentFragment();
+        med.stations.forEach(function (st) {
+          var tone = VALID_STATUSES[st.status] ? st.status : 'locked';
+          var card = document.createElement('article');
+          card.className = 'med-station-card' + (st.recorded ? ' is-recorded' : '');
+
+          var head = document.createElement('div');
+          head.className = 'med-station-head';
+
+          var titleWrap = document.createElement('div');
+          titleWrap.className = 'med-station-title-wrap';
+
+          var iconBox = document.createElement('div');
+          iconBox.className = 'med-station-icon';
+          iconBox.setAttribute('aria-hidden', 'true');
+          iconBox.appendChild(createIcon(st.icon || 'medical_services'));
+
+          var titles = document.createElement('div');
+          var h5 = document.createElement('h5');
+          h5.style.margin = '0';
+          h5.style.fontSize = '0.9rem';
+          h5.style.fontWeight = '700';
+          h5.style.color = '#0F172A';
+          h5.textContent = String(st.station_name || st.station_code || '');
+
+          var cat = document.createElement('span');
+          cat.style.fontSize = '0.72rem';
+          cat.style.color = '#64748B';
+          cat.textContent = String(st.category || 'Clinical');
+
+          titles.appendChild(h5);
+          titles.appendChild(cat);
+          titleWrap.appendChild(iconBox);
+          titleWrap.appendChild(titles);
+
+          var pill = document.createElement('span');
+          pill.className = 'portal-status-pill tone-' + tone;
+          pill.textContent = String(st.badge_label || tone);
+
+          head.appendChild(titleWrap);
+          head.appendChild(pill);
+          card.appendChild(head);
+
+          var meta = document.createElement('div');
+          meta.className = 'med-station-meta';
+
+          function addMetaPair(label, val, mono) {
+            var span = document.createElement('span');
+            if (mono) span.className = 'font-mono';
+            span.textContent = label + ' ';
+            var strong = document.createElement('strong');
+            strong.textContent = val;
+            span.appendChild(strong);
+            meta.appendChild(span);
+          }
+
+          addMetaPair('Record:', st.recorded ? 'Recorded' : 'Not Yet Recorded', false);
+          addMetaPair('Overall:', String(st.overall_status || 'Pending'), false);
+          if (st.recorded_by) addMetaPair('Staff:', String(st.recorded_by), false);
+          if (st.recorded_at) addMetaPair('At:', String(st.recorded_at), true);
+          card.appendChild(meta);
+
+          if (st.remarks) {
+            var remP = document.createElement('p');
+            remP.style.margin = '0';
+            remP.style.fontSize = '0.78rem';
+            remP.style.color = '#475569';
+            remP.style.lineHeight = '1.4';
+            remP.textContent = String(st.remarks);
+            card.appendChild(remP);
+          }
+
+          frag.appendChild(card);
+        });
+
+        gridEl.textContent = '';
+        gridEl.appendChild(frag);
+      }
+
+      function updateEditableLockState(data) {
+        if (typeof data.is_editable !== 'boolean') return;
+        var notice = document.getElementById('profilePollLockNotice');
+        var wfSpan = document.getElementById('profileLockWorkflowStatus');
+        var formEl = document.getElementById('portalProfileForm');
+        var saveBtn = document.getElementById('btnSaveProfile');
+
+        if (!data.is_editable) {
+          if (notice) notice.classList.remove('is-hidden');
+          if (wfSpan) wfSpan.textContent = String(data.workflow_status || 'In Progress');
+          if (saveBtn) saveBtn.disabled = true;
+          if (formEl) {
+            Array.prototype.forEach.call(
+              formEl.querySelectorAll('input, select, textarea'),
+              function (el) {
+                if (el.type !== 'hidden') el.disabled = true;
+              }
+            );
+          }
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // 5. Live Polling Function (10s interval + manual Refresh)
+      // ------------------------------------------------------------------
+      function pollPatientStatus(isManual) {
+        if (isPolling) return;
+        isPolling = true;
+
+        var refreshBtn = document.getElementById('btnManualRefresh');
+        if (isManual && refreshBtn) refreshBtn.disabled = true;
+        setLiveSyncState('syncing', isManual ? 'Refreshing...' : 'Syncing...');
+
+        var savedScrollX = window.scrollX || window.pageXOffset || 0;
+        var savedScrollY = window.scrollY || window.pageYOffset || 0;
+
+        fetch(STATUS_API_URL, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          credentials: 'same-origin'
+        })
+          .then(function (resp) {
+            if (!resp.ok) {
+              var err = new Error('HTTP ' + resp.status);
+              err.status = resp.status;
+              throw err;
+            }
+            return resp.json();
+          })
+          .then(function (data) {
+            if (!data || !data.roadmap) return;
+            updateSpotlightDOM(data, data.roadmap);
+            updateProgressDOM(data.roadmap.progress);
+            updateRoadmapDOM(data.roadmap.steps);
+            updateMedicalSummaryDOM(data.roadmap.medical_data_summary);
+            updateEditableLockState(data);
+            activateSubTab(activeTabId, false);
+
+            var nowLabel = new Date().toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit'
+            });
+            setLiveSyncState('live', 'Synced ' + nowLabel);
+            window.scrollTo(savedScrollX, savedScrollY);
+          })
+          .catch(function (err) {
+            if (err && (err.status === 403 || err.status === 404)) {
+              setLiveSyncState('warning', 'Session ended — refresh page');
+              if (pollTimerId) {
+                clearInterval(pollTimerId);
+                pollTimerId = null;
+              }
+            } else {
+              setLiveSyncState('warning', 'Sync delayed — retrying');
+            }
+          })
+          .finally(function () {
+            isPolling = false;
+            if (refreshBtn) refreshBtn.disabled = false;
+          });
+      }
+
+      window.pollPatientStatus = pollPatientStatus;
+      pollTimerId = setInterval(function () {
+        if (!document.hidden) {
+          pollPatientStatus(false);
+        }
+      }, 10000);
+
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) {
+          pollPatientStatus(false);
+        }
+      });
+
+      // ------------------------------------------------------------------
+      // 6. Save Digital Routing Pass as Image (html2canvas.min.js)
+      // ------------------------------------------------------------------
+      window.saveTrackerAsImage = function () {
+        var captureArea = document.getElementById('patientTrackerCaptureArea');
+        var btn = document.getElementById('btnSaveTrackerImage');
+        var btnText = document.getElementById('saveBtnText');
+        if (!captureArea || typeof html2canvas !== 'function') return;
+
+        var originalText = btnText ? btnText.textContent : 'Save Pass as Image';
+        if (btn) btn.disabled = true;
+        if (btnText) btnText.textContent = 'Generating Image...';
+
+        html2canvas(captureArea, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#FFFFFF',
+          logging: false
+        })
+          .then(function (canvas) {
+            var link = document.createElement('a');
+            var safeId = String(PATIENT_NUMBER || 'TRACKER').replace(/[^a-zA-Z0-9_-]/g, '_');
+            link.download = 'IHSC_Routing_Pass_' + safeId + '.png';
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          })
+          .catch(function (err) {
+            console.error('Error capturing digital routing pass:', err);
+            setLiveSyncState('warning', 'Could not export image');
+          })
+          .finally(function () {
+            if (btn) btn.disabled = false;
+            if (btnText) btnText.textContent = originalText;
+          });
+      };
+    })();
+  </script>
+  {% endif %}
 </body>
-
-
 
 </html>
