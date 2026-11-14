@@ -267,7 +267,7 @@
     <!-- Listing Header -->
     <div class="listing-header">
       <div class="listing-title-group">
-        <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">receipt_long</span></div>
+        <div class="flat-kpi-icon-box icon-gray"><i data-lucide="receipt-text" style="font-size: 20px;"></i></div>
         <div>
           <div class="listing-title-row">
             <h2 class="listing-title">System Event Stream</h2>
@@ -301,13 +301,13 @@
         <tbody>
           {% for log in logs %}
           <tr>
-            <td class="font-mono text-muted-mono">#{{ log.id }}</td>
-            <td class="font-mono text-muted-mono">{{ log.timestamp }}</td>
+            <td class="font-mono code-chip text-muted-mono">#{{ log.id }}</td>
+            <td class="font-mono code-chip text-muted-mono">{{ log.timestamp }}</td>
             <td><strong>{{ log.username or 'System' }}</strong></td>
             <td><span class="badge badge-completed">{{ log.action_type }}</span></td>
             <td><span class="role-tag">{{ log.target_module }}</span></td>
             <td>{{ log.details }}</td>
-            <td class="font-mono text-muted-mono">{{ log.ip_address or '127.0.0.1' }}</td>
+            <td class="font-mono code-chip text-muted-mono">{{ log.ip_address or '127.0.0.1' }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -315,7 +315,7 @@
     </div>
     {% else %}
     <div class="patient-empty-state">
-      <div class="empty-icon-box"><span class="material-symbols-sharp" style="font-size: 32px;">history</span></div>
+      <div class="empty-icon-box"><i data-lucide="history" style="font-size: 32px;"></i></div>
       <p class="empty-title">No System Logs Recorded</p>
       <p class="empty-desc">New operator actions and security audit events will appear here in real time.</p>
     </div>

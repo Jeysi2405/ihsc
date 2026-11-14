@@ -220,7 +220,7 @@
 
             placeholder="Search by Patient ID, Name, Invoice or OR..." style="padding-left: 2.35rem;" onkeyup="filterLiveQueueRows(this.value)" style="border: 1.5px solid var(--border-color) !important; outline: none !important;">
 
-          <span class="material-symbols-sharp input-icon" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 19px; color: var(--slate-400); pointer-events: none;">search</span>
+          <i data-lucide="search" class="input-icon" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 19px; color: var(--slate-400); pointer-events: none;"></i>
 
         </div>
 
@@ -276,7 +276,7 @@
 
             <td>
 
-              <code class="font-mono" style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none; white-space: nowrap;">
+              <code class="font-mono code-chip" style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none; white-space: nowrap;">
 
                 {{ e.patient_number }}
 
@@ -306,7 +306,7 @@
 
             <td>
 
-              <strong class="font-mono" style="font-size: 0.95rem; color: var(--slate-900);">₱&nbsp;{{ "{:,.2f}".format(e.package_price or 0) }}</strong>
+              <strong class="font-mono code-chip" style="font-size: 0.95rem; color: var(--slate-900);">₱&nbsp;{{ "{:,.2f}".format(e.package_price or 0) }}</strong>
 
             </td>
 
@@ -332,9 +332,9 @@
 
               {% if e.invoice_number %}
 
-              <div><small class="font-mono" style="color: var(--slate-600); font-weight: 600;">{{ e.invoice_number }}</small></div>
+              <div><small class="font-mono code-chip" style="color: var(--slate-600); font-weight: 600;">{{ e.invoice_number }}</small></div>
 
-              <div><small class="font-mono" style="color: var(--primary-600); font-weight: 700;">{{ e.official_receipt_number or '' }}</small></div>
+              <div><small class="font-mono code-chip" style="color: var(--primary-600); font-weight: 700;">{{ e.official_receipt_number or '' }}</small></div>
 
               {% else %}
 
@@ -348,11 +348,11 @@
 
               {% if e.payment_status in ['Paid', 'Cleared'] %}
 
-              <a href="{{ url_for('billing.receipt', encounter_id=e.encounter_id) }}" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;"><span class="material-symbols-sharp" style="font-size: 16px;">receipt_long</span><span>Receipt</span></a>
+              <a href="{{ url_for('billing.receipt', encounter_id=e.encounter_id) }}" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;"><i data-lucide="receipt-text" style="font-size: 16px;"></i><span>Receipt</span></a>
 
               {% else %}
 
-              <a href="{{ url_for('billing.process_payment', encounter_id=e.encounter_id) }}" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;"><span class="material-symbols-sharp" style="font-size: 16px;">payments</span><span>Collect</span></a>
+              <a href="{{ url_for('billing.process_payment', encounter_id=e.encounter_id) }}" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;"><i data-lucide="banknote" style="font-size: 16px;"></i><span>Collect</span></a>
 
               {% endif %}
 
@@ -372,7 +372,7 @@
 
     <div style="text-align: center; padding: 3rem 1.5rem; background: var(--slate-50); border-radius: var(--radius-xl); border: 1px dashed var(--border-color);">
 
-      <span class="material-symbols-sharp" style="font-size: 44px; color: var(--primary-600); margin: 0 auto 0.75rem auto; display: block;">receipt_long</span>
+      <i data-lucide="receipt-text" style="font-size: 44px; color: var(--primary-600); margin: 0 auto 0.75rem auto; display: block;"></i>
 
       <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--slate-700); margin-bottom: 0.35rem;">No Billing Records Found</h3>
 

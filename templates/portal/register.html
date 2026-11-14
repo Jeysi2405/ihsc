@@ -17,12 +17,11 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.9">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/low-spec-theme.css') }}?v=2.5">
 
   <!-- Enforce Clinical Light Mode -->
   <script>
@@ -41,7 +40,7 @@
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: #F8FAFC;
       color: #0F172A;
       min-height: 100vh;
@@ -148,7 +147,7 @@
       color: #0F52BA;
     }
 
-    .portal-staff-link .material-symbols-sharp {
+    .portal-staff-link .lucide {
       font-size: 16px;
     }
 
@@ -180,7 +179,7 @@
       text-align: center;
     }
 
-    .portal-mode-tab .material-symbols-sharp {
+    .portal-mode-tab .lucide {
       font-size: 18px;
       color: #64748B;
     }
@@ -190,7 +189,7 @@
       color: #0F172A;
     }
 
-    .portal-mode-tab:hover:not(.is-active) .material-symbols-sharp {
+    .portal-mode-tab:hover:not(.is-active) .lucide {
       color: #2563EB;
     }
 
@@ -201,7 +200,7 @@
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
     }
 
-    .portal-mode-tab.is-active .material-symbols-sharp {
+    .portal-mode-tab.is-active .lucide {
       color: #2563EB;
       font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
     }
@@ -411,7 +410,7 @@
       flex-shrink: 0;
     }
 
-    .portal-section-icon .material-symbols-sharp {
+    .portal-section-icon .lucide {
       font-size: 20px;
       color: #2563EB;
     }
@@ -546,7 +545,7 @@
       line-height: 1.45;
     }
 
-    .package-summary-empty .material-symbols-sharp {
+    .package-summary-empty .lucide {
       font-size: 20px;
       color: #64748B;
     }
@@ -652,7 +651,7 @@
       color: #0F52BA;
     }
 
-    .package-station-badge .material-symbols-sharp {
+    .package-station-badge .lucide {
       font-size: 15px;
       color: #2563EB;
     }
@@ -667,7 +666,7 @@
       border-top: 1px solid #DBEAFE;
     }
 
-    .package-summary-footnote .material-symbols-sharp {
+    .package-summary-footnote .lucide {
       font-size: 15px;
       color: #2563EB;
     }
@@ -712,7 +711,7 @@
       transform: scale(0.99);
     }
 
-    .portal-submit-btn .material-symbols-sharp {
+    .portal-submit-btn .lucide {
       font-size: 19px;
       color: #FFFFFF;
     }
@@ -803,18 +802,18 @@
     <div class="saas-toast {{ category }}" role="alert" data-category="{{ category }}">
       <div class="saas-toast-content">
         {% if category == 'success' %}
-        <span class="material-symbols-sharp saas-toast-icon">check_circle</span>
+        <i data-lucide="circle-check" class="saas-toast-icon"></i>
         {% elif category in ['danger', 'error'] %}
-        <span class="material-symbols-sharp saas-toast-icon">error</span>
+        <i data-lucide="circle-alert" class="saas-toast-icon"></i>
         {% elif category == 'warning' %}
-        <span class="material-symbols-sharp saas-toast-icon">warning</span>
+        <i data-lucide="triangle-alert" class="saas-toast-icon"></i>
         {% else %}
-        <span class="material-symbols-sharp saas-toast-icon">info</span>
+        <i data-lucide="info" class="saas-toast-icon"></i>
         {% endif %}
         <span class="saas-toast-text">{{ message }}</span>
       </div>
       <button type="button" class="saas-toast-close" onclick="dismissToast(this)" aria-label="Dismiss notification">
-        <span class="material-symbols-sharp saas-toast-close-icon" style="font-size: 16px;">close</span>
+        <i data-lucide="x" class="saas-toast-close-icon" style="font-size: 16px;"></i>
       </button>
       <div class="flash-progress-bar"></div>
     </div>
@@ -897,7 +896,7 @@
           </div>
         </div>
         <a href="{{ url_for('auth.login') }}" class="portal-staff-link">
-          <span class="material-symbols-sharp">lock</span>
+          <i data-lucide="lock"></i>
           <span>Staff Login</span>
         </a>
       </div>
@@ -905,15 +904,15 @@
       {% set active_patient_id = session.get('portal_verified_patient') %}
       <nav class="portal-mode-switcher" aria-label="Patient Portal Navigation">
         <a href="{{ url_for('portal.register') }}" class="portal-mode-tab is-active" aria-current="page">
-          <span class="material-symbols-sharp filled">person_add</span>
+          <i data-lucide="user-plus" class="filled"></i>
           <span>New Patient Registration</span>
         </a>
         <a href="{{ url_for('portal.track_patient') }}" class="portal-mode-tab">
-          <span class="material-symbols-sharp">fact_check</span>
+          <i data-lucide="clipboard-check"></i>
           <span>My Exam &amp; Station Tracker</span>
           {% if active_patient_id %}
           <span class="portal-session-badge" title="Active Patient Session">
-            <span class="material-symbols-sharp filled" style="font-size: 13px;">verified_user</span>
+            <i data-lucide="shield-check" class="filled" style="font-size: 13px;"></i>
             <span>{{ active_patient_id }}</span>
           </span>
           {% endif %}
@@ -974,7 +973,7 @@
           <div id="section-1" class="portal-section-block" data-section-step="1">
             <div class="portal-section-header">
               <div class="portal-section-icon">
-                <span class="material-symbols-sharp">badge</span>
+                <i data-lucide="id-card"></i>
               </div>
               <div class="portal-section-heading-group">
                 <h3 class="portal-section-title">1. Personal &amp; Demographic Information</h3>
@@ -1049,7 +1048,7 @@
           <div id="section-2" class="portal-section-block" data-section-step="2">
             <div class="portal-section-header">
               <div class="portal-section-icon">
-                <span class="material-symbols-sharp">contact_mail</span>
+                <i data-lucide="contact"></i>
               </div>
               <div class="portal-section-heading-group">
                 <h3 class="portal-section-title">2. Contact &amp; Permanent Address</h3>
@@ -1083,7 +1082,7 @@
           <div id="section-3" class="portal-section-block" data-section-step="3">
             <div class="portal-section-header">
               <div class="portal-section-icon">
-                <span class="material-symbols-sharp">anchor</span>
+                <i data-lucide="anchor"></i>
               </div>
               <div class="portal-section-heading-group">
                 <h3 class="portal-section-title">3. Official Identification &amp; Maritime Documents</h3>
@@ -1114,7 +1113,7 @@
           <div id="section-4" class="portal-section-block" data-section-step="4">
             <div class="portal-section-header">
               <div class="portal-section-icon">
-                <span class="material-symbols-sharp">medical_services</span>
+                <i data-lucide="briefcase-medical"></i>
               </div>
               <div class="portal-section-heading-group">
                 <h3 class="portal-section-title">4. Recruitment Agency, Employment &amp; Medical Package</h3>
@@ -1152,7 +1151,7 @@
             <!-- Interactive Live Package Summary Box -->
             <div id="packageSummaryBox" class="package-summary-box is-empty" aria-live="polite">
               <div id="packageSummaryEmpty" class="package-summary-empty">
-                <span class="material-symbols-sharp">clinical_notes</span>
+                <i data-lucide="clipboard-list"></i>
                 <span>Select a medical package above to preview the package fee, clinical scope, and included examination stations.</span>
               </div>
               <div id="packageSummaryActive" class="package-summary-active is-hidden">
@@ -1172,7 +1171,7 @@
                   <div id="pkgSummaryStations" class="package-station-badges"></div>
                 </div>
                 <div class="package-summary-footnote">
-                  <span class="material-symbols-sharp">info</span>
+                  <i data-lucide="info"></i>
                   <span>Reception Intake, Cashier Settlement, and Final Certificate Release are automatically included in your roadmap.</span>
                 </div>
               </div>
@@ -1208,7 +1207,7 @@
 
         <div class="portal-submit-footer">
           <button type="submit" class="portal-submit-btn" id="portalSubmitBtn">
-            <span class="material-symbols-sharp">how_to_reg</span>
+            <i data-lucide="user-check"></i>
             <span>Submit Registration &amp; Generate Patient ID</span>
           </button>
 
@@ -1302,15 +1301,14 @@
           stations.forEach(function (st) {
             var code = (st && st.code ? String(st.code) : '').toUpperCase();
             var label = (st && st.name) ? String(st.name) : code;
-            var iconName = STATION_ICONS[code] || 'medical_services';
+            var iconName = STATION_ICONS[code] || 'briefcase-medical';
 
             var badge = document.createElement('span');
             badge.className = 'package-station-badge';
 
-            var iconEl = document.createElement('span');
-            iconEl.className = 'material-symbols-sharp';
+            var iconEl = document.createElement('i');
+            iconEl.setAttribute('data-lucide', iconName);
             iconEl.setAttribute('aria-hidden', 'true');
-            iconEl.textContent = iconName;
 
             var textEl = document.createElement('span');
             textEl.textContent = label;
@@ -1318,6 +1316,7 @@
             badge.appendChild(iconEl);
             badge.appendChild(textEl);
             summaryStations.appendChild(badge);
+            if (window.lucide) lucide.createIcons();
           });
         }
 
@@ -1424,6 +1423,7 @@
       window.addEventListener('pageshow', initPortalRegister);
     })();
   </script>
+<script>document.addEventListener("DOMContentLoaded", () => { if (window.lucide) lucide.createIcons(); });</script>
 </body>
 
 </html>

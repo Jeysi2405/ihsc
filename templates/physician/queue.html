@@ -55,7 +55,7 @@
   </section>
 
   <!-- 3. Review Queue Table Card -->
-  <div class="queue-card">
+  <div class="queue-card card" style="padding: 0; overflow: hidden;">
     <div class="queue-card-header">
       <div class="queue-title-wrap">
         <h2 class="queue-title">Pending Physician Review</h2>
@@ -103,7 +103,7 @@
           {% for e in encounters %}
           <tr>
             <td>
-              <code class="font-mono"
+              <code class="font-mono code-chip"
                 style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none;">{{ e.patient_number }}</code>
             </td>
             <td><strong>{{ e.last_name }}, {{ e.first_name }}</strong></td>

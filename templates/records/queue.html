@@ -815,7 +815,7 @@
                 <button type="button" class="btn-action-cert btn-cert-release" style="cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 0.35rem;" 
                   onclick="openReleaseModal('{{ e.encounter_id }}', '{{ e.first_name }} {{ e.last_name }}', '{{ e.patient_number }}', '{{ e.agency_name or 'Direct Walk-In' }}', '{{ e.agency_email or '' }}')"
                   title="Formally Release Medical Clearance">
-                  <span class="material-symbols-sharp" style="font-size: 15px;">check</span>
+                  <i data-lucide="check" style="font-size: 15px;"></i>
                   <span>Release</span>
                 </button>
 
@@ -840,7 +840,7 @@
     <div class="records-empty-state">
 
       <div class="records-empty-icon">
-        <span class="material-symbols-sharp" style="font-size: 36px; color: var(--slate-400);">assignment_turned_in</span>
+        <i data-lucide="clipboard-check" style="font-size: 36px; color: var(--slate-400);"></i>
       </div>
 
       <p class="empty-title">No Medical Clearance Records Found</p>
@@ -860,7 +860,7 @@
     <div style="background: #ffffff; border-radius: var(--radius-lg); max-width: 520px; width: 100%; padding: 1.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
         <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--slate-900); margin: 0; display: flex; align-items: center; gap: 0.45rem;">
-          <span class="material-symbols-sharp" style="font-size: 20px; color: var(--primary-600);">verified</span>
+          <i data-lucide="badge-check" style="font-size: 20px; color: var(--primary-600);"></i>
           Release & Dispatch Medical Clearance
         </h3>
         <button type="button" onclick="closeReleaseModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--slate-400);">&times;</button>
@@ -915,7 +915,7 @@
         <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
           <button type="button" onclick="closeReleaseModal()" class="btn btn-secondary">Cancel</button>
           <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem;">
-            <span class="material-symbols-sharp" style="font-size: 16px;">check</span>
+            <i data-lucide="check" style="font-size: 16px;"></i>
             <span>Confirm & Record Release</span>
           </button>
         </div>

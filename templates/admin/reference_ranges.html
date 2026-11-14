@@ -311,7 +311,7 @@
               <span class="text-muted-mono">Unbounded</span>
               {% endif %}
             </td>
-            <td class="font-mono">{{ r.unit or '-' }}</td>
+            <td class="font-mono code-chip">{{ r.unit or '-' }}</td>
             <td class="font-mono text-muted-mono">{{ r.created_at }}</td>
             <td style="text-align: right;">
               <form action="{{ url_for('admin.delete_reference_range', range_id=r.id) }}" method="POST" style="display: inline;"

@@ -38,12 +38,10 @@
 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.9">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/low-spec-theme.css') }}?v=2.5">
 
   {% block extra_css %}{% endblock %}
 
@@ -80,19 +78,19 @@
 
         {% if category == 'success' %}
 
-        <span class="material-symbols-sharp saas-toast-icon">check_circle</span>
+        <i data-lucide="circle-check" class="saas-toast-icon"></i>
 
         {% elif category in ['danger', 'error'] %}
 
-        <span class="material-symbols-sharp saas-toast-icon">error</span>
+        <i data-lucide="circle-alert" class="saas-toast-icon"></i>
 
         {% elif category == 'warning' %}
 
-        <span class="material-symbols-sharp saas-toast-icon">warning</span>
+        <i data-lucide="triangle-alert" class="saas-toast-icon"></i>
 
         {% else %}
 
-        <span class="material-symbols-sharp saas-toast-icon">info</span>
+        <i data-lucide="info" class="saas-toast-icon"></i>
 
         {% endif %}
 
@@ -102,7 +100,7 @@
 
       <button type="button" class="saas-toast-close" onclick="dismissToast(this)" aria-label="Dismiss notification">
 
-        <span class="material-symbols-sharp saas-toast-close-icon" style="font-size: 16px;">close</span>
+        <i data-lucide="x" class="saas-toast-close-icon" style="font-size: 16px;"></i>
 
       </button>
 
@@ -269,7 +267,7 @@
         </a>
 
         <button type="button" class="sidebar-close-mobile" onclick="toggleMobileSidebar()" aria-label="Close navigation">
-          <span class="material-symbols-sharp" style="font-size: 20px;">close</span>
+          <i data-lucide="x" style="font-size: 20px;"></i>
         </button>
 
       </div>
@@ -290,7 +288,7 @@
 
                 data-tooltip="Dashboard">
 
-                <span class="material-symbols-sharp nav-icon">dashboard</span>
+                <i data-lucide="layout-dashboard" class="nav-icon"></i>
 
                 <span class="nav-label">Dashboard</span>
 
@@ -308,7 +306,7 @@
               <a href="{{ url_for('billing.dashboard') }}"
                 class="nav-item {% if request.endpoint == 'billing.dashboard' or request.endpoint == 'billing.process_payment' or request.endpoint == 'billing.receipt' %}active{% endif %}"
                 data-tooltip="Billing & Cashier">
-                <span class="material-symbols-sharp nav-icon">point_of_sale</span>
+                <i data-lucide="credit-card" class="nav-icon"></i>
                 <span class="nav-label">Billing & Cashier</span>
               </a>
             </li>
@@ -317,7 +315,7 @@
               <a href="{{ url_for('billing.intake') }}"
                 class="nav-item {% if request.endpoint == 'billing.intake' %}active{% endif %}"
                 data-tooltip="Patient Intake">
-                <span class="material-symbols-sharp nav-icon">person_add</span>
+                <i data-lucide="user-plus" class="nav-icon"></i>
                 <span class="nav-label">Patient Intake</span>
               </a>
             </li>
@@ -326,7 +324,7 @@
               <a href="{{ url_for('billing.verified') }}"
                 class="nav-item {% if request.endpoint == 'billing.verified' %}active{% endif %}"
                 data-tooltip="Verified Patients">
-                <span class="material-symbols-sharp nav-icon">verified</span>
+                <i data-lucide="badge-check" class="nav-icon"></i>
                 <span class="nav-label">Verified Patients</span>
               </a>
             </li>
@@ -341,7 +339,7 @@
               <a href="{{ url_for('station.lab_queue') }}"
                 class="nav-item {% if request.endpoint == 'station.lab_queue' or (request.endpoint and 'lab_entry' in request.endpoint) %}active{% endif %}"
                 data-tooltip="Laboratory Queue">
-                <span class="material-symbols-sharp nav-icon">biotech</span>
+                <i data-lucide="microscope" class="nav-icon"></i>
                 <span class="nav-label">Laboratory Queue</span>
               </a>
             </li>
@@ -349,7 +347,7 @@
               <a href="{{ url_for('station.lab_records') }}"
                 class="nav-item {% if request.endpoint == 'station.lab_records' %}active{% endif %}"
                 data-tooltip="Laboratory Records">
-                <span class="material-symbols-sharp nav-icon">folder_shared</span>
+                <i data-lucide="folder-open" class="nav-icon"></i>
                 <span class="nav-label">Laboratory Records</span>
               </a>
             </li>
@@ -361,7 +359,7 @@
               <a href="{{ url_for('station.station_queue', station_code='XRAY') }}"
                 class="nav-item {% if (request.endpoint == 'station.station_queue' and (request.view_args.get('station_code') == 'XRAY' or request.args.get('station_code') == 'XRAY')) or (request.endpoint and 'xray' in request.endpoint) %}active{% endif %}"
                 data-tooltip="X-Ray Queue">
-                <span class="material-symbols-sharp nav-icon">radiology</span>
+                <i data-lucide="scan" class="nav-icon"></i>
                 <span class="nav-label">X-Ray Queue</span>
               </a>
             </li>
@@ -369,7 +367,7 @@
               <a href="{{ url_for('station.station_records', station_code='XRAY') }}"
                 class="nav-item {% if request.endpoint == 'station.station_records' and (request.view_args.get('station_code') == 'XRAY' or request.args.get('station_code') == 'XRAY') %}active{% endif %}"
                 data-tooltip="X-Ray Records">
-                <span class="material-symbols-sharp nav-icon">folder_shared</span>
+                <i data-lucide="folder-open" class="nav-icon"></i>
                 <span class="nav-label">X-Ray Records</span>
               </a>
             </li>
@@ -381,7 +379,7 @@
               <a href="{{ url_for('station.station_queue', station_code='OPTICAL') }}"
                 class="nav-item {% if (request.endpoint == 'station.station_queue' and (request.view_args.get('station_code') == 'OPTICAL' or request.args.get('station_code') == 'OPTICAL')) or (request.endpoint and 'optical' in request.endpoint) %}active{% endif %}"
                 data-tooltip="Optical Queue">
-                <span class="material-symbols-sharp nav-icon">visibility</span>
+                <i data-lucide="eye" class="nav-icon"></i>
                 <span class="nav-label">Optical Queue</span>
               </a>
             </li>
@@ -389,7 +387,7 @@
               <a href="{{ url_for('station.station_records', station_code='OPTICAL') }}"
                 class="nav-item {% if request.endpoint == 'station.station_records' and (request.view_args.get('station_code') == 'OPTICAL' or request.args.get('station_code') == 'OPTICAL') %}active{% endif %}"
                 data-tooltip="Optical Records">
-                <span class="material-symbols-sharp nav-icon">folder_shared</span>
+                <i data-lucide="folder-open" class="nav-icon"></i>
                 <span class="nav-label">Optical Records</span>
               </a>
             </li>
@@ -401,7 +399,7 @@
               <a href="{{ url_for('station.station_queue', station_code='VITALS') }}"
                 class="nav-item {% if (request.endpoint == 'station.station_queue' and (request.view_args.get('station_code') == 'VITALS' or request.args.get('station_code') == 'VITALS')) or (request.endpoint and 'vitals' in request.endpoint) %}active{% endif %}"
                 data-tooltip="Vital Signs Queue">
-                <span class="material-symbols-sharp nav-icon">vital_signs</span>
+                <i data-lucide="activity" class="nav-icon"></i>
                 <span class="nav-label">Vital Signs Queue</span>
               </a>
             </li>
@@ -409,7 +407,7 @@
               <a href="{{ url_for('station.station_records', station_code='VITALS') }}"
                 class="nav-item {% if request.endpoint == 'station.station_records' and (request.view_args.get('station_code') == 'VITALS' or request.args.get('station_code') == 'VITALS') %}active{% endif %}"
                 data-tooltip="Vital Signs Records">
-                <span class="material-symbols-sharp nav-icon">folder_shared</span>
+                <i data-lucide="folder-open" class="nav-icon"></i>
                 <span class="nav-label">Vital Signs Records</span>
               </a>
             </li>
@@ -421,7 +419,7 @@
               <a href="{{ url_for('station.station_queue', station_code='ECG') }}"
                 class="nav-item {% if (request.endpoint == 'station.station_queue' and (request.view_args.get('station_code') == 'ECG' or request.args.get('station_code') == 'ECG')) or (request.endpoint and 'ecg' in request.endpoint) %}active{% endif %}"
                 data-tooltip="ECG Queue">
-                <span class="material-symbols-sharp nav-icon">ecg_heart</span>
+                <i data-lucide="heart-pulse" class="nav-icon"></i>
                 <span class="nav-label">ECG Queue</span>
               </a>
             </li>
@@ -429,7 +427,7 @@
               <a href="{{ url_for('station.station_records', station_code='ECG') }}"
                 class="nav-item {% if request.endpoint == 'station.station_records' and (request.view_args.get('station_code') == 'ECG' or request.args.get('station_code') == 'ECG') %}active{% endif %}"
                 data-tooltip="ECG Records">
-                <span class="material-symbols-sharp nav-icon">folder_shared</span>
+                <i data-lucide="folder-open" class="nav-icon"></i>
                 <span class="nav-label">ECG Records</span>
               </a>
             </li>
@@ -441,7 +439,7 @@
               <a href="{{ url_for('station.station_queue', station_code='AUDIO') }}"
                 class="nav-item {% if (request.endpoint == 'station.station_queue' and (request.view_args.get('station_code') == 'AUDIO' or request.args.get('station_code') == 'AUDIO')) or (request.endpoint and 'audio' in request.endpoint) %}active{% endif %}"
                 data-tooltip="Audiometry Queue">
-                <span class="material-symbols-sharp nav-icon">hearing</span>
+                <i data-lucide="ear" class="nav-icon"></i>
                 <span class="nav-label">Audiometry Queue</span>
               </a>
             </li>
@@ -449,7 +447,7 @@
               <a href="{{ url_for('station.station_records', station_code='AUDIO') }}"
                 class="nav-item {% if request.endpoint == 'station.station_records' and (request.view_args.get('station_code') == 'AUDIO' or request.args.get('station_code') == 'AUDIO') %}active{% endif %}"
                 data-tooltip="Audiometry Records">
-                <span class="material-symbols-sharp nav-icon">folder_shared</span>
+                <i data-lucide="folder-open" class="nav-icon"></i>
                 <span class="nav-label">Audiometry Records</span>
               </a>
             </li>
@@ -461,7 +459,7 @@
               <a href="{{ url_for('station.station_queue', station_code='DENTAL') }}"
                 class="nav-item {% if (request.endpoint == 'station.station_queue' and (request.view_args.get('station_code') == 'DENTAL' or request.args.get('station_code') == 'DENTAL')) or (request.endpoint and 'dental' in request.endpoint) %}active{% endif %}"
                 data-tooltip="Dental Queue">
-                <span class="material-symbols-sharp nav-icon">dentistry</span>
+                <i data-lucide="smile" class="nav-icon"></i>
                 <span class="nav-label">Dental Queue</span>
               </a>
             </li>
@@ -469,7 +467,7 @@
               <a href="{{ url_for('station.station_records', station_code='DENTAL') }}"
                 class="nav-item {% if request.endpoint == 'station.station_records' and (request.view_args.get('station_code') == 'DENTAL' or request.args.get('station_code') == 'DENTAL') %}active{% endif %}"
                 data-tooltip="Dental Records">
-                <span class="material-symbols-sharp nav-icon">folder_shared</span>
+                <i data-lucide="folder-open" class="nav-icon"></i>
                 <span class="nav-label">Dental Records</span>
               </a>
             </li>
@@ -481,7 +479,7 @@
               <a href="{{ url_for('station.station_queue', station_code='PE') }}"
                 class="nav-item {% if (request.endpoint == 'station.station_queue' and request.view_args.get('station_code') in ['PE', 'PHYSICAL', 'PHYSICIAN']) or (request.endpoint and 'physical' in request.endpoint) %}active{% endif %}"
                 data-tooltip="Physical Exam Queue">
-                <span class="material-symbols-sharp nav-icon">stethoscope</span>
+                <i data-lucide="stethoscope" class="nav-icon"></i>
                 <span class="nav-label">Physical Exam Queue</span>
               </a>
             </li>
@@ -489,7 +487,7 @@
               <a href="{{ url_for('station.station_records', station_code='PE') }}"
                 class="nav-item {% if request.endpoint == 'station.station_records' and request.view_args.get('station_code') in ['PE', 'PHYSICAL', 'PHYSICIAN'] %}active{% endif %}"
                 data-tooltip="Physical Exam Records">
-                <span class="material-symbols-sharp nav-icon">folder_shared</span>
+                <i data-lucide="folder-open" class="nav-icon"></i>
                 <span class="nav-label">Physical Exam Records</span>
               </a>
             </li>
@@ -500,7 +498,7 @@
               <a href="{{ url_for('physician.queue') }}"
                 class="nav-item {% if request.endpoint and request.endpoint.startswith('physician') %}active{% endif %}"
                 data-tooltip="Doctor Review">
-                <span class="material-symbols-sharp nav-icon">clinical_notes</span>
+                <i data-lucide="clipboard-list" class="nav-icon"></i>
                 <span class="nav-label">Doctor Review</span>
               </a>
             </li>
@@ -512,7 +510,7 @@
               <a href="{{ url_for('station.station_queue', station_code='PSYCH') }}"
                 class="nav-item {% if (request.endpoint == 'station.station_queue' and request.view_args.get('station_code') in ['PSYCH', 'PSYCHOLOGY']) or (request.endpoint and 'psych' in request.endpoint) %}active{% endif %}"
                 data-tooltip="Psychology Queue">
-                <span class="material-symbols-sharp nav-icon">psychology</span>
+                <i data-lucide="brain" class="nav-icon"></i>
                 <span class="nav-label">Psychology Queue</span>
               </a>
             </li>
@@ -520,7 +518,7 @@
               <a href="{{ url_for('station.station_records', station_code='PSYCH') }}"
                 class="nav-item {% if request.endpoint == 'station.station_records' and request.view_args.get('station_code') in ['PSYCH', 'PSYCHOLOGY'] %}active{% endif %}"
                 data-tooltip="Psychology Records">
-                <span class="material-symbols-sharp nav-icon">folder_shared</span>
+                <i data-lucide="folder-open" class="nav-icon"></i>
                 <span class="nav-label">Psychology Records</span>
               </a>
             </li>
@@ -532,7 +530,7 @@
               <a href="{{ url_for('admin.reference_ranges') }}"
                 class="nav-item {% if request.endpoint == 'admin.reference_ranges' %}active{% endif %}"
                 data-tooltip="Reference Ranges">
-                <span class="material-symbols-sharp nav-icon">tune</span>
+                <i data-lucide="sliders-horizontal" class="nav-icon"></i>
                 <span class="nav-label">Reference Ranges</span>
               </a>
             </li>
@@ -544,7 +542,7 @@
               <a href="{{ url_for('records.queue') }}"
                 class="nav-item {% if request.endpoint and request.endpoint.startswith('records') %}active{% endif %}"
                 data-tooltip="Medical Records">
-                <span class="material-symbols-sharp nav-icon">folder_shared</span>
+                <i data-lucide="folder-open" class="nav-icon"></i>
                 <span class="nav-label">Medical Records</span>
               </a>
             </li>
@@ -562,7 +560,7 @@
 
                 data-tooltip="Executive Reports">
 
-                <span class="material-symbols-sharp nav-icon">bar_chart</span>
+                <i data-lucide="bar-chart-2" class="nav-icon"></i>
 
                 <span class="nav-label">Executive Reports</span>
 
@@ -584,7 +582,7 @@
 
                 data-tooltip="Admin Control">
 
-                <span class="material-symbols-sharp nav-icon">admin_panel_settings</span>
+                <i data-lucide="shield" class="nav-icon"></i>
 
                 <span class="nav-label">Admin Control</span>
 
@@ -602,7 +600,7 @@
 
                 data-tooltip="System Logs">
 
-                <span class="material-symbols-sharp nav-icon">history</span>
+                <i data-lucide="history" class="nav-icon"></i>
 
                 <span class="nav-label">System Logs</span>
 
@@ -629,7 +627,7 @@
 
             <span class="sidebar-user-avatar" title="User Profile">
 
-                <span class="material-symbols-sharp" style="font-size: 20px;">account_circle</span>
+                <i data-lucide="circle-user" style="font-size: 20px;"></i>
 
               </span>
 
@@ -647,7 +645,7 @@
 
             <button type="submit" class="sidebar-logout-btn" aria-label="Sign out">
 
-              <span class="material-symbols-sharp" style="font-size: 18px; margin-right: 0.35rem;">logout</span>
+              <i data-lucide="log-out" style="font-size: 18px; margin-right: 0.35rem;"></i>
 
               <span>Sign Out</span>
 
@@ -673,7 +671,7 @@
 
           <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Open menu" aria-expanded="false" aria-controls="appSidebar">
 
-            <span class="material-symbols-sharp" style="font-size: 22px;">menu</span>
+            <i data-lucide="menu" style="font-size: 22px;"></i>
 
           </button>
 
@@ -770,7 +768,7 @@
 
 
     document.addEventListener('DOMContentLoaded', () => {
-
+      if (window.lucide) lucide.createIcons();
       updateClock();
 
       setInterval(updateClock, 1000);

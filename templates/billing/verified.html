@@ -116,22 +116,22 @@
   </header>
 
   <!-- Verified Patients Card -->
-  <div class="card" style="padding: 1.5rem; margin-top: 1.5rem;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+  <div class="card" style="padding: 0; margin-top: 1.5rem; overflow: hidden;">
+    <div class="card-header" style="padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--border-color); flex-wrap: wrap;">
       <div style="display: flex; align-items: center; gap: 0.75rem;">
-        <h3 style="font-size: 1.05rem; font-weight: 700; margin: 0; color: var(--slate-900);">Verified Patients Registry</h3>
+        <h2 class="card-title" style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--slate-900);">Verified Patients Registry</h2>
         <span class="queue-count-pill">{{ encounters|length }} Patients</span>
       </div>
 
-      <form method="GET" action="{{ url_for('billing.verified') }}" class="verified-search-box" style="position: relative;">
-        <span class="material-symbols-sharp" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--slate-400); pointer-events: none;">search</span>
-        <input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm" placeholder="Search by name, ID, agency...">
+      <form method="GET" action="{{ url_for('billing.verified') }}" class="verified-search-box" style="display: flex; align-items: center; max-width: 340px; width: 100%; margin: 0; position: relative;">
+        <i data-lucide="search" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--slate-400); pointer-events: none;"></i>
+        <input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm" placeholder="Search by name, ID, agency..." style="width: 100%; padding: 0.42rem 0.8rem 0.42rem 2.25rem; font-size: 0.8125rem; border: 1.5px solid var(--border-color); border-radius: var(--radius-sm); outline: none;">
       </form>
     </div>
 
     {% if encounters %}
-    <div class="table-wrapper">
-      <table class="table">
+    <div class="records-table-wrap" style="overflow-x: auto;">
+      <table class="clean-records-table">
         <thead>
           <tr>
             <th>Patient ID</th>
@@ -140,14 +140,14 @@
             <th>Package</th>
             <th>Payment</th>
             <th>Status</th>
-            <th style="text-align: right; min-width: 500px; width: 500px; white-space: nowrap;">Download Slips & Forms</th>
+            <th style="text-align: right;">Download Slips & Forms</th>
           </tr>
         </thead>
         <tbody>
           {% for e in encounters %}
           <tr>
             <td>
-              <code class="font-mono" style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none;">{{ e.patient_number }}</code>
+              <code class="font-mono code-chip">{{ e.patient_number }}</code>
             </td>
             <td><strong>{{ e.last_name }}, {{ e.first_name }}</strong></td>
             <td>{{ e.agency_name }}</td>
@@ -174,31 +174,31 @@
               <span class="badge badge-registered">{{ e.workflow_status }}</span>
               {% endif %}
             </td>
-            <td style="text-align: right; white-space: nowrap; min-width: 500px; width: 500px;">
-              <div style="display: inline-flex; align-items: center; gap: 0.45rem; justify-content: flex-end; flex-wrap: nowrap; white-space: nowrap;">
+            <td style="text-align: right;">
+              <div style="display: inline-flex; align-items: center; gap: 0.45rem; justify-content: flex-end; flex-wrap: wrap;">
                 
                 <!-- Routing Slip with QR -->
                 <a href="{{ url_for('billing.print_clearance', encounter_id=e.encounter_id) }}" target="_blank" class="slip-btn slip-btn-primary" title="Print Official Routing Clearance Slip">
-                  <span class="material-symbols-sharp slip-icon">print</span>
+                  <i data-lucide="printer" class="slip-icon"></i>
                   <span>Routing Slip</span>
                 </a>
 
                 <!-- Lab Request Form 007 -->
                 <a href="{{ url_for('billing.print_lab_request', encounter_id=e.encounter_id) }}" target="_blank" class="slip-btn slip-btn-lab" title="Download Official Lab Request Slip">
-                  <span class="material-symbols-sharp slip-icon">biotech</span>
+                  <i data-lucide="microscope" class="slip-icon"></i>
                   <span>Lab Form</span>
                 </a>
 
                 <!-- Psych Form 002 -->
                 <a href="{{ url_for('billing.print_psych_entry', encounter_id=e.encounter_id) }}" target="_blank" class="slip-btn slip-btn-psych" title="Download Official Psych Form Slip">
-                  <span class="material-symbols-sharp slip-icon">psychology</span>
+                  <i data-lucide="brain" class="slip-icon"></i>
                   <span>Psych Form</span>
                 </a>
 
                 <!-- Official Receipt (if paid) -->
                 {% if e.payment_status in ['Paid', 'Cleared'] %}
                 <a href="{{ url_for('billing.receipt', encounter_id=e.encounter_id) }}" target="_blank" class="slip-btn slip-btn-receipt" title="View Official Receipt">
-                  <span class="material-symbols-sharp slip-icon">receipt_long</span>
+                  <i data-lucide="receipt-text" class="slip-icon"></i>
                   <span>Receipt</span>
                 </a>
                 {% endif %}

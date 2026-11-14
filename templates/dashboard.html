@@ -547,7 +547,7 @@
       <div class="flat-kpi-top">
         <span class="flat-kpi-label">Patient Today</span>
         <div class="flat-kpi-number">{{ stats.total_patients or 0 }}</div>
-        <div class="flat-kpi-icon-box" data-icon-role="patient_today" style="display: none;"><span class="material-symbols-sharp" style="font-size: 20px;">group</span></div>
+        <div class="flat-kpi-icon-box" data-icon-role="patient_today" style="display: none;"><i data-lucide="users" style="font-size: 20px;"></i></div>
       </div>
       <div class="flat-kpi-action-hint">
         <span class="hint-text">View Patients</span>
@@ -564,7 +564,7 @@
       <div class="flat-kpi-top">
         <span class="flat-kpi-label">Active Queue</span>
         <div class="flat-kpi-number">{{ stats.in_progress or 0 }}</div>
-        <div class="flat-kpi-icon-box" data-icon-role="active_queue" style="display: none;"><span class="material-symbols-sharp" style="font-size: 20px;">pending_actions</span></div>
+        <div class="flat-kpi-icon-box" data-icon-role="active_queue" style="display: none;"><i data-lucide="clock" style="font-size: 20px;"></i></div>
       </div>
       <div class="flat-kpi-action-hint">
         <span class="hint-text">View Queue</span>
@@ -581,7 +581,7 @@
       <div class="flat-kpi-top">
         <span class="flat-kpi-label">Pending</span>
         <div class="flat-kpi-number">{{ stats.awaiting_review or 0 }}</div>
-        <div class="flat-kpi-icon-box" data-icon-role="pending" style="display: none;"><span class="material-symbols-sharp" style="font-size: 20px;">hourglass_top</span></div>
+        <div class="flat-kpi-icon-box" data-icon-role="pending" style="display: none;"><i data-lucide="hourglass" style="font-size: 20px;"></i></div>
       </div>
       <div class="flat-kpi-action-hint">
         <span class="hint-text">View Pending</span>
@@ -598,7 +598,7 @@
       <div class="flat-kpi-top">
         <span class="flat-kpi-label">Releasing</span>
         <div class="flat-kpi-number">{{ stats.ready_release or 0 }}</div>
-        <div class="flat-kpi-icon-box" data-icon-role="releasing" style="display: none;"><span class="material-symbols-sharp" style="font-size: 20px;">inventory</span></div>
+        <div class="flat-kpi-icon-box" data-icon-role="releasing" style="display: none;"><i data-lucide="archive" style="font-size: 20px;"></i></div>
       </div>
       <div class="flat-kpi-action-hint">
         <span class="hint-text">View Releasing</span>
@@ -615,7 +615,7 @@
       <div class="flat-kpi-top">
         <span class="flat-kpi-label">Released Today</span>
         <div class="flat-kpi-number">{{ stats.released or 0 }}</div>
-        <div class="flat-kpi-icon-box" data-icon-role="released_today" style="display: none;"><span class="material-symbols-sharp" style="font-size: 20px;">task_alt</span></div>
+        <div class="flat-kpi-icon-box" data-icon-role="released_today" style="display: none;"><i data-lucide="circle-check" style="font-size: 20px;"></i></div>
       </div>
       <div class="flat-kpi-action-hint">
         <span class="hint-text">View Released</span>
@@ -632,7 +632,7 @@
     <!-- Listing Header -->
     <div class="listing-header">
       <div class="listing-title-group">
-        <div class="flat-kpi-icon-box icon-gray" id="listingCategoryIcon"><span class="material-symbols-sharp" style="font-size: 20px;">group</span></div>
+        <div class="flat-kpi-icon-box icon-gray" id="listingCategoryIcon"><i data-lucide="users" style="font-size: 20px;"></i></div>
         <div>
           <div class="listing-title-row">
             <h2 class="listing-title" id="listingCategoryTitle">Patient Today</h2>
@@ -698,7 +698,7 @@
       </div>
       {% else %}
       <div class="patient-empty-state">
-        <div class="empty-icon-box"><span class="material-symbols-sharp" style="font-size: 32px; color: var(--slate-400);">inbox</span></div>
+        <div class="empty-icon-box"><i data-lucide="inbox" style="font-size: 32px; color: var(--slate-400);"></i></div>
         <p class="empty-title">No Patients Registered Today</p>
         <p class="empty-desc">New patient registrations will appear here in real-time as they are recorded at the reception portal.</p>
       </div>
@@ -742,7 +742,7 @@
       </div>
       {% else %}
       <div class="patient-empty-state">
-        <div class="empty-icon-box"><span class="material-symbols-sharp" style="font-size: 32px; color: var(--slate-400);">inbox</span></div>
+        <div class="empty-icon-box"><i data-lucide="inbox" style="font-size: 32px; color: var(--slate-400);"></i></div>
         <p class="empty-title">Queue is Currently Clear</p>
         <p class="empty-desc">There are no patients currently undergoing active laboratory, radiology, or examination workstations.</p>
       </div>
@@ -786,7 +786,7 @@
       </div>
       {% else %}
       <div class="patient-empty-state">
-        <div class="empty-icon-box"><span class="material-symbols-sharp" style="font-size: 32px; color: var(--slate-400);">inbox</span></div>
+        <div class="empty-icon-box"><i data-lucide="inbox" style="font-size: 32px; color: var(--slate-400);"></i></div>
         <p class="empty-title">No Pending Reviews</p>
         <p class="empty-desc">All completed clinical test results have been evaluated by attending physicians.</p>
       </div>
@@ -830,7 +830,7 @@
       </div>
       {% else %}
       <div class="patient-empty-state">
-        <div class="empty-icon-box"><span class="material-symbols-sharp" style="font-size: 32px; color: var(--slate-400);">inbox</span></div>
+        <div class="empty-icon-box"><i data-lucide="inbox" style="font-size: 32px; color: var(--slate-400);"></i></div>
         <p class="empty-title">No Pending Releases</p>
         <p class="empty-desc">There are no patient records currently awaiting certificate issuance at the Medical Records station.</p>
       </div>
@@ -874,7 +874,7 @@
       </div>
       {% else %}
       <div class="patient-empty-state">
-        <div class="empty-icon-box"><span class="material-symbols-sharp" style="font-size: 32px; color: var(--slate-400);">inbox</span></div>
+        <div class="empty-icon-box"><i data-lucide="inbox" style="font-size: 32px; color: var(--slate-400);"></i></div>
         <p class="empty-title">No Certificates Released Today</p>
         <p class="empty-desc">Completed and released patient certificates will be cataloged here.</p>
       </div>

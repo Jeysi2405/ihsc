@@ -763,7 +763,7 @@
         <span class="tab-card-count">{{ users|length if users else 0 }} Accounts</span>
       </div>
       <div class="flat-kpi-icon-box icon-gray">
-        <span class="material-symbols-sharp" style="font-size: 22px;">manage_accounts</span>
+        <i data-lucide="user-cog" style="font-size: 22px;"></i>
       </div>
     </button>
 
@@ -775,7 +775,7 @@
         <span class="tab-card-count">{{ agencies|length if agencies else 0 }} Agencies</span>
       </div>
       <div class="flat-kpi-icon-box icon-gray">
-        <span class="material-symbols-sharp" style="font-size: 22px;">domain</span>
+        <i data-lucide="building-2" style="font-size: 22px;"></i>
       </div>
     </button>
 
@@ -787,7 +787,7 @@
         <span class="tab-card-count">{{ packages|length if packages else 0 }} Packages</span>
       </div>
       <div class="flat-kpi-icon-box icon-gray">
-        <span class="material-symbols-sharp" style="font-size: 22px;">inventory_2</span>
+        <i data-lucide="package" style="font-size: 22px;"></i>
       </div>
     </button>
   </div>
@@ -799,7 +799,7 @@
     <div class="flat-panel">
       <div class="flat-panel-header">
         <div class="listing-title-group">
-          <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">person_add</span></div>
+          <div class="flat-kpi-icon-box icon-gray"><i data-lucide="user-plus" style="font-size: 20px;"></i></div>
           <div>
             <h2 class="listing-title">Register New Staff Account</h2>
             <p class="listing-sub">Create access credentials and assign system roles</p>
@@ -847,7 +847,7 @@
     <section class="patient-listing-panel" aria-live="polite">
       <div class="listing-header">
         <div class="listing-title-group">
-          <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">badge</span></div>
+          <div class="flat-kpi-icon-box icon-gray"><i data-lucide="id-card" style="font-size: 20px;"></i></div>
           <div>
             <div class="listing-title-row">
               <h2 class="listing-title">Registered Personnel</h2>
@@ -926,7 +926,7 @@
       </div>
       {% else %}
       <div class="patient-empty-state">
-        <div class="empty-icon-box"><span class="material-symbols-sharp" style="font-size: 32px;">group_off</span></div>
+        <div class="empty-icon-box"><i data-lucide="user-x" style="font-size: 32px;"></i></div>
         <p class="empty-title">No Staff Accounts Registered</p>
         <p class="empty-desc">Create your first staff account above to grant system access.</p>
       </div>
@@ -941,7 +941,7 @@
     <div class="flat-panel">
       <div class="flat-panel-header">
         <div class="listing-title-group">
-          <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">add_business</span></div>
+          <div class="flat-kpi-icon-box icon-gray"><i data-lucide="building" style="font-size: 20px;"></i></div>
           <div>
             <h2 class="listing-title">Register New Agency / Client</h2>
             <p class="listing-sub">Add partner employer, recruitment agency, or client profile</p>
@@ -985,7 +985,7 @@
     <section class="patient-listing-panel" aria-live="polite">
       <div class="listing-header">
         <div class="listing-title-group">
-          <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">domain</span></div>
+          <div class="flat-kpi-icon-box icon-gray"><i data-lucide="building-2" style="font-size: 20px;"></i></div>
           <div>
             <div class="listing-title-row">
               <h2 class="listing-title">Accredited Directory</h2>
@@ -1021,7 +1021,7 @@
               <td><strong>{{ a.agency_name }}</strong></td>
               <td>{{ a.contact_person or '-' }}</td>
               <td>{{ a.email or '-' }}</td>
-              <td class="font-mono">{{ a.phone or '-' }}</td>
+              <td class="font-mono code-chip">{{ a.phone or '-' }}</td>
               <td class="col-end">
                 <form action="{{ url_for('admin.delete_agency', agency_id=a.id) }}" method="POST" class="inline-form"
                   data-confirm-message="Are you sure you want to delete agency '{{ a.agency_name }}'?">
@@ -1041,7 +1041,7 @@
       </div>
       {% else %}
       <div class="patient-empty-state">
-        <div class="empty-icon-box"><span class="material-symbols-sharp" style="font-size: 32px;">domain_disabled</span></div>
+        <div class="empty-icon-box"><i data-lucide="ban" style="font-size: 32px;"></i></div>
         <p class="empty-title">No Recruitment Agencies Registered</p>
         <p class="empty-desc">Add accredited partner agencies above to link incoming patients.</p>
       </div>
@@ -1056,7 +1056,7 @@
     <div class="flat-panel">
       <div class="flat-panel-header">
         <div class="listing-title-group">
-          <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">medical_services</span></div>
+          <div class="flat-kpi-icon-box icon-gray"><i data-lucide="briefcase-medical" style="font-size: 20px;"></i></div>
           <div>
             <h2 class="listing-title">Create Medical Package</h2>
             <p class="listing-sub">Define examination package, billing fee, and form reference</p>
@@ -1096,7 +1096,7 @@
     <section class="patient-listing-panel" aria-live="polite">
       <div class="listing-header">
         <div class="listing-title-group">
-          <div class="flat-kpi-icon-box icon-gray"><span class="material-symbols-sharp" style="font-size: 20px;">inventory_2</span></div>
+          <div class="flat-kpi-icon-box icon-gray"><i data-lucide="package" style="font-size: 20px;"></i></div>
           <div>
             <div class="listing-title-row">
               <h2 class="listing-title">Active Packages</h2>
@@ -1130,7 +1130,7 @@
               <td class="font-mono text-muted-mono">#{{ p.id }}</td>
               <td><strong>{{ p.package_name }}</strong></td>
               <td>{{ p.description or '-' }}</td>
-              <td class="font-mono"><strong>&#8369; {{ "%.2f"|format(p.price) }}</strong></td>
+              <td class="font-mono code-chip"><strong>&#8369; {{ "%.2f"|format(p.price) }}</strong></td>
               <td class="col-end">
                 <form action="{{ url_for('admin.delete_package', package_id=p.id) }}" method="POST" class="inline-form"
                   data-confirm-message="Are you sure you want to delete package '{{ p.package_name }}'?">
@@ -1150,7 +1150,7 @@
       </div>
       {% else %}
       <div class="patient-empty-state">
-        <div class="empty-icon-box"><span class="material-symbols-sharp" style="font-size: 32px;">inventory_2</span></div>
+        <div class="empty-icon-box"><i data-lucide="package" style="font-size: 32px;"></i></div>
         <p class="empty-title">No Medical Packages Configured</p>
         <p class="empty-desc">Define medical screening examination packages and fee schedules above.</p>
       </div>

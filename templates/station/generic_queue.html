@@ -20,13 +20,13 @@ endblock %}
     </div>
     <div class="workspace-actions">
       <a href="{{ url_for('station.station_records', station_code=station.station_code or station.code) }}" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600;">
-        <span class="material-symbols-sharp" style="font-size: 18px;">folder_shared</span>
+        <i data-lucide="folder-open" style="font-size: 18px;"></i>
         <span>View Records</span>
       </a>
     </div>
   </div>
 
-  <div class="queue-card">
+  <div class="queue-card card" style="padding: 0; overflow: hidden;">
     <div class="queue-card-header">
       <div class="queue-title-wrap">
         <h2 class="queue-title">{{ station.station_name or station.name or station.station_code }} Patient Queue</h2>
@@ -40,13 +40,13 @@ endblock %}
     style="padding: 1.25rem 1.5rem 1rem 1.5rem; margin: 0; display: flex; gap: var(--space-3); align-items: center; box-sizing: border-box; width: 100%;">
     <div class="input-icon-wrapper" style="flex: 1; position: relative;">
       <input type="text" name="q" id="stationSearchInput" value="{{ search_q or '' }}" class="form-control" placeholder="Search patient queue by Patient ID or Name..." onkeyup="filterLiveQueueRows(this.value)">
-      <span class="material-symbols-sharp" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--slate-400); pointer-events: none;">search</span>
+      <i data-lucide="search" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--slate-400); pointer-events: none;"></i>
     </div>
 
     {% if search_q %}
     <a href="{{ url_for('station.station_queue', station_code=station.station_code or station.code) }}"
       class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
-      <span class="material-symbols-sharp" style="font-size: 16px;">close</span>
+      <i data-lucide="x" style="font-size: 16px;"></i>
       <span>Clear</span>
     </a>
     {% endif %}
@@ -71,7 +71,7 @@ endblock %}
         {% for e in encounters %}
         <tr data-encounter-id="{{ e.encounter_id }}">
           <td>
-            <code class="font-mono"
+            <code class="font-mono code-chip"
               style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none;">{{ e.patient_number }}</code>
           </td>
           <td><strong>{{ e.last_name }}, {{ e.first_name }}</strong></td>
@@ -82,7 +82,7 @@ endblock %}
             {% if e.is_locked %}
             <div class="status-locked-box"
               title="{{ e.lock_reason or 'Prerequisite station must be completed first.' }}">
-              <span class="material-symbols-sharp" style="font-size: 14px; vertical-align: middle;">lock</span>
+              <i data-lucide="lock" style="font-size: 14px; vertical-align: middle;"></i>
               <span>{{ e.lock_reason or "Prerequisite station must be completed first." }}</span>
             </div>
             {% elif e.station_result_status == 'Within Range' or e.workflow_status == 'Completed' %}
@@ -96,7 +96,7 @@ endblock %}
               {% if e.is_locked %}
               <button class="btn-locked-icon" title="{{ e.lock_reason or 'Prerequisite station incomplete' }}" disabled
                 aria-label="Locked">
-                <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">lock</span>
+                <i data-lucide="lock" style="font-size: 16px; vertical-align: middle;"></i>
               </button>
               {% else %}
                 {% if e.station_result_status %}
@@ -107,19 +107,19 @@ endblock %}
                 {% if (station.station_code or station.code) == 'XRAY' %}
                 <a href="{{ url_for('station.print_official_form', form_code='form020', encounter_id=e.encounter_id) }}" target="_blank"
                   class="btn btn-secondary btn-icon-only" title="Print Form 020: Chest X-Ray Report">
-                  <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">print</span>
+                  <i data-lucide="printer" style="font-size: 16px; vertical-align: middle;"></i>
                 </a>
                 {% elif (station.station_code or station.code) == 'AUDIO' %}
                 <a href="{{ url_for('station.print_official_form', form_code='form022', encounter_id=e.encounter_id) }}" target="_blank"
                   class="btn btn-secondary btn-icon-only" title="Print Form 022: Audiometry Report">
-                  <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">print</span>
+                  <i data-lucide="printer" style="font-size: 16px; vertical-align: middle;"></i>
                 </a>
                 {% endif %}
                 {% else %}
                 <a href="{{ url_for('station.enter_exam', station_code=station.station_code or station.code, encounter_id=e.encounter_id) }}"
                   class="btn btn-primary btn-compact" title="Enter Examination">
                   <span>Enter</span>
-                  <span class="material-symbols-sharp" style="font-size: 14px; vertical-align: middle;">arrow_forward</span>
+                  <i data-lucide="arrow-right" style="font-size: 14px; vertical-align: middle;"></i>
                 </a>
                 {% endif %}
               {% endif %}
@@ -133,7 +133,7 @@ endblock %}
 
   <div id="queueEmptyState" class="queue-empty-box" style="margin: 0 1.5rem 1.5rem 1.5rem; {% if encounters %}display: none;{% endif %}">
     <div class="queue-empty-icon-wrap">
-      <span class="material-symbols-sharp" style="font-size: 32px; color: var(--slate-400);">inbox</span>
+      <i data-lucide="inbox" style="font-size: 32px; color: var(--slate-400);"></i>
     </div>
     <h3 class="queue-empty-title">No Pending Patients in Queue</h3>
     <p class="queue-empty-desc">

@@ -19,19 +19,19 @@
     <div class="workspace-actions">
       {% if is_lab or (station.station_code or station.code) == 'LAB' %}
       <a href="{{ url_for('station.lab_queue') }}" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600;">
-        <span class="material-symbols-sharp" style="font-size: 18px;">arrow_back</span>
+        <i data-lucide="arrow-left" style="font-size: 18px;"></i>
         <span>Back to Queue</span>
       </a>
       {% else %}
       <a href="{{ url_for('station.station_queue', station_code=station.station_code or station.code) }}" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600;">
-        <span class="material-symbols-sharp" style="font-size: 18px;">arrow_back</span>
+        <i data-lucide="arrow-left" style="font-size: 18px;"></i>
         <span>Back to Queue</span>
       </a>
       {% endif %}
     </div>
   </div>
 
-  <div class="queue-card">
+  <div class="queue-card card" style="padding: 0; overflow: hidden;">
     <div class="queue-card-header">
       <div class="queue-title-wrap">
         <h2 class="queue-title">Examination Records History</h2>
@@ -65,13 +65,13 @@
       {% endif %}
       <div class="input-icon-wrapper" style="flex: 1; position: relative;">
         <input type="text" name="q" id="stationRecordSearchInput" value="{{ search_q or '' }}" class="form-control" placeholder="Search examination records by Patient ID, Name, or Agency..." onkeyup="filterRecordsRows(this.value)">
-        <span class="material-symbols-sharp" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--slate-400); pointer-events: none;">search</span>
+        <i data-lucide="search" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--slate-400); pointer-events: none;"></i>
       </div>
 
       {% if search_q %}
       <a href="{{ base_url }}{% if status_filter %}?status={{ status_filter }}{% endif %}"
          class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
-        <span class="material-symbols-sharp" style="font-size: 16px;">close</span>
+        <i data-lucide="x" style="font-size: 16px;"></i>
         <span>Clear</span>
       </a>
       {% endif %}
@@ -96,7 +96,7 @@
           {% for r in records %}
           <tr data-encounter-id="{{ r.encounter_id }}">
             <td>
-              <code class="font-mono" style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none;">{{ r.patient_number }}</code>
+              <code class="font-mono code-chip" style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none;">{{ r.patient_number }}</code>
             </td>
             <td><strong>{{ r.last_name }}, {{ r.first_name }}</strong></td>
             <td>{{ r.gender }} <span style="color: var(--slate-400);">&bull;</span> {{ r.dob }}</td>
@@ -126,11 +126,11 @@
                 </a>
                 <a href="{{ url_for('station.print_lab_request', encounter_id=r.encounter_id) }}" target="_blank"
                    class="btn btn-secondary btn-icon-only" title="Print Form 003: Lab Request Slip">
-                  <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">science</span>
+                  <i data-lucide="flask-conical" style="font-size: 16px; vertical-align: middle;"></i>
                 </a>
                 <a href="{{ url_for('station.print_lab_form', encounter_id=r.encounter_id) }}" target="_blank"
                    class="btn btn-secondary btn-icon-only" title="Print Form 007: Official Lab Report">
-                  <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">description</span>
+                  <i data-lucide="file-text" style="font-size: 16px; vertical-align: middle;"></i>
                 </a>
                 {% else %}
                 <a href="{{ url_for('station.enter_exam', station_code=station.station_code or station.code, encounter_id=r.encounter_id) }}"
@@ -140,12 +140,12 @@
                 {% if (station.station_code or station.code) == 'XRAY' %}
                 <a href="{{ url_for('station.print_official_form', form_code='form020', encounter_id=r.encounter_id) }}" target="_blank"
                    class="btn btn-secondary btn-icon-only" title="Print Form 020: Chest X-Ray Report">
-                  <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">print</span>
+                  <i data-lucide="printer" style="font-size: 16px; vertical-align: middle;"></i>
                 </a>
                 {% elif (station.station_code or station.code) == 'AUDIO' %}
                 <a href="{{ url_for('station.print_official_form', form_code='form022', encounter_id=r.encounter_id) }}" target="_blank"
                    class="btn btn-secondary btn-icon-only" title="Print Form 022: Audiometry Report">
-                  <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">print</span>
+                  <i data-lucide="printer" style="font-size: 16px; vertical-align: middle;"></i>
                 </a>
                 {% endif %}
                 {% endif %}
@@ -160,7 +160,7 @@
     <!-- Empty State -->
     <div id="recordsEmptyState" class="queue-empty-box" style="margin: 0 1.5rem 1.5rem 1.5rem; {% if records %}display: none;{% endif %}">
       <div class="queue-empty-icon-wrap">
-        <span class="material-symbols-sharp" style="font-size: 32px; color: var(--slate-400);">inbox</span>
+        <i data-lucide="inbox" style="font-size: 32px; color: var(--slate-400);"></i>
       </div>
       <h3 class="queue-empty-title">No Examination Records Found</h3>
       <p class="queue-empty-desc">

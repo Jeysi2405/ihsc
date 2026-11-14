@@ -205,7 +205,7 @@ class LiveQueueManager {
     if (e.is_locked) {
       statusCell = `
         <div class="status-locked-box" title="${this.escapeHtml(e.lock_reason || 'Prerequisite station must be completed first.')}">
-          <span class="material-symbols-sharp" style="font-size: 14px; vertical-align: middle;">lock</span>
+          <i data-lucide="lock" style="font-size: 14px; vertical-align: middle;"></i>
           <span>${this.escapeHtml(e.lock_reason || 'Prerequisite station must be completed first.')}</span>
         </div>`;
     } else if (e.station_result_status === 'Within Range' || e.workflow_status === 'Completed') {
@@ -218,7 +218,7 @@ class LiveQueueManager {
     if (e.is_locked) {
       actionCell = `
         <button class="btn-locked-icon" title="${this.escapeHtml(e.lock_reason || 'Prerequisite station incomplete')}" disabled aria-label="Locked">
-          <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">lock</span>
+          <i data-lucide="lock" style="font-size: 16px; vertical-align: middle;"></i>
         </button>`;
     } else {
       const enterUrl = `/station/enter/${encodeURIComponent(this.stationCode)}/${e.encounter_id}`;
@@ -230,19 +230,19 @@ class LiveQueueManager {
         if (this.stationCode === 'XRAY') {
           actionCell += `
             <a href="/station/print/form020/${e.encounter_id}" target="_blank" class="btn btn-secondary btn-icon-only" title="Print Form 020: Chest X-Ray Report">
-              <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">print</span>
+              <i data-lucide="printer" style="font-size: 16px; vertical-align: middle;"></i>
             </a>`;
         } else if (this.stationCode === 'AUDIO') {
           actionCell += `
             <a href="/station/print/form022/${e.encounter_id}" target="_blank" class="btn btn-secondary btn-icon-only" title="Print Form 022: Audiometry Report">
-              <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">print</span>
+              <i data-lucide="printer" style="font-size: 16px; vertical-align: middle;"></i>
             </a>`;
         }
       } else {
         actionCell = `
           <a href="${enterUrl}" class="btn btn-primary btn-compact" title="Enter Examination">
             <span>Enter</span>
-            <span class="material-symbols-sharp" style="font-size: 14px; vertical-align: middle;">arrow_forward</span>
+            <i data-lucide="arrow-right" style="font-size: 14px; vertical-align: middle;"></i>
           </a>`;
       }
     }
@@ -273,7 +273,7 @@ class LiveQueueManager {
     if (e.is_locked) {
       statusCell = `
         <div class="status-locked-box" title="Prerequisite Station Incomplete">
-          <span class="material-symbols-sharp" style="font-size: 14px; vertical-align: middle;">lock</span>
+          <i data-lucide="lock" style="font-size: 14px; vertical-align: middle;"></i>
           <span>Prerequisite station must be completed first.</span>
         </div>`;
     } else if (['Within Range', 'Completed', 'Passed'].includes(e.lab_status)) {
@@ -290,7 +290,7 @@ class LiveQueueManager {
     if (e.is_locked) {
       actionCell = `
         <button class="btn-locked-icon" title="Prerequisite station incomplete" disabled aria-label="Locked">
-          <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">lock</span>
+          <i data-lucide="lock" style="font-size: 16px; vertical-align: middle;"></i>
         </button>`;
     } else {
       if (!e.has_submitted_sample) {
@@ -308,10 +308,10 @@ class LiveQueueManager {
           <span>${e.lab_status ? 'Edit' : 'Enter'}</span>
         </a>
         <a href="/station/print/lab_request/${e.encounter_id}" target="_blank" class="btn btn-secondary btn-icon-only" title="Print Form 003: Lab Request Slip">
-          <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">science</span>
+          <i data-lucide="flask-conical" style="font-size: 16px; vertical-align: middle;"></i>
         </a>
         <a href="/station/print/form007/${e.encounter_id}" target="_blank" class="btn btn-secondary btn-icon-only" title="Form 007">
-          <span class="material-symbols-sharp" style="font-size: 16px; vertical-align: middle;">description</span>
+          <i data-lucide="file-text" style="font-size: 16px; vertical-align: middle;"></i>
         </a>`;
     }
 

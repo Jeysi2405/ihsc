@@ -32,17 +32,17 @@
 
 
 
-  /* Surfaces & Canvas (Ant Design Layout & Containers) */
+  /* Surfaces & Canvas (Clinical, Glare-Free Off-White) */
 
-  --bg-body: #f8fafc;           /* Ant Design Pro Layout Canvas */
+  --bg-body: #f4f7f8;           /* Soft Clinical Canvas */
 
-  --bg-surface: #ffffff;        /* Component Container / Card */
+  --bg-surface: #fcfdfe;        /* Glare-Free Card Surface */
 
   --bg-surface-elevated: #ffffff;
 
-  --bg-subtle: #f8fafc;         /* Ant Design Table Header / Muted */
+  --bg-subtle: #f1f5f6;         /* Table Header / Muted */
 
-  --bg-subtle-hover: #f1f5f9;   /* Ant Design Component Hover */
+  --bg-subtle-hover: #e8eff1;   /* Component Hover */
 
 
 
@@ -80,41 +80,41 @@
 
 
 
-  /* Primary Brand: Ant Design 5 Daybreak Blue (#2563eb) Scale */
+  /* Primary Brand: Clinical Teal (#0d9488) Scale — Calm & Eye-Friendly */
 
-  --primary-50: #eff6ff;        /* Blue-1 (Light Selected Bg) */
+  --primary-50: #f0fdfa;        /* Teal-50 (Light Selected Bg) */
 
-  --primary-100: #dbeafe;       /* Blue-2 */
+  --primary-100: #ccfbf1;       /* Teal-100 */
 
-  --primary-200: #bfdbfe;       /* Blue-3 (Border) */
+  --primary-200: #99f6e4;       /* Teal-200 (Border) */
 
-  --primary-300: #93c5fd;       /* Blue-4 */
+  --primary-300: #5eead4;       /* Teal-300 */
 
-  --primary-400: #60a5fa;       /* Blue-5 (Hover) */
+  --primary-400: #2dd4bf;       /* Teal-400 (Hover) */
 
-  --primary-500: #3b82f6;       /* Blue-6 (Base Primary Brand) */
+  --primary-500: #14b8a6;       /* Teal-500 (Base Primary Brand) */
 
-  --primary-600: #2563eb;       /* Primary */
+  --primary-600: #0d9488;       /* Teal-600 (Primary) */
 
-  --primary-700: #1d4ed8;       /* Blue-7 (Active / Click) */
+  --primary-700: #0f766e;       /* Teal-700 (Active / Click) */
 
-  --primary-800: #1e40af;       /* Blue-8 */
+  --primary-800: #115e59;       /* Teal-800 */
 
-  --primary-900: #1e3a8a;       /* Blue-9 */
+  --primary-900: #134e4a;       /* Teal-900 */
 
-  --icon-blue: #2563eb;         /* Blue #2563eb when background is white */
+  --icon-blue: #0d9488;         /* Clinical Teal Icon */
 
-  --icon-color: #2563eb;
+  --icon-color: #0d9488;
 
 
 
-  /* Ambient Glows & Translucencies (Ant Design Subtle Glow) */
+  /* Ambient Glows & Translucencies */
 
-  --primary-glow: rgba(37, 99, 235, 0.12);
+  --primary-glow: rgba(13, 148, 136, 0.14);
 
-  --primary-glow-subtle: rgba(37, 99, 235, 0.06);
+  --primary-glow-subtle: rgba(13, 148, 136, 0.06);
 
-  --primary-ring: 0 0 0 3px rgba(37, 99, 235, 0.18);
+  --primary-ring: 0 0 0 3px rgba(13, 148, 136, 0.18);
 
 
 
@@ -426,7 +426,7 @@
 
 [data-theme="dark"] .material-icon,
 
-[data-theme="dark"] .material-symbols-outlined,
+[data-theme="dark"] .lucide,
 
 [data-theme="dark"] .nav-icon,
 
@@ -552,7 +552,7 @@
 
 @font-face {
 
-  font-family: 'Inter';
+  font-family: 'Plus Jakarta Sans';
 
   font-style: normal;
 
@@ -568,7 +568,7 @@
 
 @font-face {
 
-  font-family: 'Inter';
+  font-family: 'Plus Jakarta Sans';
 
   font-style: normal;
 
@@ -584,7 +584,7 @@
 
 @font-face {
 
-  font-family: 'Inter';
+  font-family: 'Plus Jakarta Sans';
 
   font-style: normal;
 
@@ -600,7 +600,7 @@
 
 @font-face {
 
-  font-family: 'Inter';
+  font-family: 'Plus Jakarta Sans';
 
   font-style: normal;
 
@@ -648,9 +648,9 @@
 
   /* Google Fonts Inter Typography Stack */
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-  --font-mono: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
 
 
@@ -889,8 +889,8 @@ img, svg {
    Razor-sharp, crisp rendering with optical size & calibrated colors
    ========================================================================== */
 
-.material-symbols-sharp,
-.material-symbols-outlined,
+.lucide,
+.lucide,
 .material-icons,
 [class*="material-symbols"] {
   font-family: 'Material Symbols Sharp', 'Material Symbols Outlined', 'Material Icons' !important;
@@ -921,10 +921,10 @@ img, svg {
 }
 
 /* Filled variant for active/selected items */
-.material-symbols-sharp.filled,
-.material-symbols-outlined.filled,
-.nav-item.active .material-symbols-sharp,
-.nav-item.active .material-symbols-outlined {
+.lucide.filled,
+.lucide.filled,
+.nav-item.active .lucide,
+.nav-item.active .lucide {
   font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
 }
 
@@ -1038,7 +1038,7 @@ p {
 
 code.font-mono {
 
-  font-family: 'Inter', var(--font-mono) !important;
+  font-family: 'Plus Jakarta Sans', var(--font-mono) !important;
 
   font-feature-settings: "tnum" 1, "zero" 1;
 
@@ -2160,7 +2160,7 @@ code.font-mono {
 
 .header-clock-time {
 
-  font-family: 'Inter', var(--font-mono) !important;
+  font-family: 'Plus Jakarta Sans', var(--font-mono) !important;
 
   font-size: 1.15rem;
 
@@ -3720,19 +3720,19 @@ code.font-mono {
 
 .btn-primary .material-icon,
 
-.btn-primary .material-symbols-outlined,
+.btn-primary .lucide,
 
 .btn-danger svg,
 
 .btn-danger .material-icon,
 
-.btn-danger .material-symbols-outlined,
+.btn-danger .lucide,
 
 .btn-success svg,
 
 .btn-success .material-icon,
 
-.btn-success .material-symbols-outlined,
+.btn-success .lucide,
 
 .btn-cert-view svg,
 
@@ -7395,7 +7395,7 @@ pre,
 .invoice-number,
 .stat-number,
 .tabular-nums {
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
 }
 
 code,
@@ -7419,8 +7419,8 @@ pre,
    ========================================================================== */
 
 /* Universal Google Fonts Icon Font Family Enforcer */
-.material-symbols-sharp,
-.material-symbols-outlined,
+.lucide,
+.lucide,
 .material-icons,
 [class*="material-symbols"] {
   font-family: 'Material Symbols Sharp', 'Material Symbols Outlined', 'Material Icons' !important;
@@ -7474,26 +7474,26 @@ pre,
 }
 
 /* Button Icons Color Alignment */
-.btn-primary .material-symbols-sharp,
-.btn-primary .material-symbols-outlined,
+.btn-primary .lucide,
+.btn-primary .lucide,
 .btn-primary svg {
   color: #ffffff !important;
 }
 
-.btn-danger .material-symbols-sharp,
-.btn-danger .material-symbols-outlined,
+.btn-danger .lucide,
+.btn-danger .lucide,
 .btn-danger svg {
   color: #ffffff !important;
 }
 
-.btn-success .material-symbols-sharp,
-.btn-success .material-symbols-outlined,
+.btn-success .lucide,
+.btn-success .lucide,
 .btn-success svg {
   color: #ffffff !important;
 }
 
-.btn-secondary .material-symbols-sharp,
-.btn-secondary .material-symbols-outlined,
+.btn-secondary .lucide,
+.btn-secondary .lucide,
 .btn-secondary svg {
   color: var(--slate-600, #475569) !important;
 }
@@ -7601,9 +7601,9 @@ pre,
 
 /* Input Search Icons */
 .input-icon-wrapper .input-icon,
-.verified-search-box .material-symbols-sharp,
-.billing-search-form .material-symbols-sharp,
-.intake-search-box .material-symbols-sharp {
+.verified-search-box .lucide,
+.billing-search-form .lucide,
+.intake-search-box .lucide {
   color: var(--slate-400, #94a3b8) !important;
   font-size: 19px !important;
   line-height: 1;
@@ -8577,13 +8577,17 @@ select[size]:not([size="1"]) {
 
 /* Code tokens & monospace chips */
 code.font-mono,
-.code-chip {
-  background-color: #f1f5f9 !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 4px !important;
-  padding: 0.15rem 0.35rem !important;
-  color: #0f172a !important;
-  font-size: 0.8125rem !important;
+/* Universal Patient ID Code Chip (matches Clearance Certificates Queue) */
+.code-chip,
+code.code-chip,
+.font-mono.code-chip {
+  background-color: transparent !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  font-weight: 700 !important;
+  font-size: 0.88rem !important;
+  color: var(--slate-900) !important;
 }
 
 /* ==========================================================================
@@ -8901,7 +8905,7 @@ td code.font-mono[style*="background:transparent"] {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
 }
 
-.queue-card .search-toolbar .input-icon-wrapper .material-symbols-sharp {
+.queue-card .search-toolbar .input-icon-wrapper .lucide {
   position: absolute !important;
   left: 0.85rem !important;
   top: 50% !important;
@@ -9029,4 +9033,106 @@ td code.font-mono[style*="background:transparent"] {
     width: 100% !important;
     flex-wrap: wrap !important;
   }
+}
+
+/* Lucide Icons Base */
+svg.lucide,
+.sidebar svg.lucide,
+.nav-item svg.lucide,
+.btn svg.lucide {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+  stroke-width: 2;
+  fill: none !important;
+  stroke: currentColor;
+}
+
+svg.lucide * {
+  fill: none !important;
+}
+
+/* Unified Table Style (matches Clearance Certificates Queue) */
+.table,
+.clean-table,
+.clean-exec-table,
+.clean-records-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: left;
+  background: transparent;
+}
+
+.table thead th,
+.clean-table thead th,
+.clean-exec-table thead th,
+.clean-records-table thead th {
+  background-color: var(--slate-50);
+  color: var(--slate-500);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  border-top: none;
+  border-radius: 0 !important;
+  white-space: nowrap;
+}
+
+.table tbody tr,
+.clean-table tbody tr,
+.clean-exec-table tbody tr,
+.clean-records-table tbody tr {
+  border-bottom: 1px solid var(--border-color);
+  transition: background-color 0.12s ease;
+}
+
+.table tbody tr:hover,
+.clean-table tbody tr:hover,
+.clean-exec-table tbody tr:hover,
+.clean-records-table tbody tr:hover {
+  background-color: var(--slate-50);
+}
+
+.table tbody td,
+.clean-table tbody td,
+.clean-exec-table tbody td,
+.clean-records-table tbody td {
+  padding: 0.65rem 1rem;
+  color: var(--slate-700);
+  vertical-align: middle;
+  border-top: none;
+}
+
+
+/* Uniform Table Card Container */
+.card-table-container,
+.queue-card,
+.flat-table-card {
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.queue-card-header,
+.flat-table-bar,
+.card-header-uniform {
+  padding: 0.75rem 1.25rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 1rem !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  flex-wrap: wrap !important;
+  background-color: var(--bg-surface) !important;
+}
+
+.queue-title,
+.flat-table-title {
+  margin: 0 !important;
+  font-size: 1.1rem !important;
+  font-weight: 700 !important;
+  color: var(--slate-900) !important;
 }

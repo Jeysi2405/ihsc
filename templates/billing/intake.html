@@ -35,7 +35,7 @@
   </header>
 
   <!-- Intake Table Card -->
-  <div class="card" style="padding: 1.5rem; margin-top: 1.5rem;">
+  <div class="card" style="padding: 0; margin-top: 1.5rem; overflow: hidden;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
       <div style="display: flex; align-items: center; gap: 0.75rem;">
         <h3 style="font-size: 1.05rem; font-weight: 700; margin: 0; color: var(--slate-900);">Pending Intake Queue</h3>
@@ -43,7 +43,7 @@
       </div>
 
       <form method="GET" action="{{ url_for('billing.intake') }}" class="intake-search-box" style="position: relative;">
-        <span class="material-symbols-sharp" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--slate-400); pointer-events: none;">search</span>
+        <i data-lucide="search" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--slate-400); pointer-events: none;"></i>
         <input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm" placeholder="Search by name, patient ID, agency...">
       </form>
     </div>
@@ -79,7 +79,7 @@
               <form action="{{ url_for('billing.verify_patient', encounter_id=e.encounter_id) }}" method="POST" style="margin: 0; display: inline-block;">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;" title="Verify identity and admit candidate">
-                  <span class="material-symbols-sharp" style="font-size: 16px;">check</span>
+                  <i data-lucide="check" style="font-size: 16px;"></i>
                   <span>Verify & Route</span>
                 </button>
               </form>
