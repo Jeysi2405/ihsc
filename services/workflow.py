@@ -396,3 +396,648 @@ def return_station_for_correction(db, encounter_id, target_station_code, doctor_
                VALUES (?, ?, 'Pending Clearance', ?, 'Returned for Correction', CURRENT_TIMESTAMP)""",
             (encounter_id, user_id, doctor_remarks)
         )
+
+
+PORTAL_STATION_METADATA = {
+    'RECEPTION': {
+        'name': 'Reception & Intake',
+        'category': 'Admissions',
+        'icon': 'how_to_reg',
+        'description': 'Identity verification, admission check-in, and routing slip assignment.'
+    },
+    'CASHIER': {
+        'name': 'Cashier & Billing',
+        'category': 'Billing',
+        'icon': 'payments',
+        'description': 'Package payment settlement or corporate billing clearance.'
+    },
+    'LAB': {
+        'name': 'Laboratory Station',
+        'category': 'Diagnostics',
+        'icon': 'biotech',
+        'description': 'Blood chemistry, hematology, urinalysis, fecalysis, and serology screening.'
+    },
+    'XRAY': {
+        'name': 'X-Ray Station',
+        'category': 'Diagnostics',
+        'icon': 'radiology',
+        'description': 'Chest radiography imaging and radiological evaluation.'
+    },
+    'OPTICAL': {
+        'name': 'Optical Station',
+        'category': 'Diagnostics',
+        'icon': 'visibility',
+        'description': 'Visual acuity testing and Ishihara color vision screening.'
+    },
+    'VITALS': {
+        'name': 'Vital Signs Station',
+        'category': 'Clinical',
+        'icon': 'monitor_heart',
+        'description': 'Blood pressure, heart rate, height, weight, and BMI measurements.'
+    },
+    'ECG': {
+        'name': 'ECG Station',
+        'category': 'Diagnostics',
+        'icon': 'ecg_heart',
+        'description': 'Electrocardiogram recording and cardiac rhythm screening.'
+    },
+    'AUDIO': {
+        'name': 'Audiometry Station',
+        'category': 'Diagnostics',
+        'icon': 'hearing',
+        'description': 'Pure-tone hearing acuity assessment across frequency thresholds.'
+    },
+    'DENTAL': {
+        'name': 'Dental Station',
+        'category': 'Clinical',
+        'icon': 'dentistry',
+        'description': 'Oral examination and dental clearance assessment.'
+    },
+    'PHYSICIAN': {
+        'name': 'Physical Examination',
+        'category': 'Medical Review',
+        'icon': 'stethoscope',
+        'description': 'Comprehensive physical examination and attending physician evaluation.'
+    },
+    'PSYCH': {
+        'name': 'Psychological Examination',
+        'category': 'Clinical',
+        'icon': 'psychology',
+        'description': 'Psychological screening and psychometric evaluation.'
+    },
+    'RELEASE': {
+        'name': 'Certificate Release',
+        'category': 'Completion',
+        'icon': 'verified',
+        'description': 'Final Medical Records verification and PEME certificate release.'
+    }
+}
+
+PORTAL_PAID_STATUSES = ('Paid', 'Cleared', 'Billed to Company', 'Company Covered', 'Waived')
+
+
+def _normalize_portal_station_code(station_code: str) -> str:
+    code = (station_code or '').strip().upper()
+    if code == 'PE':
+        return 'PHYSICIAN'
+    return code
+
+
+def _strip_locked_prefix(reason: str) -> str:
+    text = (reason or '').strip()
+    if text.upper().startswith('LOCKED:'):
+        text = text[7:].strip()
+    return text
+
+
+def _format_portal_timestamp(value):
+    if value is None:
+        return None
+    if isinstance(value, datetime.datetime):
+        return value.strftime('%Y-%m-%d %H:%M:%S')
+    if isinstance(value, datetime.date):
+        return value.isoformat()
+    return str(value)
+
+
+def _make_portal_step(
+    step_number: int,
+    station_code: str,
+    fallback_name: str,
+    status: str,
+    badge_label: str,
+    *,
+    lock_reason: str = '',
+    remarks: str = '',
+    validated_at=None,
+    validator_name=None,
+    overall_status=None,
+    is_clinical: bool = False
+) -> dict:
+    meta = PORTAL_STATION_METADATA.get(station_code, {})
+    return {
+        'step_number': step_number,
+        'station_code': station_code,
+        'station_name': meta.get('name') or fallback_name or station_code,
+        'category': meta.get('category', 'Clinical'),
+        'icon': meta.get('icon', 'medical_services'),
+        'description': meta.get('description', ''),
+        'status': status,
+        'badge_label': badge_label,
+        'lock_reason': lock_reason,
+        'remarks': remarks,
+        'validated_at': _format_portal_timestamp(validated_at),
+        'validator_name': validator_name,
+        'overall_status': overall_status,
+        'is_clinical': is_clinical,
+    }
+
+
+def _build_completed_spotlight(steps: list, release_row) -> dict:
+    return {
+        'step_number': len(steps),
+        'station_code': 'COMPLETED',
+        'station_name': 'All Examinations Completed & Released',
+        'category': 'Completion',
+        'status': 'completed',
+        'badge_label': 'Completed',
+        'icon': 'verified',
+        'banner_tone': 'success',
+        'headline': 'Medical Examination Complete',
+        'instruction': (
+            'All required medical examinations are finished and your PEME medical clearance certificate has been released.'
+        ),
+        'lock_reason': '',
+        'remarks': (
+            release_row['acknowledgement_notes']
+            if release_row and release_row['acknowledgement_notes']
+            else ''
+        ),
+        'validated_at': _format_portal_timestamp(release_row['release_date']) if release_row else None,
+        'validator_name': release_row['released_by_name'] if release_row else None,
+        'overall_status': 'Released',
+        'is_clinical': False,
+    }
+
+
+def _build_current_station_spotlight(steps: list, review_row, release_row) -> dict:
+    release_step = next((s for s in steps if s['station_code'] == 'RELEASE'), None)
+    if release_step and release_step['status'] == 'completed':
+        return _build_completed_spotlight(steps, release_row)
+
+    first_hold = next((s for s in steps if s['status'] == 'on_hold'), None)
+    if first_hold:
+        spotlight = dict(first_hold)
+        code = first_hold['station_code']
+        if code == 'CASHIER':
+            spotlight['banner_tone'] = 'warning'
+            spotlight['headline'] = 'Payment Settlement Required'
+            spotlight['instruction'] = (
+                'Proceed to the Cashier counter to settle your examination fee or confirm corporate billing coverage.'
+            )
+        elif code == 'RELEASE':
+            fit_status = review_row['fit_status'] if review_row else ''
+            spotlight['banner_tone'] = 'danger' if fit_status == 'Unfit' else 'warning'
+            spotlight['headline'] = 'Medical Evaluation On Hold'
+            spotlight['instruction'] = (
+                first_hold['remarks']
+                or 'Please coordinate with the attending physician or Medical Records for further instructions.'
+            )
+        elif first_hold['overall_status'] == 'Needs Correction':
+            spotlight['banner_tone'] = 'danger'
+            spotlight['headline'] = f"Follow-up Required at {first_hold['station_name']}"
+            spotlight['instruction'] = (
+                first_hold['remarks']
+                or f"Please return to {first_hold['station_name']} for follow-up or correction."
+            )
+        else:
+            spotlight['banner_tone'] = 'warning'
+            spotlight['headline'] = f"{first_hold['station_name']} Flagged for Review"
+            spotlight['instruction'] = (
+                first_hold['remarks']
+                or f"Your {first_hold['station_name']} findings require clinical review. Please check with clinic staff."
+            )
+        return spotlight
+
+    first_ready = next((s for s in steps if s['status'] == 'ready'), None)
+    if first_ready:
+        spotlight = dict(first_ready)
+        code = first_ready['station_code']
+        if code == 'RECEPTION':
+            spotlight['banner_tone'] = 'info'
+            spotlight['headline'] = 'Proceed to Reception & Intake'
+            spotlight['instruction'] = (
+                'Present your Patient ID or QR pass at Reception to confirm your identity and start your medical route.'
+            )
+        elif code == 'CASHIER':
+            spotlight['banner_tone'] = 'info'
+            spotlight['headline'] = 'Proceed to Cashier & Billing'
+            spotlight['instruction'] = (
+                'Proceed to the Cashier window to settle your package fee or confirm corporate billing coverage.'
+            )
+        elif code == 'RELEASE':
+            spotlight['banner_tone'] = 'success'
+            spotlight['headline'] = 'Ready for Certificate Release'
+            spotlight['instruction'] = (
+                'All medical evaluations are complete. Proceed to Medical Records to claim your PEME certificate.'
+            )
+        else:
+            spotlight['banner_tone'] = 'info'
+            spotlight['headline'] = f"Next Station: {first_ready['station_name']}"
+            spotlight['instruction'] = (
+                f"You are cleared to proceed to {first_ready['station_name']}. Present your Patient ID QR pass to station staff."
+            )
+        return spotlight
+
+    sample_step = next((s for s in steps if s['status'] == 'sample_submitted'), None)
+    if sample_step:
+        spotlight = dict(sample_step)
+        spotlight['banner_tone'] = 'info'
+        spotlight['headline'] = 'Laboratory Results Pending'
+        spotlight['instruction'] = (
+            'Your laboratory specimen has been received and is being processed. Please wait while results are finalized.'
+        )
+        return spotlight
+
+    return _build_completed_spotlight(steps, release_row)
+
+
+def get_patient_portal_roadmap(db, encounter_id: int) -> dict:
+    """
+    Computes the real-time patient portal station roadmap, active step spotlight,
+    completion progress, and medical data summary for an encounter.
+    """
+    encounter = db.execute(
+        """SELECT e.id, e.patient_id, e.package_id, e.workflow_status, e.payment_status, e.payer_type,
+                  p.gender, p.patient_number
+           FROM peme_encounters e
+           JOIN patients p ON e.patient_id = p.id
+           WHERE e.id = ?""",
+        (encounter_id,)
+    ).fetchone()
+
+    if not encounter:
+        return {
+            'encounter_id': encounter_id,
+            'workflow_status': '',
+            'payment_status': '',
+            'payer_type': '',
+            'steps': [],
+            'current_station': None,
+            'progress': {'completed_count': 0, 'total_count': 0, 'percent': 0},
+            'medical_data_summary': {
+                'recorded_stations_count': 0,
+                'total_clinical_stations': 0,
+                'fit_status': None,
+                'review_decision': None,
+                'is_released': False,
+                'stations': [],
+            },
+        }
+
+    workflow_status = encounter['workflow_status'] or 'Not Started'
+    payment_status = encounter['payment_status'] or 'Pending'
+    payer_type = encounter['payer_type'] or 'Patient'
+
+    pkg_rows = db.execute(
+        """SELECT s.station_code, s.station_name, s.sequence_order
+           FROM package_stations ps
+           JOIN stations s ON ps.station_id = s.id
+           WHERE ps.package_id = ?
+             AND ps.is_required = 1
+             AND UPPER(s.station_code) != 'RECEPTION'
+           ORDER BY s.sequence_order ASC""",
+        (encounter['package_id'],)
+    ).fetchall()
+
+    clinical_defs = []
+    seen_codes = set()
+    if pkg_rows:
+        for row in pkg_rows:
+            norm = _normalize_portal_station_code(row['station_code'])
+            if norm in ('RECEPTION', 'CASHIER', 'RELEASE') or norm in seen_codes:
+                continue
+            seen_codes.add(norm)
+            clinical_defs.append((norm, row['station_name']))
+    else:
+        for code, name, _ in STATION_SEQUENCE:
+            norm = _normalize_portal_station_code(code)
+            if norm == 'RECEPTION' or norm in seen_codes:
+                continue
+            seen_codes.add(norm)
+            clinical_defs.append((norm, name))
+
+    sr_rows = db.execute(
+        """SELECT sr.station_code, sr.result_data, sr.overall_status, sr.recorded_at, sr.is_locked,
+                  u.full_name as recorded_by_name
+           FROM station_results sr
+           LEFT JOIN users u ON sr.recorded_by = u.id
+           WHERE sr.encounter_id = ?""",
+        (encounter_id,)
+    ).fetchall()
+    results_by_code = {}
+    for row in sr_rows:
+        norm = _normalize_portal_station_code(row['station_code'])
+        results_by_code[norm] = row
+
+    cl_rows = db.execute(
+        """SELECT cl.status, cl.validated_at, cl.remarks, s.station_code,
+                  u.full_name as validator_name
+           FROM clearance_logs cl
+           JOIN stations s ON cl.station_id = s.id
+           LEFT JOIN users u ON cl.validated_by = u.id
+           WHERE cl.encounter_id = ?
+           ORDER BY cl.validated_at ASC, cl.id ASC""",
+        (encounter_id,)
+    ).fetchall()
+    clearances_by_code = {}
+    for row in cl_rows:
+        norm = _normalize_portal_station_code(row['station_code'])
+        clearances_by_code[norm] = row
+
+    billing_row = db.execute(
+        """SELECT bp.invoice_number, bp.official_receipt_number, bp.payment_method,
+                  bp.payment_status, bp.amount_paid, bp.paid_at, bp.remarks,
+                  u.full_name as cashier_name
+           FROM billing_payments bp
+           LEFT JOIN users u ON bp.cashier_id = u.id
+           WHERE bp.encounter_id = ?
+           ORDER BY bp.id DESC LIMIT 1""",
+        (encounter_id,)
+    ).fetchone()
+
+    review_row = db.execute(
+        """SELECT pr.*, u.full_name as physician_name
+           FROM physician_reviews pr
+           LEFT JOIN users u ON pr.physician_id = u.id
+           WHERE pr.encounter_id = ?""",
+        (encounter_id,)
+    ).fetchone()
+
+    release_row = db.execute(
+        """SELECT rr.*, u.full_name as released_by_name
+           FROM release_records rr
+           LEFT JOIN users u ON rr.released_by = u.id
+           WHERE rr.encounter_id = ?""",
+        (encounter_id,)
+    ).fetchone()
+
+    steps = []
+
+    # Step 1: RECEPTION
+    reception_cl = clearances_by_code.get('RECEPTION')
+    reception_completed = (
+        (reception_cl is not None and reception_cl['status'] == 'Passed')
+        or (workflow_status != 'Not Started')
+    )
+    if reception_completed:
+        steps.append(_make_portal_step(
+            1,
+            'RECEPTION',
+            'Reception Station',
+            'completed',
+            'Completed',
+            remarks=(reception_cl['remarks'] if reception_cl and reception_cl['remarks'] else 'Intake and identity verified.'),
+            validated_at=(reception_cl['validated_at'] if reception_cl else None),
+            validator_name=(reception_cl['validator_name'] if reception_cl else None),
+            overall_status='Passed',
+            is_clinical=False,
+        ))
+    else:
+        steps.append(_make_portal_step(
+            1,
+            'RECEPTION',
+            'Reception Station',
+            'ready',
+            'Ready',
+            remarks=(reception_cl['remarks'] if reception_cl and reception_cl['remarks'] else 'Present your Patient ID at Reception for intake verification.'),
+            overall_status='Pending',
+            is_clinical=False,
+        ))
+
+    # Step 2: CASHIER
+    is_paid = payment_status in PORTAL_PAID_STATUSES
+    if is_paid:
+        cashier_remarks = f"Payment status: {payment_status}."
+        if billing_row:
+            receipt_no = billing_row['official_receipt_number'] or billing_row['invoice_number'] or ''
+            method = billing_row['payment_method'] or 'Cash'
+            cashier_remarks = f"Cleared via {method}" + (f" (Ref: {receipt_no})." if receipt_no else ".")
+        steps.append(_make_portal_step(
+            2,
+            'CASHIER',
+            'Cashier & Billing',
+            'completed',
+            'Completed',
+            remarks=cashier_remarks,
+            validated_at=(billing_row['paid_at'] if billing_row else None),
+            validator_name=(billing_row['cashier_name'] if billing_row else None),
+            overall_status=payment_status,
+            is_clinical=False,
+        ))
+    elif reception_completed:
+        steps.append(_make_portal_step(
+            2,
+            'CASHIER',
+            'Cashier & Billing',
+            'on_hold',
+            'Payment Pending',
+            remarks='Please settle billing at Cashier or confirm company coverage to unlock clinical stations.',
+            overall_status=payment_status,
+            is_clinical=False,
+        ))
+    else:
+        steps.append(_make_portal_step(
+            2,
+            'CASHIER',
+            'Cashier & Billing',
+            'ready',
+            'Ready',
+            remarks='Proceed to Cashier to settle billing after Reception check-in.',
+            overall_status=payment_status,
+            is_clinical=False,
+        ))
+
+    # Check if Physician has already given final Fit clearance for release
+    physician_approved_for_release = (
+        workflow_status in ('Ready for Release', 'Completed', 'Released')
+        and review_row is not None
+        and review_row['fit_status'] == 'Fit for Employment'
+    )
+
+    # Steps 3..N-1: Clinical stations
+    medical_stations = []
+    for idx, (code, db_name) in enumerate(clinical_defs, start=3):
+        sr = results_by_code.get(code)
+        cl = clearances_by_code.get(code)
+        cl_status = cl['status'] if cl else None
+        sr_overall = sr['overall_status'] if sr else None
+
+        validated_at = (cl['validated_at'] if cl and cl['validated_at'] else None) or (sr['recorded_at'] if sr and sr['recorded_at'] else None)
+        validator_name = (cl['validator_name'] if cl and cl['validator_name'] else None) or (sr['recorded_by_name'] if sr and sr['recorded_by_name'] else None)
+        overall_status = sr_overall or cl_status or 'Pending'
+        remarks = (cl['remarks'] if cl and cl['remarks'] else '') or ''
+        lock_reason = ''
+
+        if sr_overall == 'Needs Correction':
+            status = 'on_hold'
+            badge_label = 'Needs Correction'
+            if not remarks:
+                remarks = 'Station returned by physician for follow-up or correction.'
+        elif cl_status == 'Hold' and not (physician_approved_for_release and sr_overall != 'Needs Correction'):
+            status = 'on_hold'
+            badge_label = 'On Hold'
+            if not remarks:
+                remarks = 'Findings flagged for medical review.'
+        elif cl_status == 'Failed':
+            status = 'on_hold'
+            badge_label = 'On Hold'
+            if not remarks:
+                remarks = 'Station clearance requires medical follow-up.'
+        elif code == 'LAB' and sr is None and (cl_status == 'Pending' or workflow_status == 'Sample Submitted'):
+            status = 'sample_submitted'
+            badge_label = 'Sample Submitted'
+            if not remarks:
+                remarks = 'Laboratory specimen collected and received. Results pending analysis.'
+        elif sr is not None or cl_status == 'Passed':
+            status = 'completed'
+            badge_label = 'Completed'
+            if cl_status == 'Hold' and physician_approved_for_release:
+                remarks = 'Reviewed and cleared by attending physician.'
+            elif not remarks:
+                remarks = 'Examination completed.'
+        else:
+            unlocked, raw_reason = is_station_unlocked(db, encounter_id, code)
+            clean_reason = _strip_locked_prefix(raw_reason)
+            if unlocked and not reception_completed:
+                unlocked = False
+                clean_reason = 'Reception intake verification must be completed before proceeding.'
+            if unlocked:
+                status = 'ready'
+                badge_label = 'Ready'
+            else:
+                status = 'locked'
+                badge_label = 'Locked'
+                lock_reason = clean_reason or 'Prerequisite requirement not yet completed.'
+
+        step = _make_portal_step(
+            idx,
+            code,
+            db_name,
+            status,
+            badge_label,
+            lock_reason=lock_reason,
+            remarks=remarks,
+            validated_at=validated_at,
+            validator_name=validator_name,
+            overall_status=overall_status,
+            is_clinical=True,
+        )
+        steps.append(step)
+
+        parsed_result_data = {}
+        if sr and sr['result_data']:
+            try:
+                loaded = json.loads(sr['result_data'])
+                if isinstance(loaded, dict):
+                    parsed_result_data = {
+                        k: v for k, v in loaded.items()
+                        if k != 'csrf_token' and v not in (None, '')
+                    }
+            except Exception:
+                parsed_result_data = {}
+
+        medical_stations.append({
+            'station_code': step['station_code'],
+            'station_name': step['station_name'],
+            'category': step['category'],
+            'icon': step['icon'],
+            'status': step['status'],
+            'badge_label': step['badge_label'],
+            'overall_status': step['overall_status'],
+            'recorded': sr is not None,
+            'recorded_at': _format_portal_timestamp(sr['recorded_at']) if sr else None,
+            'recorded_by': sr['recorded_by_name'] if sr else None,
+            'is_locked': bool(sr['is_locked']) if sr else False,
+            'remarks': step['remarks'],
+            'result_data': parsed_result_data,
+        })
+
+    # Final Step: RELEASE
+    release_step_num = len(steps) + 1
+    is_released = (workflow_status == 'Released') or (release_row is not None)
+    if is_released:
+        release_remarks = 'PEME medical clearance certificate released.'
+        if release_row:
+            channel = release_row['dispatch_channel'] or 'Personal Release'
+            release_remarks = f"Released to {release_row['release_to']} via {channel}."
+        steps.append(_make_portal_step(
+            release_step_num,
+            'RELEASE',
+            'Certificate Release',
+            'completed',
+            'Completed',
+            remarks=release_remarks,
+            validated_at=(release_row['release_date'] if release_row else None),
+            validator_name=(release_row['released_by_name'] if release_row else None),
+            overall_status='Released',
+            is_clinical=False,
+        ))
+    elif workflow_status in ('Completed', 'Ready for Release'):
+        steps.append(_make_portal_step(
+            release_step_num,
+            'RELEASE',
+            'Certificate Release',
+            'ready',
+            'Ready',
+            remarks='Medical evaluation approved. Proceed to Medical Records for certificate release.',
+            validated_at=(review_row['validated_at'] if review_row else None),
+            validator_name=(review_row['physician_name'] if review_row else None),
+            overall_status=(review_row['fit_status'] if review_row else workflow_status),
+            is_clinical=False,
+        ))
+    elif workflow_status == 'Medical Hold':
+        hold_remarks = (
+            review_row['medical_remarks']
+            if review_row and review_row['medical_remarks']
+            else 'Encounter placed on Medical Hold pending physician clearance.'
+        )
+        steps.append(_make_portal_step(
+            release_step_num,
+            'RELEASE',
+            'Certificate Release',
+            'on_hold',
+            'Medical Hold',
+            remarks=hold_remarks,
+            validated_at=(review_row['validated_at'] if review_row else None),
+            validator_name=(review_row['physician_name'] if review_row else None),
+            overall_status=(review_row['fit_status'] if review_row else 'Medical Hold'),
+            is_clinical=False,
+        ))
+    else:
+        steps.append(_make_portal_step(
+            release_step_num,
+            'RELEASE',
+            'Certificate Release',
+            'locked',
+            'Locked',
+            lock_reason='Complete all required clinical examinations and physician evaluation before release.',
+            overall_status=workflow_status,
+            is_clinical=False,
+        ))
+
+    total_count = len(steps)
+    completed_count = sum(1 for s in steps if s['status'] in ('completed', 'sample_submitted'))
+    percent = int(round((completed_count / total_count) * 100)) if total_count > 0 else 0
+
+    current_station = _build_current_station_spotlight(steps, review_row, release_row)
+
+    medical_data_summary = {
+        'recorded_stations_count': sum(1 for st in medical_stations if st['recorded']),
+        'total_clinical_stations': len(medical_stations),
+        'fit_status': review_row['fit_status'] if review_row else None,
+        'review_decision': review_row['review_decision'] if review_row else None,
+        'medical_remarks': review_row['medical_remarks'] if review_row else None,
+        'physician_name': review_row['physician_name'] if review_row else None,
+        'validated_at': _format_portal_timestamp(review_row['validated_at']) if review_row else None,
+        'is_released': is_released,
+        'release_date': _format_portal_timestamp(release_row['release_date']) if release_row else None,
+        'release_to': release_row['release_to'] if release_row else None,
+        'dispatch_channel': release_row['dispatch_channel'] if release_row else None,
+        'stations': medical_stations,
+    }
+
+    return {
+        'encounter_id': encounter_id,
+        'workflow_status': workflow_status,
+        'payment_status': payment_status,
+        'payer_type': payer_type,
+        'steps': steps,
+        'current_station': current_station,
+        'progress': {
+            'completed_count': completed_count,
+            'total_count': total_count,
+            'percent': percent,
+        },
+        'medical_data_summary': medical_data_summary,
+    }
