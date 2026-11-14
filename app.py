@@ -62,6 +62,15 @@ def create_app():
                         path == '/auth/change-password' or 
                         path == '/auth/logout' or 
                         endpoint in ['auth.change_password', 'auth.logout']):
+                    if (request.is_json or
+                            request.headers.get('X-Requested-With') == 'XMLHttpRequest' or
+                            request.accept_mimetypes.best == 'application/json' or
+                            path.startswith('/stream/')):
+                        return {
+                            "error": "Password change required",
+                            "redirect": url_for('auth.change_password'),
+                            "status": 403
+                        }, 403
                     return redirect(url_for('auth.change_password'))
 
     @app.context_processor
@@ -102,12 +111,20 @@ def create_app():
             db.execute("SELECT 1").fetchone()
             return {"status": "healthy", "service": "ihsc-clinic-system"}, 200
         except Exception as ex:
-            return {"status": "unhealthy", "error": str(ex)}, 500
+            app.logger.error(f"Health check failed: {ex}")
+            return {"status": "unhealthy", "service": "ihsc-clinic-system"}, 500
+
+    def _wants_json_response():
+        return (
+            request.is_json or
+            request.headers.get('X-Requested-With') == 'XMLHttpRequest' or
+            request.accept_mimetypes.best == 'application/json'
+        )
 
     @app.errorhandler(CSRFError)
     def handle_csrf_error(e):
         reason = getattr(e, 'description', 'Invalid or expired CSRF token.')
-        if request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.headers.get('Accept') == 'application/json':
+        if _wants_json_response():
             return {
                 "error": "CSRF validation failed",
                 "message": reason,
@@ -117,19 +134,25 @@ def create_app():
 
     @app.errorhandler(403)
     def forbidden(e):
+        if _wants_json_response():
+            return {"error": "Forbidden", "status": 403}, 403
         return render_template('errors/403.html'), 403
 
     @app.errorhandler(404)
     def page_not_found(e):
+        if _wants_json_response():
+            return {"error": "Not found", "status": 404}, 404
         return render_template('errors/404.html'), 404
 
     @app.errorhandler(500)
     def internal_server_error(e):
         app.logger.error(f"Internal 500 exception occurred at {request.path}: {e}")
+        if _wants_json_response():
+            return {"error": "Internal server error", "status": 500}, 500
         return render_template('errors/500.html'), 500
 
     return app
 
 if __name__ == '__main__':
     app = create_app()
-    app.run(host='127.0.0.1', port=5000, debug=True)
+    app.run(host='127.0.0.1', port=5000, debug=app.config['DEBUG'])

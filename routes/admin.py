@@ -1,3 +1,4 @@
+import math
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from database.db import get_db
 from routes.auth import login_required, roles_required, get_current_user
@@ -59,16 +60,26 @@ def manage_users():
 
     if not username or not password or not full_name or not role_id:
         flash('All user creation fields are required.', 'danger')
+    elif len(password) < 8:
+        flash('Password must be at least 8 characters long.', 'danger')
     else:
         try:
+            role_id_int = int(role_id)
+            valid_role = db.execute("SELECT id FROM roles WHERE id = ?", (role_id_int,)).fetchone()
+            if not valid_role:
+                flash('Selected role does not exist.', 'danger')
+                return redirect(url_for('admin.index', tab='users'))
+
             db.execute(
                 """INSERT INTO users (username, password_hash, full_name, role_id, is_active, must_change_password)
                    VALUES (?, ?, ?, ?, 1, 1)""",
-                (username, generate_password_hash(password), full_name, role_id)
+                (username, generate_password_hash(password), full_name, role_id_int)
             )
             db.commit()
             log_action('CREATE_USER', 'Admin Control', f"Created staff user account '{username}'.")
             flash(f"User account '{username}' successfully created.", 'success')
+        except ValueError:
+            flash('Invalid role selection.', 'danger')
         except Exception:
             flash("Error creating user: Username may already exist.", 'danger')
 
@@ -102,6 +113,9 @@ def reset_user_password(user_id):
 @login_required
 @roles_required('Administrator')
 def toggle_user_status(user_id):
+    if session.get('user_id') == user_id:
+        flash("Action denied: You cannot deactivate your own currently logged-in account.", "danger")
+        return redirect(url_for('admin.index', tab='users'))
     db = get_db()
     user = db.execute("SELECT username, is_active FROM users WHERE id = ?", (user_id,)).fetchone()
     if user:
@@ -162,18 +176,21 @@ def manage_agencies():
     email = request.form.get('email', '').strip()
     phone = request.form.get('phone', '').strip()
 
-    if agency_name:
-        try:
-            db.execute(
-                """INSERT INTO agencies (agency_name, contact_person, email, phone)
-                   VALUES (?, ?, ?, ?)""",
-                (agency_name, contact_person, email, phone)
-            )
-            db.commit()
-            log_action('CREATE_AGENCY', 'Admin Control', f"Registered agency '{agency_name}'.")
-            flash(f"Agency '{agency_name}' registered successfully.", 'success')
-        except Exception:
-            flash('Error: Agency name already exists.', 'danger')
+    if not agency_name:
+        flash('Agency name is required.', 'danger')
+        return redirect(url_for('admin.index', tab='agencies'))
+
+    try:
+        db.execute(
+            """INSERT INTO agencies (agency_name, contact_person, email, phone)
+               VALUES (?, ?, ?, ?)""",
+            (agency_name, contact_person, email, phone)
+        )
+        db.commit()
+        log_action('CREATE_AGENCY', 'Admin Control', f"Registered agency '{agency_name}'.")
+        flash(f"Agency '{agency_name}' registered successfully.", 'success')
+    except Exception:
+        flash('Error: Agency name already exists.', 'danger')
 
     return redirect(url_for('admin.index', tab='agencies'))
 
@@ -216,22 +233,25 @@ def manage_packages():
     description = request.form.get('description', '').strip()
     price = request.form.get('price', 0.0)
 
-    if package_name:
-        try:
-            parsed_price = float(price) if price else 0.0
-            if parsed_price < 0:
-                parsed_price = 0.0
-        except (ValueError, TypeError):
-            flash("Invalid price value entered. Please enter a valid number.", "danger")
-            return redirect(url_for('admin.index', tab='packages'))
+    if not package_name:
+        flash('Package name is required.', 'danger')
+        return redirect(url_for('admin.index', tab='packages'))
 
-        db.execute(
-            "INSERT INTO medical_packages (package_name, description, price) VALUES (?, ?, ?)",
-            (package_name, description, parsed_price)
-        )
-        db.commit()
-        log_action('CREATE_PACKAGE', 'Admin Control', f"Created package '{package_name}'.")
-        flash(f"Medical package '{package_name}' added successfully.", 'success')
+    try:
+        parsed_price = float(price) if price else 0.0
+        if not math.isfinite(parsed_price) or parsed_price < 0:
+            raise ValueError("Invalid price")
+    except (ValueError, TypeError):
+        flash("Invalid price value entered. Please enter a valid non-negative number.", "danger")
+        return redirect(url_for('admin.index', tab='packages'))
+
+    db.execute(
+        "INSERT INTO medical_packages (package_name, description, price) VALUES (?, ?, ?)",
+        (package_name, description, parsed_price)
+    )
+    db.commit()
+    log_action('CREATE_PACKAGE', 'Admin Control', f"Created package '{package_name}'.")
+    flash(f"Medical package '{package_name}' added successfully.", 'success')
 
     return redirect(url_for('admin.index', tab='packages'))
 
@@ -285,34 +305,49 @@ def reference_ranges():
     assigned_station = ROLE_STATION_MAP.get(role_name) if role_name else None  # None kung Administrator
 
     if request.method == 'POST':
-        station_code = assigned_station if assigned_station else request.form.get('station_code')
+        station_code = (assigned_station if assigned_station else request.form.get('station_code', '')).strip().upper()
         parameter_name = request.form.get('parameter_name', '').strip()
-        gender = request.form.get('gender', 'All')
+        gender = request.form.get('gender', 'All').strip()
         min_val_str = request.form.get('min_value', '').strip()
         max_val_str = request.form.get('max_value', '').strip()
         unit = request.form.get('unit', '').strip()
+
+        if not station_code or not parameter_name:
+            flash("Station code and parameter name are required.", "danger")
+            return redirect(url_for('admin.reference_ranges'))
+
+        if gender not in ('Male', 'Female', 'All'):
+            flash("Invalid gender selection. Must be Male, Female, or All.", "danger")
+            return redirect(url_for('admin.reference_ranges'))
 
         parsed_min = None
         parsed_max = None
         try:
             if min_val_str:
                 parsed_min = float(min_val_str)
+                if not math.isfinite(parsed_min):
+                    raise ValueError("Non-finite min")
             if max_val_str:
                 parsed_max = float(max_val_str)
+                if not math.isfinite(parsed_max):
+                    raise ValueError("Non-finite max")
         except (ValueError, TypeError):
             flash("Invalid reference range values entered. Please enter valid numeric bounds.", "danger")
             return redirect(url_for('admin.reference_ranges'))
 
-        if station_code and parameter_name:
-            db.execute(
-                """INSERT INTO reference_ranges (station_code, parameter_name, gender, min_value, max_value, unit)
-                   VALUES (?, ?, ?, ?, ?, ?)""",
-                (station_code, parameter_name, gender, parsed_min, parsed_max, unit)
-            )
-            db.commit()
-            log_action('ADD_REF_RANGE', station_code, f"Added range for '{parameter_name}' [{gender}].")
-            flash(f"Reference range for '{parameter_name}' saved.", 'success')
+        if parsed_min is not None and parsed_max is not None and parsed_min > parsed_max:
+            flash("Minimum value cannot be greater than maximum value.", "danger")
             return redirect(url_for('admin.reference_ranges'))
+
+        db.execute(
+            """INSERT INTO reference_ranges (station_code, parameter_name, gender, min_value, max_value, unit)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (station_code, parameter_name, gender, parsed_min, parsed_max, unit)
+        )
+        db.commit()
+        log_action('ADD_REF_RANGE', station_code, f"Added range for '{parameter_name}' [{gender}].")
+        flash(f"Reference range for '{parameter_name}' saved.", 'success')
+        return redirect(url_for('admin.reference_ranges'))
 
     if assigned_station:
         ref_ranges = db.execute(

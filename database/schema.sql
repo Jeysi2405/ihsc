@@ -203,8 +203,13 @@ CREATE TABLE IF NOT EXISTS billing_payments (
 -- Performance Indexes
 CREATE INDEX IF NOT EXISTS idx_patients_number ON patients(patient_number);
 CREATE INDEX IF NOT EXISTS idx_patients_passport ON patients(passport_number);
+CREATE INDEX IF NOT EXISTS idx_patients_name ON patients(last_name, first_name);
 CREATE INDEX IF NOT EXISTS idx_encounters_patient ON peme_encounters(patient_id);
 CREATE INDEX IF NOT EXISTS idx_encounters_status ON peme_encounters(workflow_status);
+CREATE INDEX IF NOT EXISTS idx_encounters_registered ON peme_encounters(registered_at);
+CREATE INDEX IF NOT EXISTS idx_encounters_payment ON peme_encounters(payment_status);
 CREATE INDEX IF NOT EXISTS idx_station_results_lookup ON station_results(encounter_id, station_code);
+CREATE INDEX IF NOT EXISTS idx_station_results_code_time ON station_results(station_code, recorded_at);
 CREATE INDEX IF NOT EXISTS idx_clearance_encounter_station ON clearance_logs(encounter_id, station_id);
+CREATE INDEX IF NOT EXISTS idx_billing_paid_at ON billing_payments(paid_at);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp);

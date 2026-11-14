@@ -28,10 +28,15 @@ def normalize_station_code(code: str) -> str:
 
 def is_user_authorized_for_station(role_name: str, station_code: str) -> bool:
     """
-    Checks whether the user is authorized to view the station live queue.
-    All authenticated clinic staff with a recognized role are authorized to view station queues.
+    Checks whether the user's role is authorized to view the station live queue.
     """
-    return bool(role_name)
+    if not role_name:
+        return False
+    norm_code = normalize_station_code(station_code)
+    allowed_roles = STATION_ROLE_PERMISSIONS.get(norm_code)
+    if not allowed_roles:
+        return False
+    return role_name in allowed_roles
 
 def get_station_queue_marker(db, station_code: str) -> str:
     """Computes a lightweight string fingerprint of the station queue state."""
@@ -67,7 +72,8 @@ def fetch_station_queue_data(db, station_code: str, search_q: str = "") -> list:
                           sr.overall_status as lab_status,
                           (SELECT cl.status FROM clearance_logs cl 
                            JOIN stations s ON cl.station_id = s.id 
-                           WHERE cl.encounter_id = e.id AND s.station_code = 'LAB' LIMIT 1) as lab_clearance_status
+                           WHERE cl.encounter_id = e.id AND s.station_code = 'LAB'
+                           ORDER BY cl.id DESC LIMIT 1) as lab_clearance_status
                    FROM peme_encounters e
                    JOIN patients p ON e.patient_id = p.id
                    LEFT JOIN agencies a ON p.agency_id = a.id
@@ -185,7 +191,7 @@ def station_queue_stream(station_code):
                 "total": len(initial_data),
                 "encounters": initial_data,
                 "initial": True
-            })
+            }, default=str)
             yield f"event: queue_update\ndata: {initial_payload}\n\n"
 
             # 2. Polling loop checking lightweight marker every 2 seconds
@@ -208,7 +214,7 @@ def station_queue_stream(station_code):
                             "total": len(updated_data),
                             "encounters": updated_data,
                             "initial": False
-                        })
+                        }, default=str)
                         yield f"event: queue_update\ndata: {payload}\n\n"
                         last_heartbeat = now
                     elif now - last_heartbeat >= 10:

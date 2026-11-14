@@ -2,12 +2,54 @@ from services.barcode import generate_qr_base64
 import json
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from database.db import get_db
-from routes.auth import login_required, roles_required
+from routes.auth import login_required, roles_required, get_role_landing_url
 from services.lab import evaluate_lab_results
 from services.workflow import is_station_unlocked, batch_get_station_unlock_statuses
 from services.audit import log_action
 
 station_bp = Blueprint('station', __name__, url_prefix='/station')
+
+STATION_ROLE_PERMISSIONS = {
+    'LAB': {'Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'XRAY': {'X-ray Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'OPTICAL': {'Optical Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'VITALS': {'Vital Signs Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'ECG': {'ECG Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'AUDIO': {'Audiometry Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'DENTAL': {'Dental Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'PHYSICIAN': {'Physician', 'Administrator', 'General Manager', 'Medical Records'},
+    'PE': {'Physician', 'Administrator', 'General Manager', 'Medical Records'},
+    'PSYCH': {'Psychology Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+}
+
+
+def _safe_json_loads(raw_text):
+    if not raw_text:
+        return {}
+    try:
+        return json.loads(raw_text)
+    except (json.JSONDecodeError, TypeError):
+        return {}
+
+
+def _upsert_clearance_log(db, encounter_id, station_id, status, user_id, remarks):
+    existing = db.execute(
+        "SELECT id FROM clearance_logs WHERE encounter_id = ? AND station_id = ? ORDER BY id DESC LIMIT 1",
+        (encounter_id, station_id)
+    ).fetchone()
+    if existing:
+        db.execute(
+            """UPDATE clearance_logs
+               SET status = ?, validated_by = ?, remarks = ?, validated_at = CURRENT_TIMESTAMP
+               WHERE id = ?""",
+            (status, user_id, remarks, existing['id'])
+        )
+    else:
+        db.execute(
+            """INSERT INTO clearance_logs (encounter_id, station_id, status, validated_by, remarks)
+               VALUES (?, ?, ?, ?, ?)""",
+            (encounter_id, station_id, status, user_id, remarks)
+        )
 
 # Laboratory Workstation Queue
 @station_bp.route('/lab')
@@ -24,7 +66,8 @@ def lab_queue():
                       sr.overall_status as lab_status,
                       (SELECT cl.status FROM clearance_logs cl 
                        JOIN stations s ON cl.station_id = s.id 
-                       WHERE cl.encounter_id = e.id AND s.station_code = 'LAB' LIMIT 1) as lab_clearance_status
+                       WHERE cl.encounter_id = e.id AND s.station_code = 'LAB'
+                       ORDER BY cl.id DESC LIMIT 1) as lab_clearance_status
                FROM peme_encounters e
                JOIN patients p ON e.patient_id = p.id
                LEFT JOIN agencies a ON p.agency_id = a.id
@@ -83,19 +126,19 @@ def receive_specimen(encounter_id):
     lab_station = db.execute("SELECT id FROM stations WHERE station_code = 'LAB'").fetchone()
 
     with db:
-        # Check if clearance log already exists for LAB
-        existing_clearance = db.execute(
-            """SELECT id FROM clearance_logs 
-               WHERE encounter_id = ? AND station_id = ?""",
-            (encounter_id, lab_station['id'])
-        ).fetchone()
+        if lab_station:
+            existing_clearance = db.execute(
+                """SELECT id FROM clearance_logs 
+                   WHERE encounter_id = ? AND station_id = ?""",
+                (encounter_id, lab_station['id'])
+            ).fetchone()
 
-        if not existing_clearance and lab_station:
-            db.execute(
-                """INSERT INTO clearance_logs (encounter_id, station_id, status, validated_by, remarks)
-                   VALUES (?, ?, 'Pending', ?, 'Laboratory specimen collected and received. Results pending analysis.')""",
-                (encounter_id, lab_station['id'], user_id)
-            )
+            if not existing_clearance:
+                db.execute(
+                    """INSERT INTO clearance_logs (encounter_id, station_id, status, validated_by, remarks)
+                       VALUES (?, ?, 'Pending', ?, 'Laboratory specimen collected and received. Results pending analysis.')""",
+                    (encounter_id, lab_station['id'], user_id)
+                )
 
         if encounter['workflow_status'] in ('Not Started', 'In Progress'):
             db.execute(
@@ -145,11 +188,12 @@ def lab_entry(encounter_id):
         (encounter_id,)
     ).fetchone()
 
-    result_data = json.loads(existing_result['result_data']) if existing_result else {}
+    result_data = _safe_json_loads(existing_result['result_data']) if existing_result else {}
 
     if request.method == 'POST':
         form_data = request.form.to_dict()
-        overall_status, flagged, eval_map = evaluate_lab_results(db, encounter['gender'], form_data)
+        form_data.pop('csrf_token', None)
+        overall_status, flagged, _ = evaluate_lab_results(db, encounter['gender'], form_data)
         json_payload = json.dumps(form_data)
         user_id = session.get('user_id')
 
@@ -176,12 +220,9 @@ def lab_entry(encounter_id):
 
             lab_station = db.execute("SELECT id FROM stations WHERE station_code = 'LAB'").fetchone()
             if lab_station:
-                db.execute(
-                    """INSERT INTO clearance_logs (encounter_id, station_id, status, validated_by, remarks)
-                       VALUES (?, ?, ?, ?, ?)""",
-                    (encounter_id, lab_station['id'], 'Passed' if overall_status == 'Within Range' else 'Flagged',
-                     user_id, f"Flagged: {', '.join(flagged)}" if flagged else "All parameters normal")
-                )
+                cl_status = 'Passed' if overall_status == 'Within Range' else 'Hold'
+                cl_remarks = f"Flagged: {', '.join(flagged)}" if flagged else "All parameters normal"
+                _upsert_clearance_log(db, encounter_id, lab_station['id'], cl_status, user_id, cl_remarks)
 
             db.execute("UPDATE peme_encounters SET workflow_status = 'Pending Result' WHERE id = ?", (encounter_id,))
 
@@ -248,7 +289,7 @@ def print_official_form(form_code, encounter_id):
         "SELECT * FROM station_results WHERE encounter_id = ? AND station_code = ?",
         (encounter_id, station_code)
     ).fetchone()
-    result = json.loads(st_res['result_data']) if st_res else {}
+    result = _safe_json_loads(st_res['result_data']) if st_res else {}
     overall_status = st_res['overall_status'] if st_res else 'Pending'
 
     return render_template(
@@ -329,6 +370,11 @@ def station_queue(station_code):
 
     search_q = request.args.get('q', '').strip()
     actual_code = station_info['station_code']
+    role_name = session.get('role_name')
+    allowed = STATION_ROLE_PERMISSIONS.get(actual_code, set())
+    if role_name not in allowed:
+        flash('Access denied. You do not have permission to access this workstation.', 'danger')
+        return redirect(get_role_landing_url(role_name))
     
     query = """
         SELECT e.id as encounter_id, e.workflow_status, e.registered_at, e.payment_status, e.payer_type,
@@ -382,6 +428,11 @@ def station_records(station_code):
         return redirect(url_for('dashboard'))
 
     actual_code = station_info['station_code']
+    role_name = session.get('role_name')
+    allowed = STATION_ROLE_PERMISSIONS.get(actual_code, set())
+    if role_name not in allowed:
+        flash('Access denied. You do not have permission to access this workstation records.', 'danger')
+        return redirect(get_role_landing_url(role_name))
     search_q = request.args.get('q', '').strip()
     status_filter = request.args.get('status', '').strip()
 
@@ -536,10 +587,11 @@ def handle_station_submission(encounter_id, station_code, redirect_route, templa
         (encounter_id, actual_code)
     ).fetchone()
     
-    result_data = json.loads(existing_res['result_data']) if existing_res else {}
+    result_data = _safe_json_loads(existing_res['result_data']) if existing_res else {}
 
     if request.method == 'POST':
         form_data = request.form.to_dict()
+        form_data.pop('csrf_token', None)
         overall_status = form_data.get('overall_status', 'Within Range')
         json_payload = json.dumps(form_data)
         user_id = session.get('user_id')
@@ -566,11 +618,8 @@ def handle_station_submission(encounter_id, station_code, redirect_route, templa
             # Log clearance
             stn = db.execute("SELECT id FROM stations WHERE station_code = ?", (actual_code,)).fetchone()
             if stn:
-                db.execute(
-                    """INSERT INTO clearance_logs (encounter_id, station_id, status, validated_by, remarks)
-                       VALUES (?, ?, ?, ?, ?)""",
-                    (encounter_id, stn['id'], 'Passed' if overall_status == 'Within Range' else 'Flagged', user_id, f"Station {actual_code} result logged.")
-                )
+                cl_status = 'Passed' if overall_status == 'Within Range' else 'Hold'
+                _upsert_clearance_log(db, encounter_id, stn['id'], cl_status, user_id, f"Station {actual_code} result logged.")
 
             if actual_code in ['PSYCH', 'PE', 'PHYSICIAN']:
                 db.execute("UPDATE peme_encounters SET workflow_status = 'Awaiting Result Review' WHERE id = ?", (encounter_id,))

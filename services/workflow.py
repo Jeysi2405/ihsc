@@ -26,31 +26,34 @@ def generate_patient_number(db) -> str:
         "INSERT OR IGNORE INTO sequence_counters (seq_name, current_val) VALUES (?, 0)",
         (seq_name,)
     )
-    
-    # Check max existing patient number in case data was loaded externally
+
+    # Seed counter from existing patients if counter is still at 0
+    prefix = f"IHSC-{current_year}-"
     cur_val_row = db.execute(
         "SELECT current_val FROM sequence_counters WHERE seq_name = ?",
         (seq_name,)
     ).fetchone()
-    cur_val = cur_val_row['current_val'] if cur_val_row else 0
-    
-    prefix = f"IHSC-{current_year}-"
-    if cur_val == 0:
+    if cur_val_row and cur_val_row['current_val'] == 0:
         last_pat = db.execute(
             "SELECT patient_number FROM patients WHERE patient_number LIKE ? ORDER BY id DESC LIMIT 1",
             (f"{prefix}%",)
         ).fetchone()
         if last_pat:
             try:
-                cur_val = int(last_pat['patient_number'].split('-')[-1])
+                seed_val = int(last_pat['patient_number'].split('-')[-1])
+                db.execute(
+                    "UPDATE sequence_counters SET current_val = ? WHERE seq_name = ? AND current_val = 0",
+                    (seed_val, seq_name)
+                )
             except (ValueError, IndexError):
-                cur_val = 0
+                pass
 
-    new_val = cur_val + 1
-    db.execute(
-        "UPDATE sequence_counters SET current_val = ? WHERE seq_name = ?",
-        (new_val, seq_name)
-    )
+    # Atomically increment and retrieve the new value
+    row = db.execute(
+        "UPDATE sequence_counters SET current_val = current_val + 1 WHERE seq_name = ? RETURNING current_val",
+        (seq_name,)
+    ).fetchone()
+    new_val = row['current_val'] if row else 1
     return f"{prefix}{new_val:04d}"
 
 
@@ -114,7 +117,7 @@ def is_station_unlocked(db, encounter_id, target_station_code):
     has_lab_sample = (
         ('LAB' in completed_stations) or
         (lab_clearance is not None) or
-        (encounter['workflow_status'] in ('Sample Submitted', 'Pending Result', 'For Medical Review', 'Completed'))
+        (encounter['workflow_status'] in ('Sample Submitted', 'Pending Result', 'For Medical Review', 'Completed', 'Awaiting Result Review'))
     )
 
     # Prerequisite: Laboratory specimen must be collected/submitted before subsequent stations
@@ -229,7 +232,7 @@ def batch_get_station_unlock_statuses(db, encounters_raw, target_station_code):
         has_lab_sample = (
             ('LAB' in completed) or
             (enc_id in enc_with_lab_clearance) or
-            (wf_status in ('Sample Submitted', 'Pending Result', 'For Medical Review', 'Completed'))
+            (wf_status in ('Sample Submitted', 'Pending Result', 'For Medical Review', 'Completed', 'Awaiting Result Review'))
         )
 
         if not has_lab_sample:
@@ -345,14 +348,27 @@ def return_station_for_correction(db, encounter_id, target_station_code, doctor_
         (encounter_id, target_code)
     )
 
-    # Update clearance logs for this station if exists
+    # Update clearance logs for this station if exists, otherwise insert
     station = db.execute("SELECT id FROM stations WHERE station_code = ?", (target_code,)).fetchone()
     if station:
-        db.execute(
-            """INSERT OR REPLACE INTO clearance_logs (encounter_id, station_id, status, validated_by, remarks)
-               VALUES (?, ?, 'Hold', ?, ?)""",
-            (encounter_id, station['id'], user_id, f"Returned by Physician: {doctor_remarks}")
-        )
+        remark_text = f"Returned by Physician: {doctor_remarks}"
+        existing_cl = db.execute(
+            "SELECT id FROM clearance_logs WHERE encounter_id = ? AND station_id = ? ORDER BY id DESC LIMIT 1",
+            (encounter_id, station['id'])
+        ).fetchone()
+        if existing_cl:
+            db.execute(
+                """UPDATE clearance_logs
+                   SET status = 'Hold', validated_by = ?, remarks = ?, validated_at = CURRENT_TIMESTAMP
+                   WHERE id = ?""",
+                (user_id, remark_text, existing_cl['id'])
+            )
+        else:
+            db.execute(
+                """INSERT INTO clearance_logs (encounter_id, station_id, status, validated_by, remarks)
+                   VALUES (?, ?, 'Hold', ?, ?)""",
+                (encounter_id, station['id'], user_id, remark_text)
+            )
 
     # Revert encounter workflow status to In Progress
     db.execute(
@@ -360,10 +376,23 @@ def return_station_for_correction(db, encounter_id, target_station_code, doctor_
         (encounter_id,)
     )
 
-    # Record review decision in physician_reviews
-    db.execute(
-        """INSERT OR REPLACE INTO physician_reviews 
-           (encounter_id, physician_id, fit_status, medical_remarks, review_decision, validated_at)
-           VALUES (?, ?, 'Pending Clearance', ?, 'Returned for Correction', CURRENT_TIMESTAMP)""",
-        (encounter_id, user_id, doctor_remarks)
-    )
+    # Record review decision in physician_reviews without wiping existing clinical notes
+    existing_rev = db.execute(
+        "SELECT id FROM physician_reviews WHERE encounter_id = ?",
+        (encounter_id,)
+    ).fetchone()
+    if existing_rev:
+        db.execute(
+            """UPDATE physician_reviews
+               SET physician_id = ?, fit_status = 'Pending Clearance', medical_remarks = ?,
+                   review_decision = 'Returned for Correction', validated_at = CURRENT_TIMESTAMP
+               WHERE encounter_id = ?""",
+            (user_id, doctor_remarks, encounter_id)
+        )
+    else:
+        db.execute(
+            """INSERT INTO physician_reviews
+               (encounter_id, physician_id, fit_status, medical_remarks, review_decision, validated_at)
+               VALUES (?, ?, 'Pending Clearance', ?, 'Returned for Correction', CURRENT_TIMESTAMP)""",
+            (encounter_id, user_id, doctor_remarks)
+        )

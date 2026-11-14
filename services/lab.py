@@ -1,3 +1,6 @@
+import math
+
+
 def evaluate_lab_results(db, gender, result_data):
     """
     Compares entered numerical lab values against configured reference ranges for station 'LAB'.
@@ -17,16 +20,21 @@ def evaluate_lab_results(db, gender, result_data):
     evaluated_data = {}
 
     for param, val_str in result_data.items():
+        if param == 'csrf_token':
+            continue
+        val_clean = str(val_str).strip() if val_str is not None else ''
         evaluated_data[param] = {'value': val_str, 'status': 'Within Range'}
-        
-        if not val_str or val_str.strip() == '':
+
+        if not val_clean:
             continue
 
         param_key = param.lower().strip()
         if param_key in ref_map:
             ref = ref_map[param_key]
             try:
-                val_num = float(val_str)
+                val_num = float(val_clean)
+                if not math.isfinite(val_num):
+                    continue
                 min_val = ref['min_value']
                 max_val = ref['max_value']
 

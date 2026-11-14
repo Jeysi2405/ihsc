@@ -1,6 +1,7 @@
+import math
+import datetime
 from services.workflow import get_encounter_slip_context
 from services.barcode import generate_qr_base64
-import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from database.db import get_db
 from routes.auth import login_required, roles_required
@@ -8,48 +9,33 @@ from services.audit import log_action
 
 billing_bp = Blueprint('billing', __name__, url_prefix='/billing')
 
+def _next_sequence_value(db, seq_name: str) -> int:
+    db.execute(
+        "INSERT OR IGNORE INTO sequence_counters (seq_name, current_val) VALUES (?, 0)",
+        (seq_name,)
+    )
+    row = db.execute(
+        "UPDATE sequence_counters SET current_val = current_val + 1 WHERE seq_name = ? RETURNING current_val",
+        (seq_name,)
+    ).fetchone()
+    return row['current_val'] if row else 1
+
+
 def generate_invoice_number(db):
     """
     Atomically generates sequential invoice number: INV-YYYYMMDD-####
     """
     date_str = datetime.datetime.now().strftime('%Y%m%d')
-    seq_name = f"invoice_{date_str}"
-    db.execute(
-        "INSERT OR IGNORE INTO sequence_counters (seq_name, current_val) VALUES (?, 0)",
-        (seq_name,)
-    )
-    cur_val_row = db.execute(
-        "SELECT current_val FROM sequence_counters WHERE seq_name = ?",
-        (seq_name,)
-    ).fetchone()
-    cur_val = cur_val_row['current_val'] if cur_val_row else 0
-    new_val = cur_val + 1
-    db.execute(
-        "UPDATE sequence_counters SET current_val = ? WHERE seq_name = ?",
-        (new_val, seq_name)
-    )
+    new_val = _next_sequence_value(db, f"invoice_{date_str}")
     return f"INV-{date_str}-{new_val:04d}"
+
 
 def generate_receipt_number(db):
     """
     Atomically generates sequential official receipt number: OR-YYYYMMDD-#####
     """
     date_str = datetime.datetime.now().strftime('%Y%m%d')
-    seq_name = f"receipt_{date_str}"
-    db.execute(
-        "INSERT OR IGNORE INTO sequence_counters (seq_name, current_val) VALUES (?, 0)",
-        (seq_name,)
-    )
-    cur_val_row = db.execute(
-        "SELECT current_val FROM sequence_counters WHERE seq_name = ?",
-        (seq_name,)
-    ).fetchone()
-    cur_val = cur_val_row['current_val'] if cur_val_row else 0
-    new_val = cur_val + 1
-    db.execute(
-        "UPDATE sequence_counters SET current_val = ? WHERE seq_name = ?",
-        (new_val, seq_name)
-    )
+    new_val = _next_sequence_value(db, f"receipt_{date_str}")
     return f"OR-{date_str}-{new_val:05d}"
 
 @billing_bp.route('/dashboard')
@@ -164,13 +150,15 @@ def process_payment(encounter_id):
 
     if request.method == 'POST':
         payer_type = request.form.get('payer_type', 'Patient').strip()
+        if payer_type not in ('Patient', 'Company'):
+            payer_type = 'Patient'
         is_company = (payer_type == 'Company')
         payment_status = 'Billed to Company' if is_company else 'Paid'
         
-        payment_method = 'Company Account' if is_company else request.form.get('payment_method', 'Cash').strip()
+        payment_method = 'Company Account' if is_company else (request.form.get('payment_method', 'Cash').strip() or 'Cash')
         try:
             discount = float(request.form.get('discount', 0.0) or 0.0)
-            if discount < 0:
+            if not math.isfinite(discount) or discount < 0:
                 discount = 0.0
         except ValueError:
             discount = 0.0
@@ -330,11 +318,24 @@ def verify_patient(encounter_id):
         
         reception_station = db.execute("SELECT id FROM stations WHERE station_code = 'RECEPTION'").fetchone()
         if reception_station:
-            db.execute(
-                """INSERT OR REPLACE INTO clearance_logs (encounter_id, station_id, status, validated_by, remarks)
-                   VALUES (?, ?, 'Passed', ?, 'Patient intake and identity verified at Cashier / Admissions.')""",
-                (encounter_id, reception_station['id'], user_id)
-            )
+            remark_text = 'Patient intake and identity verified at Cashier / Admissions.'
+            existing_cl = db.execute(
+                "SELECT id FROM clearance_logs WHERE encounter_id = ? AND station_id = ? ORDER BY id DESC LIMIT 1",
+                (encounter_id, reception_station['id'])
+            ).fetchone()
+            if existing_cl:
+                db.execute(
+                    """UPDATE clearance_logs
+                       SET status = 'Passed', validated_by = ?, remarks = ?, validated_at = CURRENT_TIMESTAMP
+                       WHERE id = ?""",
+                    (user_id, remark_text, existing_cl['id'])
+                )
+            else:
+                db.execute(
+                    """INSERT INTO clearance_logs (encounter_id, station_id, status, validated_by, remarks)
+                       VALUES (?, ?, 'Passed', ?, ?)""",
+                    (encounter_id, reception_station['id'], user_id, remark_text)
+                )
 
     log_action('VERIFY_INTAKE', 'Admissions / Cashier', f"Verified intake for Patient {encounter['patient_number']}.")
     flash(f"Patient {encounter['first_name']} {encounter['last_name']} verified successfully! Ready for routing slips and examination clearance.", "success")
