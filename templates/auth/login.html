@@ -189,6 +189,16 @@
       z-index: 5;
     }
 
+    /* Hide the browser's built-in password reveal/clear icons (Edge/Chrome) to avoid a duplicate eye */
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-ms-clear {
+      display: none;
+    }
+    input[type="password"]::-webkit-credentials-auto-fill-button,
+    input[type="password"]::-webkit-textfield-decoration-container .password-reveal {
+      display: none !important;
+    }
+
     .toggle-password-btn:hover {
       color: var(--slate-900);
     }
