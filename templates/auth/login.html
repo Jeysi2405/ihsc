@@ -204,7 +204,7 @@
     }
 
     .is-hidden {
-      display: none;
+      display: none !important;
     }
 
     /* Floating Placeholder animating to left upper side of input box */
@@ -753,8 +753,8 @@
             </div>
             <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility()"
               aria-label="Toggle password" style="display: flex; align-items: center; justify-content: center;">
-              <i data-lucide="eye" id="eye-icon"  style="font-size: 18px; color: var(--slate-500);"></i>
-              <i data-lucide="eye-off" id="eye-off-icon"  class="is-hidden" style="font-size: 18px; color: var(--slate-500);"></i>
+              <span id="eye-icon" style="display:inline-flex;"><i data-lucide="eye" style="color: var(--slate-500);"></i></span>
+              <span id="eye-off-icon" class="is-hidden" style="display:inline-flex;"><i data-lucide="eye-off" style="color: var(--slate-500);"></i></span>
             </button>
           </div>
         </div>
