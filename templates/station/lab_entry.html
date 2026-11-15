@@ -12,133 +12,650 @@
 
 {% block extra_css %}
 <style>
-  .lab-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-5);
-  }
-
-  @media (max-width: 1024px) {
-    .lab-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .lab-section {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-color) !important;
-    border-radius: var(--radius-md);
-    padding: var(--space-4);
-    margin-bottom: var(--space-4);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-  }
-
-  .lab-section-title {
-    font-size: 0.8125rem;
-    font-weight: 700;
-    color: var(--primary-700);
-    margin-bottom: var(--space-3);
-    border-bottom: 1px solid var(--border-color);
-    padding-bottom: 0.45rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .field-row {
-    display: grid;
-    grid-template-columns: 1.8fr 1fr 1.2fr;
-    gap: var(--space-2);
-    align-items: center;
-    margin-bottom: 0.6rem;
-  }
-
-  .field-label {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--slate-700);
-  }
-
-  .form-control-sm {
-    padding: 0.42rem 0.75rem;
-    font-size: 0.8125rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-color) !important;
-    background-color: #FFFFFF;
-    color: var(--slate-900);
-    width: 100%;
-    outline: none;
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-  }
-  .form-control-sm:focus {
-    border-color: var(--primary-600) !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
-  }
-
-  .input-flagged {
-    border-color: #dc2626 !important;
-    background-color: #fef2f2 !important;
-    color: #b91c1c !important;
-    font-weight: 700;
-  }
-
-  .input-ok {
-    border-color: #10b981 !important;
-    background-color: #ecfdf5 !important;
-  }
-
-  .ref-hint {
-    font-size: 0.725rem;
-    color: var(--slate-500);
-    font-family: 'Inter', var(--font-mono);
-    font-feature-settings: "tnum" 1, "zero" 1;
+  .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
 
-  .mandate-banner {
-    background-color: var(--slate-50);
-    padding: 0.75rem 1rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-color);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-5);
+  .lab-workspace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+    gap: 1.25rem;
+    align-items: start;
   }
 
-  .lab-subgrid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-4);
+  @media (max-width: 1120px) {
+    .lab-workspace-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .lab-toolbar-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .lab-forms-strip {
+    background: var(--ihsc-bg, #f8fafc);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.65rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .lab-sheet-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .lab-sheet-card-header {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.55rem 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .lab-sheet-card-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ihsc-navy, #1e3a8a);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0;
+  }
+
+  .lab-sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+
+  .lab-sheet-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f1f5f9;
+    color: var(--ihsc-muted, #64748b);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+  }
+
+  .lab-sheet-table tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+    transition: background-color 0.12s ease;
+  }
+
+  .lab-sheet-table tbody tr:hover {
+    background-color: #f1f5f9;
+  }
+
+  .lab-sheet-table tbody td {
+    padding: 0.4rem 0.75rem;
+    vertical-align: middle;
+  }
+
+  .lab-param-col {
+    width: 30%;
+    font-weight: 600;
+    color: var(--ihsc-text, #0f172a);
+  }
+
+  .lab-input-col {
+    width: 32%;
+  }
+
+  .lab-pill-cell {
+    width: 15%;
+    white-space: nowrap;
+  }
+
+  .lab-ref-col {
+    width: 23%;
+    color: var(--ihsc-muted, #64748b);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lab-input-control {
+    width: 100%;
+    padding: 0.34rem 0.6rem;
+    font-size: 0.8125rem;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    color: var(--ihsc-text, #0f172a);
+    outline: none;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .lab-input-control:focus {
+    border-color: var(--ihsc-blue, #0284c7);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+  }
+
+  .lab-input-control.input-flagged {
+    border: 1.5px solid #dc2626 !important;
+    background-color: #fef2f2 !important;
+    color: #dc2626 !important;
+    font-weight: 700;
+  }
+
+  .lab-input-control.input-ok {
+    border-color: #86efac !important;
+    background-color: #f0fdf4 !important;
+  }
+
+  /* Semantic Status Pills */
+  .badge.lab-status-pill {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px !important;
+    padding: 0.18rem 0.55rem !important;
+    font-size: 0.7rem !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+  }
+
+  .badge.lab-status-pill::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  .badge-normal {
+    background-color: #dcfce7 !important;
+    color: #166534 !important;
+    border: 1px solid #86efac !important;
+  }
+
+  .badge-high,
+  .badge-low,
+  .badge-out-of-range {
+    background-color: #fef2f2 !important;
+    color: #dc2626 !important;
+    border: 1.5px solid #dc2626 !important;
+  }
+
+  .badge-warning {
+    background-color: #fef3c7 !important;
+    color: #b45309 !important;
+    border: 1px solid #fcd34d !important;
+  }
+
+  .badge-info {
+    background-color: #e0f2fe !important;
+    color: #0369a1 !important;
+    border: 1px solid #7dd3fc !important;
+  }
+
+  .badge-retest {
+    background-color: #f3e8ff !important;
+    color: #7e22ce !important;
+    border: 1px solid #d8b4fe !important;
+  }
+
+  .lab-pill-pending {
+    background-color: #f1f5f9 !important;
+    color: #64748b !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  /* Sensitive Serology / HIV / Hepatitis Masking */
+  .sensitive-field-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    position: relative;
+  }
+
+  .sensitive-control-box {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sensitive-mask-overlay {
+    display: none;
+  }
+
+  .sensitive-field-wrap.is-masked .sensitive-control-box .lab-input-control {
+    color: transparent !important;
+    background-color: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .sensitive-field-wrap.is-masked .sensitive-mask-overlay {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: absolute;
+    inset: 1px;
+    padding: 0 0.55rem;
+    border-radius: 5px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+  }
+
+  .sensitive-toggle-btn {
+    padding: 0.28rem 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--ihsc-navy, #1e3a8a);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .sensitive-toggle-btn:hover {
+    background: #eff6ff;
+    border-color: var(--ihsc-blue, #0284c7);
+  }
+
+  .sensitive-locked-tag {
+    padding: 0.2rem 0.45rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    border-radius: 6px;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+    white-space: nowrap;
+  }
+
+  /* Pre-Commit Sticky Panel */
+  .precommit-panel {
+    position: sticky;
+    top: 72px;
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 100px);
+    overflow: hidden;
+  }
+
+  @media (max-width: 1120px) {
+    .precommit-panel {
+      position: static;
+      max-height: none;
+    }
+  }
+
+  .precommit-header {
+    padding: 0.75rem 1rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .precommit-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .precommit-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ihsc-navy, #1e3a8a);
+    margin: 0;
+  }
+
+  .precommit-counters {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .precommit-filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .precommit-filter-group {
+    display: inline-flex;
+    background: #e2e8f0;
+    padding: 2px;
+    border-radius: 6px;
+    gap: 2px;
+  }
+
+  .precommit-filter-btn {
+    border: none;
+    background: transparent;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #475569;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .precommit-filter-btn.is-active {
+    background: #ffffff;
+    color: var(--ihsc-navy, #1e3a8a);
+  }
+
+  .precommit-table-scroll {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 220px;
+  }
+
+  .precommit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+  }
+
+  .precommit-table thead th {
+    position: sticky;
+    top: 0;
+    background: #f1f5f9;
+    color: var(--ihsc-muted, #64748b);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+  }
+
+  .precommit-table tbody td {
+    padding: 0.42rem 0.75rem;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+
+  .precommit-table tbody tr.precommit-row-flagged {
+    background-color: #fff5f5;
+  }
+
+  .precommit-param-col {
+    font-weight: 600;
+    color: var(--ihsc-text, #0f172a);
+  }
+
+  .precommit-val-col {
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .precommit-status-col {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .precommit-empty-cell {
+    text-align: center;
+    color: var(--ihsc-muted, #64748b);
+    padding: 1.5rem 0.75rem !important;
+    font-size: 0.78rem;
+  }
+
+  .precommit-footer {
+    padding: 0.65rem 1rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    color: var(--ihsc-muted, #64748b);
+  }
+
+  .lab-pregnancy-card {
+    border-color: #fbcfe8;
+  }
+
+  .lab-pregnancy-card .lab-sheet-card-header {
+    background: #fdf2f8;
+    border-bottom-color: #fbcfe8;
+  }
+
+  .lab-pregnancy-card .lab-sheet-card-title {
+    color: #be185d;
+  }
+
+  .lab-drug-card {
+    border: 1.5px solid var(--ihsc-blue, #0284c7);
+  }
+
+  .lab-drug-card .lab-sheet-card-header {
+    background: #f0f9ff;
+    border-bottom-color: #bae6fd;
+  }
+
+  .lab-kbd-hint {
+    font-size: 0.75rem;
+    color: var(--ihsc-muted, #64748b);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .kbd-chip {
+    display: inline-block;
+    padding: 0.1rem 0.38rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #f8fafc;
+    color: #334155;
   }
 
   @media (max-width: 640px) {
-    .mandate-banner {
-      flex-direction: column;
-      align-items: flex-start;
+    .lab-sheet-table thead {
+      display: none;
     }
-    .lab-subgrid-2 {
-      grid-template-columns: 1fr;
-      gap: var(--space-2);
+    .lab-sheet-table tbody tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.35rem;
+      padding: 0.5rem 0.75rem;
     }
-    .field-row {
-      grid-template-columns: 1fr;
-      gap: 0.25rem;
-      align-items: stretch;
+    .lab-sheet-table tbody td {
+      padding: 0;
+      width: auto !important;
     }
-    .field-row .ref-hint {
-      font-size: 0.75rem;
-      margin-top: 0.1rem;
-      margin-bottom: 0.35rem;
+    .lab-input-col {
+      grid-column: 1 / -1;
+    }
+    .lab-ref-col {
+      grid-column: 1 / -1;
     }
   }
 </style>
 {% endblock %}
 
 {% block content %}
+{% set can_reveal_sensitive = current_user and current_user.role_name in ['Lab Tech', 'Physician', 'Administrator'] %}
+{% set is_female = (encounter.gender == 'Female') %}
+{% set t = namespace(idx=1) %}
+
+{% macro numeric_lab_row(param_name, label, input_type, step_val, default_val, fb_min, fb_max, fb_unit, allow_suffix=false) %}
+  {% set rb = ref_bounds.get(param_name, {}) %}
+  {% set min_v = rb.get('min') if rb.get('min') is not none else fb_min %}
+  {% set max_v = rb.get('max') if rb.get('max') is not none else fb_max %}
+  {% set unit_v = rb.get('unit') or fb_unit %}
+  {% set current_val = result_data.get(param_name, default_val) %}
+  <tr>
+    <td class="lab-param-col">
+      <label for="field_{{ param_name|replace(' ', '_')|replace('(', '')|replace(')', '') }}" style="margin: 0; cursor: pointer;">{{ label }}</label>
+    </td>
+    <td class="lab-input-col">
+      <input
+        type="{{ input_type }}"
+        {% if step_val %}step="{{ step_val }}"{% endif %}
+        {% if allow_suffix %}inputmode="decimal" data-allow-unit-suffix="true"{% elif input_type == 'text' %}inputmode="decimal"{% endif %}
+        id="field_{{ param_name|replace(' ', '_')|replace('(', '')|replace(')', '') }}"
+        name="{{ param_name }}"
+        value="{{ current_val }}"
+        class="lab-input-control tabular-nums lab-nav-input lab-bound-check"
+        tabindex="{{ t.idx }}"
+        data-param="{{ param_name }}"
+        data-label="{{ label }}"
+        data-min="{{ min_v }}"
+        data-max="{{ max_v }}"
+        data-unit="{{ unit_v }}">
+      {% set t.idx = t.idx + 1 %}
+    </td>
+    <td class="lab-pill-cell">
+      <span class="badge rounded-pill px-2 py-1 fw-semibold small lab-status-pill lab-pill-pending">Pending</span>
+    </td>
+    <td class="lab-ref-col tabular-nums">
+      {{ min_v }}&ndash;{{ max_v }} {{ unit_v }}
+    </td>
+  </tr>
+{% endmacro %}
+
+{% macro text_lab_row(param_name, label, default_val, ref_text, normal_values='', unit_val='') %}
+  {% set current_val = result_data.get(param_name, default_val) %}
+  <tr>
+    <td class="lab-param-col">
+      <label for="field_{{ param_name }}" style="margin: 0; cursor: pointer;">{{ label }}</label>
+    </td>
+    <td class="lab-input-col">
+      <input
+        type="text"
+        id="field_{{ param_name }}"
+        name="{{ param_name }}"
+        value="{{ current_val }}"
+        class="lab-input-control lab-nav-input"
+        tabindex="{{ t.idx }}"
+        data-param="{{ param_name }}"
+        data-label="{{ label }}"
+        data-unit="{{ unit_val }}"
+        {% if normal_values %}data-normal-values="{{ normal_values }}"{% endif %}>
+      {% set t.idx = t.idx + 1 %}
+    </td>
+    <td class="lab-pill-cell">
+      <span class="badge rounded-pill px-2 py-1 fw-semibold small lab-status-pill lab-pill-pending">Pending</span>
+    </td>
+    <td class="lab-ref-col tabular-nums">{{ ref_text }}</td>
+  </tr>
+{% endmacro %}
+
+{% macro sensitive_text_row(param_name, label, default_val, ref_text, normal_values) %}
+  {% set current_val = result_data.get(param_name, default_val) %}
+  <tr>
+    <td class="lab-param-col">
+      <label for="field_{{ param_name }}" style="margin: 0; cursor: pointer;">{{ label }}</label>
+    </td>
+    <td class="lab-input-col">
+      <div class="sensitive-field-wrap is-masked">
+        <div class="sensitive-control-box">
+          <input
+            type="text"
+            id="field_{{ param_name }}"
+            name="{{ param_name }}"
+            value="{{ current_val }}"
+            class="lab-input-control lab-nav-input"
+            tabindex="{{ t.idx }}"
+            data-param="{{ param_name }}"
+            data-label="{{ label }}"
+            data-normal-values="{{ normal_values }}"
+            data-sensitive="true">
+          <div class="sensitive-mask-overlay" aria-hidden="true">
+            <span>&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>
+            <span>PROTECTED</span>
+          </div>
+        </div>
+        {% if can_reveal_sensitive %}
+        <button type="button" class="sensitive-toggle-btn" data-sensitive-toggle aria-pressed="false" title="Reveal or mask confidential serology result">Reveal</button>
+        {% else %}
+        <span class="sensitive-locked-tag" title="Authorized for Lab Tech, Physician, or Administrator">Restricted</span>
+        {% endif %}
+      </div>
+      {% set t.idx = t.idx + 1 %}
+    </td>
+    <td class="lab-pill-cell">
+      <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info lab-status-pill">MASKED</span>
+    </td>
+    <td class="lab-ref-col tabular-nums">{{ ref_text }}</td>
+  </tr>
+{% endmacro %}
+
+{% macro sensitive_select_row(param_name, label, options, default_val, ref_text, normal_values) %}
+  {% set current_val = result_data.get(param_name, default_val) %}
+  <tr>
+    <td class="lab-param-col">
+      <label for="field_{{ param_name }}" style="margin: 0; cursor: pointer;">{{ label }}</label>
+    </td>
+    <td class="lab-input-col">
+      <div class="sensitive-field-wrap is-masked">
+        <div class="sensitive-control-box">
+          <select
+            id="field_{{ param_name }}"
+            name="{{ param_name }}"
+            class="lab-input-control lab-nav-input"
+            tabindex="{{ t.idx }}"
+            data-param="{{ param_name }}"
+            data-label="{{ label }}"
+            data-normal-values="{{ normal_values }}"
+            data-sensitive="true">
+            {% for opt in options %}
+            <option value="{{ opt }}" {% if current_val == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+          <div class="sensitive-mask-overlay" aria-hidden="true">
+            <span>&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>
+            <span>PROTECTED</span>
+          </div>
+        </div>
+        {% if can_reveal_sensitive %}
+        <button type="button" class="sensitive-toggle-btn" data-sensitive-toggle aria-pressed="false" title="Reveal or mask confidential hepatitis result">Reveal</button>
+        {% else %}
+        <span class="sensitive-locked-tag" title="Authorized for Lab Tech, Physician, or Administrator">Restricted</span>
+        {% endif %}
+      </div>
+      {% set t.idx = t.idx + 1 %}
+    </td>
+    <td class="lab-pill-cell">
+      <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info lab-status-pill">MASKED</span>
+    </td>
+    <td class="lab-ref-col tabular-nums">{{ ref_text }}</td>
+  </tr>
+{% endmacro %}
+
+<!-- Compact Patient Banner -->
 <div class="patient-exam-banner">
   <div class="patient-exam-identity">
     <div class="patient-avatar-pill">
@@ -147,12 +664,12 @@
     <div class="patient-exam-details">
       <h1 class="patient-exam-name">
         <span>{{ encounter.last_name }}, {{ encounter.first_name }}</span>
-        <code class="font-mono">{{ encounter.patient_number }}</code>
+        <code class="font-mono tabular-nums">{{ encounter.patient_number }}</code>
       </h1>
       <div class="patient-exam-meta">
-        <span>{{ encounter.gender }} &bull; DOB: {{ encounter.dob }}</span>
+        <span>{{ encounter.gender }} &bull; DOB: <span class="tabular-nums">{{ encounter.dob }}</span></span>
         <span>&bull;</span>
-        <span class="package-tag">{{ encounter.package_name or 'Standard Medical Package' }}</span>
+        <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">{{ encounter.package_name or 'Standard Medical Package' }}</span>
         <span>&bull;</span>
         <span>{{ encounter.agency_name or 'Direct' }} ({{ encounter.destination_country or 'Domestic' }})</span>
       </div>
@@ -161,425 +678,502 @@
   <div class="patient-exam-actions">
     <a href="{{ url_for('station.lab_queue') }}" class="btn btn-secondary btn-sm"
       style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
       </svg>
       <span>Back to Lab Queue</span>
     </a>
   </div>
 </div>
 
-<div class="card" style="margin-bottom: 2rem;">
-  <div class="card-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
-    <div class="card-header-title-group">
-      <h2 class="card-title">Laboratory Form 007 Pathology Data Input</h2>
-      <p class="card-subtitle">Encode official diagnostic test findings and standard SI clinical values</p>
+<!-- Official Printable Forms Quick Access Bar -->
+<div class="lab-forms-strip">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem;">
+    <span style="font-size: 0.78rem; font-weight: 700; color: var(--ihsc-navy, #1e3a8a); text-transform: uppercase; letter-spacing: 0.04em; display: inline-flex; align-items: center; gap: 0.4rem;">
+      <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+      Official IHSC Printable Forms
+    </span>
+    <span style="font-size: 0.72rem; color: var(--ihsc-muted, #64748b);">Open &amp; print certified official physical forms</span>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+    <a href="{{ url_for('station.print_official_form', form_code='form007', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-primary btn-sm">Form 007 (Master Lab)</a>
+    <a href="{{ url_for('station.print_official_form', form_code='form008', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 008 (HIV Cert)</a>
+    <a href="{{ url_for('station.print_official_form', form_code='form009', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 009 (Fecalysis)</a>
+    <a href="{{ url_for('station.print_official_form', form_code='form010', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 010 (Serology)</a>
+    <a href="{{ url_for('station.print_official_form', form_code='form011', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 011 (Urinalysis)</a>
+    <a href="{{ url_for('station.print_official_form', form_code='form012', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 012 (Hematology)</a>
+    <a href="{{ url_for('station.print_official_form', form_code='form013', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 013 (Microbiology)</a>
+    <a href="{{ url_for('station.print_official_form', form_code='form014', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 014 (Blood Chem)</a>
+    <a href="{{ url_for('station.print_official_form', form_code='form015', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 015 (Alcohol)</a>
+    <a href="{{ url_for('station.print_official_form', form_code='form016', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 016 (Hepatitis)</a>
+    {% if encounter.gender == 'Female' %}
+    <a href="{{ url_for('station.print_official_form', form_code='form018', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm" style="color: #be185d; border-color: #fbcfe8;">Form 018 (Pregnancy)</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Keyboard & Mandate Toolbar -->
+<div class="lab-toolbar-card">
+  <div>
+    <div style="font-size: 0.8125rem; color: var(--ihsc-text, #0f172a);">
+      <strong>Agency / Country Mandate:</strong>
+      <span style="color: var(--ihsc-muted, #64748b); margin-left: 0.35rem;">{{ encounter.agency_name }} &bull; {{ encounter.destination_country }}</span>
+    </div>
+    <div class="lab-kbd-hint" style="margin-top: 0.25rem;">
+      <span>Spreadsheet Navigation:</span>
+      <span class="kbd-chip">Tab</span>
+      <span class="kbd-chip">Enter</span>
+      <span class="kbd-chip">&uarr;</span>
+      <span class="kbd-chip">&darr;</span>
+      <span>vertical entry</span>
     </div>
   </div>
-
-  <!-- Agency Drug Test Requirements Dynamic Toggle Bar -->
-  <div class="mandate-banner">
-    <div>
-      <strong style="font-size: 0.8125rem; color: var(--slate-900);">Agency / Country Mandate:</strong>
-      <span style="font-size: 0.8125rem; color: var(--slate-600); margin-left: 0.35rem;">{{ encounter.agency_name }}
-        &bull; {{ encounter.destination_country }}</span>
-    </div>
-    <label
-      style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; font-weight: 600; cursor: pointer; color: var(--slate-800);">
-      <input type="checkbox" id="toggleDrugTest" onchange="toggleDrugTestFields()" {% if
-        result_data.get('drug_test_required')=='1' %}checked{% endif %}
-        style="accent-color: var(--primary-600); width: 16px; height: 16px;">
+  <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+    <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.8125rem; font-weight: 600; cursor: pointer; color: var(--ihsc-text, #0f172a);">
+      <input type="checkbox" id="toggleDrugTest" onchange="toggleDrugTestFields()" {% if result_data.get('drug_test_required') == '1' %}checked{% endif %} style="accent-color: var(--ihsc-blue, #0284c7); width: 16px; height: 16px;">
       <span>Enable Mandatory Drug Test Section</span>
     </label>
+    {% if can_reveal_sensitive %}
+    <button type="button" id="toggleAllSensitiveBtn" class="sensitive-toggle-btn" data-sensitive-toggle-all aria-pressed="false">
+      Reveal Sensitive Serology / HIV / Hep
+    </button>
+    {% else %}
+    <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Sensitive Results Masked (RBAC)</span>
+    {% endif %}
   </div>
-
-  <!-- Official Printable Forms Quick Access Bar -->
-  <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.75rem 1rem; margin-bottom: var(--space-5);">
-    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem;">
-      <span style="font-size: 0.8125rem; font-weight: 700; color: var(--slate-800); text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 0.4rem;">
-        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-        Official IHSC Printable Forms:
-      </span>
-      <span style="font-size: 0.75rem; color: var(--slate-500);">Open & print certified official physical forms</span>
-    </div>
-    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
-      <a href="{{ url_for('station.print_official_form', form_code='form007', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-primary btn-sm">Form 007 (Master Lab)</a>
-      <a href="{{ url_for('station.print_official_form', form_code='form008', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 008 (HIV Cert)</a>
-      <a href="{{ url_for('station.print_official_form', form_code='form009', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 009 (Fecalysis)</a>
-      <a href="{{ url_for('station.print_official_form', form_code='form010', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 010 (Serology)</a>
-      <a href="{{ url_for('station.print_official_form', form_code='form011', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 011 (Urinalysis)</a>
-      <a href="{{ url_for('station.print_official_form', form_code='form012', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 012 (Hematology)</a>
-      <a href="{{ url_for('station.print_official_form', form_code='form013', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 013 (Microbiology)</a>
-      <a href="{{ url_for('station.print_official_form', form_code='form014', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 014 (Blood Chem)</a>
-      <a href="{{ url_for('station.print_official_form', form_code='form015', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 015 (Alcohol)</a>
-      <a href="{{ url_for('station.print_official_form', form_code='form016', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm">Form 016 (Hepatitis)</a>
-      {% if encounter.gender == 'Female' %}
-      <a href="{{ url_for('station.print_official_form', form_code='form018', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-secondary btn-sm" style="color: #be185d; border-color: #fbcfe8;">Form 018 (Pregnancy)</a>
-      {% endif %}
-    </div>
-  </div>
-
-  <form action="{{ url_for('station.lab_entry', encounter_id=encounter.encounter_id) }}" method="POST">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="drug_test_required" id="drug_test_required_val"
-      value="{{ result_data.get('drug_test_required', '0') }}">
-
-    <div class="lab-grid">
-      <!-- LEFT COLUMN -->
-      <div>
-        <!-- URINALYSIS -->
-        <div class="lab-section">
-          <div class="lab-section-title">Urinalysis</div>
-          <div class="lab-subgrid-2">
-            <div>
-              <div class="field-row"><span class="field-label">Color</span><input type="text" name="urine_color"
-                  value="{{ result_data.get('urine_color', 'yellow') }}" class="form-control-sm"><span></span></div>
-              <div class="field-row"><span class="field-label">Transparency</span><input type="text"
-                  name="urine_transparency" value="{{ result_data.get('urine_transparency', 'clear') }}"
-                  class="form-control-sm"><span></span></div>
-              <div class="field-row"><span class="field-label">pH</span><input type="text" name="urine_ph"
-                  value="{{ result_data.get('urine_ph', '6.0') }}" class="form-control-sm"><span></span></div>
-              <div class="field-row"><span class="field-label">Sp. Gravity</span><input type="text"
-                  name="urine_spgravity" value="{{ result_data.get('urine_spgravity', '1.020') }}"
-                  class="form-control-sm"><span></span></div>
-              <div class="field-row"><span class="field-label">Sugar</span><input type="text" name="urine_sugar"
-                  value="{{ result_data.get('urine_sugar', 'NEGATIVE') }}" class="form-control-sm"><span></span></div>
-              <div class="field-row"><span class="field-label">Albumin</span><input type="text" name="urine_albumin"
-                  value="{{ result_data.get('urine_albumin', 'NEGATIVE') }}" class="form-control-sm"><span></span></div>
-            </div>
-            <div>
-              <div class="field-row"><span class="field-label">Pus cells</span><input type="text" name="urine_pus"
-                  value="{{ result_data.get('urine_pus', '0-2/hpf') }}" class="form-control-sm"><span></span></div>
-              <div class="field-row"><span class="field-label">RBC</span><input type="text" name="urine_rbc"
-                  value="{{ result_data.get('urine_rbc', '0-1/hpf') }}" class="form-control-sm"><span></span></div>
-              <div class="field-row"><span class="field-label">Epithelial</span><input type="text"
-                  name="urine_epithelial" value="{{ result_data.get('urine_epithelial', 'few') }}"
-                  class="form-control-sm"><span></span></div>
-              <div class="field-row"><span class="field-label">Bacteria</span><input type="text" name="urine_bacteria"
-                  value="{{ result_data.get('urine_bacteria', 'few') }}" class="form-control-sm"><span></span></div>
-              <div class="field-row"><span class="field-label">Mucus Threads</span><input type="text" name="urine_mucus"
-                  value="{{ result_data.get('urine_mucus', 'rare') }}" class="form-control-sm"><span></span></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- HEMATOLOGY (CBC) -->
-        <div class="lab-section">
-          <div class="lab-section-title">Hematology (Complete Blood Count)</div>
-          <div class="field-row">
-            <span class="field-label">Hemoglobin</span>
-            <input type="number" step="0.1" name="Hemoglobin" value="{{ result_data.get('Hemoglobin', '') }}"
-              class="form-control-sm lab-bound-check" data-param="Hemoglobin">
-            <span class="ref-hint">{{ ref_bounds.get('Hemoglobin', {}).get('min', '') }}-{{ ref_bounds.get('Hemoglobin',
-              {}).get('max', '') }} g/dL</span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">Hematocrit</span>
-            <input type="number" step="0.1" name="Hematocrit" value="{{ result_data.get('Hematocrit', '') }}"
-              class="form-control-sm lab-bound-check" data-param="Hematocrit">
-            <span class="ref-hint">{{ ref_bounds.get('Hematocrit', {}).get('min', '') }}-{{ ref_bounds.get('Hematocrit',
-              {}).get('max', '') }} %</span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">Erythrocyte count</span>
-            <input type="number" step="0.01" name="Erythrocyte count"
-              value="{{ result_data.get('Erythrocyte count', '') }}" class="form-control-sm lab-bound-check"
-              data-param="Erythrocyte count">
-            <span class="ref-hint">10^12/L</span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">Leucocyte count</span>
-            <input type="number" step="0.1" name="Leucocyte count" value="{{ result_data.get('Leucocyte count', '') }}"
-              class="form-control-sm lab-bound-check" data-param="Leucocyte count">
-            <span class="ref-hint">4.5-11.0 10^9/L</span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">Platelet count</span>
-            <input type="number" step="1" name="Platelet count" value="{{ result_data.get('Platelet count', '') }}"
-              class="form-control-sm lab-bound-check" data-param="Platelet count">
-            <span class="ref-hint">150-400 10^9/L</span>
-          </div>
-        </div>
-
-        <!-- FECALYSIS & SEROLOGY -->
-        <div class="lab-section">
-          <div class="lab-section-title">Fecalysis & Serology</div>
-          <div class="field-row"><span class="field-label">Stool Color / Form</span><input type="text"
-              name="stool_consistency" value="{{ result_data.get('stool_consistency', 'light brown / formed') }}"
-              class="form-control-sm"><span></span></div>
-          <div class="field-row"><span class="field-label">Parasite Result</span><input type="text" name="stool_result"
-              value="{{ result_data.get('stool_result', 'No Ova Nor Parasites Seen') }}"
-              class="form-control-sm"><span></span></div>
-          <div class="field-row"><span class="field-label">VDRL / RPR</span><input type="text" name="serology_vdrl"
-              value="{{ result_data.get('serology_vdrl', 'NON-REACTIVE') }}" class="form-control-sm"><span></span></div>
-          <div class="field-row"><span class="field-label">HBsAg</span><input type="text" name="serology_hbsag"
-              value="{{ result_data.get('serology_hbsag', 'NON-REACTIVE') }}" class="form-control-sm"><span></span>
-          </div>
-          <div class="field-row"><span class="field-label">HIV Ab</span><input type="text" name="serology_hiv"
-              value="{{ result_data.get('serology_hiv', 'NON-REACTIVE') }}" class="form-control-sm"><span></span></div>
-        </div>
-
-        {% if encounter.gender == 'Female' %}
-        <!-- PREGNANCY TEST (FEMALE ONLY) -->
-        <div class="lab-section" style="border-left: 4px solid #be185d; background-color: #fdf2f8;">
-          <div class="lab-section-title" style="color: #be185d; border-bottom-color: #fbcfe8;">Pregnancy Test (Mandatory
-            Prior to X-Ray)</div>
-          <div class="field-row">
-            <span class="field-label" style="color: #9d174d;">Pregnancy Result</span>
-            <select name="pregnancy_result" class="form-control-sm" style="font-weight: bold; border-color: #f472b6;">
-              <option value="NEGATIVE" {% if result_data.get('pregnancy_result')=='NEGATIVE' %}selected{% endif %}>
-                NEGATIVE</option>
-              <option value="POSITIVE" {% if result_data.get('pregnancy_result')=='POSITIVE' %}selected{% endif %}>
-                POSITIVE</option>
-            </select>
-            <span></span>
-          </div>
-        </div>
-        {% endif %}
-
-        <!-- MICROBIOLOGY (FORM 013) -->
-        <div class="lab-section">
-          <div class="lab-section-title">Microbiology (Form 013)</div>
-          <div class="field-row">
-            <span class="field-label">Specimen</span>
-            <input type="text" name="micro_specimen" value="{{ result_data.get('micro_specimen', 'Sputum / Respiratory') }}" class="form-control-sm">
-            <span></span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">Exam Requested</span>
-            <input type="text" name="micro_exam" value="{{ result_data.get('micro_exam', 'AFB Smear / Gram Stain') }}" class="form-control-sm">
-            <span></span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">Direct Smear</span>
-            <input type="text" name="micro_findings" value="{{ result_data.get('micro_findings', 'NO ACID FAST BACILLI SEEN') }}" class="form-control-sm">
-            <span></span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">Culture Result</span>
-            <input type="text" name="micro_culture" value="{{ result_data.get('micro_culture', 'NO GROWTH AFTER 48 HOURS OF INCUBATION') }}" class="form-control-sm">
-            <span></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- RIGHT COLUMN -->
-      <div>
-        <!-- DIFFERENTIAL COUNT -->
-        <div class="lab-section">
-          <div class="lab-section-title">Differential Count</div>
-          <div class="field-row"><span class="field-label">Neutrophils</span><input type="number" step="0.01"
-              name="Neutrophils" value="{{ result_data.get('Neutrophils', '0.60') }}"
-              class="form-control-sm lab-bound-check" data-param="Neutrophils"><span class="ref-hint">0.51-0.67</span>
-          </div>
-          <div class="field-row"><span class="field-label">Lymphocytes</span><input type="number" step="0.01"
-              name="Lymphocytes" value="{{ result_data.get('Lymphocytes', '0.30') }}"
-              class="form-control-sm lab-bound-check" data-param="Lymphocytes"><span class="ref-hint">0.21-0.35</span>
-          </div>
-          <div class="field-row"><span class="field-label">Eosinophils</span><input type="number" step="0.01"
-              name="Eosinophils" value="{{ result_data.get('Eosinophils', '0.03') }}"
-              class="form-control-sm lab-bound-check" data-param="Eosinophils"><span class="ref-hint">0.00-0.07</span>
-          </div>
-          <div class="field-row"><span class="field-label">Blood / Rh Type</span><input type="text" name="blood_type"
-              value="{{ result_data.get('blood_type', 'O Positive') }}" class="form-control-sm"><span></span></div>
-        </div>
-
-        <!-- COAGULATION / PROTIME (FORM 012) -->
-        <div class="lab-section">
-          <div class="lab-section-title">Coagulation / Protime (Form 012)</div>
-          <div class="field-row">
-            <span class="field-label">PT Patient</span>
-            <input type="number" step="0.1" name="protime_patient" value="{{ result_data.get('protime_patient', '12.0') }}" class="form-control-sm">
-            <span class="ref-hint">10-14 secs</span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">% Activity</span>
-            <input type="number" step="1" name="protime_activity" value="{{ result_data.get('protime_activity', '95') }}" class="form-control-sm">
-            <span class="ref-hint">70-100%</span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">INR</span>
-            <input type="number" step="0.01" name="protime_inr" value="{{ result_data.get('protime_inr', '1.02') }}" class="form-control-sm">
-            <span class="ref-hint">0.8-1.2</span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">APTT</span>
-            <input type="number" step="0.1" name="protime_aptt" value="{{ result_data.get('protime_aptt', '30.5') }}" class="form-control-sm">
-            <span class="ref-hint">25-38 secs</span>
-          </div>
-        </div>
-
-        <!-- BLOOD CHEMISTRY -->
-        <div class="lab-section">
-          <div class="lab-section-title">Blood Chemistry (S.I. Units)</div>
-          <div class="field-row"><span class="field-label">FBS</span><input type="number" step="0.01" name="FBS"
-              value="{{ result_data.get('FBS', '') }}" class="form-control-sm lab-bound-check" data-param="FBS"><span
-              class="ref-hint">4.20-6.40 mmol/L</span></div>
-          <div class="field-row"><span class="field-label">BUN</span><input type="number" step="0.01" name="BUN"
-              value="{{ result_data.get('BUN', '') }}" class="form-control-sm lab-bound-check" data-param="BUN"><span
-              class="ref-hint">1.66-8.30 mmol/L</span></div>
-          <div class="field-row"><span class="field-label">Creatinine</span><input type="number" step="0.1"
-              name="CREATININE" value="{{ result_data.get('CREATININE', '') }}" class="form-control-sm lab-bound-check"
-              data-param="CREATININE"><span class="ref-hint">62-124 umol/L</span></div>
-          <div class="field-row"><span class="field-label">SGOT (AST)</span><input type="number" step="0.1"
-              name="SGOT (AST)" value="{{ result_data.get('SGOT (AST)', '') }}" class="form-control-sm lab-bound-check"
-              data-param="SGOT (AST)"><span class="ref-hint">U/L</span></div>
-          <div class="field-row"><span class="field-label">SGPT (ALT)</span><input type="number" step="0.1"
-              name="SGPT (ALT)" value="{{ result_data.get('SGPT (ALT)', '') }}" class="form-control-sm lab-bound-check"
-              data-param="SGPT (ALT)"><span class="ref-hint">U/L</span></div>
-          <div class="field-row"><span class="field-label">Cholesterol</span><input type="number" step="0.01"
-              name="Cholesterol" value="{{ result_data.get('Cholesterol', '') }}"
-              class="form-control-sm lab-bound-check" data-param="Cholesterol"><span class="ref-hint">3.62-5.20
-              mmol/L</span></div>
-          <div class="field-row"><span class="field-label">Triglycerides</span><input type="number" step="0.01"
-              name="Triglyceride" value="{{ result_data.get('Triglyceride', '') }}"
-              class="form-control-sm lab-bound-check" data-param="Triglyceride"><span class="ref-hint">0.40-1.86
-              mmol/L</span></div>
-          <div class="field-row"><span class="field-label">Uric Acid</span><input type="number" step="1"
-              name="Uric Acid" value="{{ result_data.get('Uric Acid', '') }}" class="form-control-sm lab-bound-check"
-              data-param="Uric Acid"><span class="ref-hint">143-417 umol/L</span></div>
-        </div>
-
-        <!-- HEPATITIS PANEL (FORM 016) -->
-        <div class="lab-section">
-          <div class="lab-section-title">Hepatitis Panel (Form 016)</div>
-          <div class="field-row">
-            <span class="field-label">Anti-HBs</span>
-            <select name="hep_ahbs_result" class="form-control-sm">
-              <option value="NON-REACTIVE" {% if result_data.get('hep_ahbs_result')=='NON-REACTIVE' %}selected{% endif %}>NON-REACTIVE</option>
-              <option value="REACTIVE" {% if result_data.get('hep_ahbs_result')=='REACTIVE' %}selected{% endif %}>REACTIVE</option>
-            </select>
-            <span class="ref-hint">Antibody</span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">HBe-Ag</span>
-            <select name="hep_hbeag_result" class="form-control-sm">
-              <option value="NON-REACTIVE" {% if result_data.get('hep_hbeag_result')=='NON-REACTIVE' %}selected{% endif %}>NON-REACTIVE</option>
-              <option value="REACTIVE" {% if result_data.get('hep_hbeag_result')=='REACTIVE' %}selected{% endif %}>REACTIVE</option>
-            </select>
-            <span class="ref-hint">e-Antigen</span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">Anti-HBc IgM</span>
-            <select name="hep_ahbc_result" class="form-control-sm">
-              <option value="NON-REACTIVE" {% if result_data.get('hep_ahbc_result')=='NON-REACTIVE' %}selected{% endif %}>NON-REACTIVE</option>
-              <option value="REACTIVE" {% if result_data.get('hep_ahbc_result')=='REACTIVE' %}selected{% endif %}>REACTIVE</option>
-            </select>
-            <span class="ref-hint">Core IgM</span>
-          </div>
-        </div>
-
-        <!-- ALCOHOL TEST (FORM 015) -->
-        <div class="lab-section">
-          <div class="lab-section-title">Alcohol Test (Form 015)</div>
-          <div class="field-row">
-            <span class="field-label">BAC %</span>
-            <input type="text" name="alcohol_bac" value="{{ result_data.get('alcohol_bac', '0.00 % BAC') }}" class="form-control-sm">
-            <span class="ref-hint">Cutoff 0.02%</span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">Remarks</span>
-            <select name="alcohol_remarks" class="form-control-sm">
-              <option value="NEGATIVE FOR ETHYL ALCOHOL" {% if result_data.get('alcohol_remarks')=='NEGATIVE FOR ETHYL ALCOHOL' %}selected{% endif %}>NEGATIVE FOR ETHYL ALCOHOL</option>
-              <option value="POSITIVE FOR ETHYL ALCOHOL" {% if result_data.get('alcohol_remarks')=='POSITIVE FOR ETHYL ALCOHOL' %}selected{% endif %}>POSITIVE FOR ETHYL ALCOHOL</option>
-            </select>
-            <span></span>
-          </div>
-        </div>
-
-        <!-- CONDITIONAL DRUG TESTING SECTION -->
-        <div id="drugTestSection" class="lab-section"
-          style="display: none; border: 2px solid var(--primary-500); background: var(--primary-50);">
-          <div class="lab-section-title" style="color: var(--primary-800); border-bottom-color: var(--primary-200);">
-            Mandatory Drug Test Screening</div>
-          <div class="field-row">
-            <span class="field-label">Cannabinoids (THC)</span>
-            <select name="drug_thc" class="form-control-sm">
-              <option value="NEGATIVE" {% if result_data.get('drug_thc')=='NEGATIVE' %}selected{% endif %}>NEGATIVE
-              </option>
-              <option value="POSITIVE" {% if result_data.get('drug_thc')=='POSITIVE' %}selected{% endif %}>POSITIVE
-              </option>
-            </select>
-            <span></span>
-          </div>
-          <div class="field-row">
-            <span class="field-label">Methamphetamine (MET)</span>
-            <select name="drug_met" class="form-control-sm">
-              <option value="NEGATIVE" {% if result_data.get('drug_met')=='NEGATIVE' %}selected{% endif %}>NEGATIVE
-              </option>
-              <option value="POSITIVE" {% if result_data.get('drug_met')=='POSITIVE' %}selected{% endif %}>POSITIVE
-              </option>
-            </select>
-            <span></span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="sticky-exam-footer">
-      <a href="{{ url_for('station.lab_queue') }}" class="btn btn-secondary" style="text-decoration: none;">
-        Cancel & Return to Queue
-      </a>
-      <button type="submit" class="btn btn-primary btn-lg"
-        style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.75rem; font-weight: 700;">
-        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-        </svg>
-        <span>Save Laboratory Results & Evaluate Bounds</span>
-      </button>
-    </div>
-  </form>
 </div>
+
+<form id="labEntryForm"
+      action="{{ url_for('station.lab_entry', encounter_id=encounter.encounter_id) }}"
+      method="POST"
+      data-autosave="false"
+      data-autosave-managed="custom"
+      data-patient-uid="{{ encounter.patient_number }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="drug_test_required" id="drug_test_required_val" value="{{ result_data.get('drug_test_required', '0') }}">
+
+  <div class="lab-workspace-grid">
+    <!-- LEFT PANE: Keyboard-First Spreadsheet Tables -->
+    <div class="lab-sheet-column">
+
+      <!-- 1. URINALYSIS -->
+      <div class="lab-sheet-card">
+        <div class="lab-sheet-card-header">
+          <h2 class="lab-sheet-card-title">1. Urinalysis (Form 011)</h2>
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">11 Parameters</span>
+        </div>
+        <table class="table-compact lab-sheet-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Result Input</th>
+              <th>Live Status Pill</th>
+              <th>Reference Range &amp; SI Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ text_lab_row('urine_color', 'Color', 'yellow', 'Yellow / Straw') }}
+            {{ text_lab_row('urine_transparency', 'Transparency', 'clear', 'Clear') }}
+            {{ numeric_lab_row('urine_ph', 'pH', 'text', '', '6.0', 4.5, 8.0, 'pH') }}
+            {{ numeric_lab_row('urine_spgravity', 'Sp. Gravity', 'text', '', '1.020', 1.005, 1.030, 'SG') }}
+            {{ text_lab_row('urine_sugar', 'Sugar', 'NEGATIVE', 'NEGATIVE', 'NEGATIVE,NEG,NONE') }}
+            {{ text_lab_row('urine_albumin', 'Albumin', 'NEGATIVE', 'NEGATIVE', 'NEGATIVE,NEG,NONE') }}
+            {{ text_lab_row('urine_pus', 'Pus cells', '0-2/hpf', '0-5 /hpf', '', '/hpf') }}
+            {{ text_lab_row('urine_rbc', 'RBC', '0-1/hpf', '0-2 /hpf', '', '/hpf') }}
+            {{ text_lab_row('urine_epithelial', 'Epithelial', 'few', 'Few / Rare') }}
+            {{ text_lab_row('urine_bacteria', 'Bacteria', 'few', 'Few / None') }}
+            {{ text_lab_row('urine_mucus', 'Mucus Threads', 'rare', 'Rare / None') }}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 2. HEMATOLOGY (CBC) -->
+      <div class="lab-sheet-card">
+        <div class="lab-sheet-card-header">
+          <h2 class="lab-sheet-card-title">2. Hematology / Complete Blood Count (Form 012)</h2>
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">{{ encounter.gender }} Bounds</span>
+        </div>
+        <table class="table-compact lab-sheet-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Result Input</th>
+              <th>Live Status Pill</th>
+              <th>Reference Range &amp; SI Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ numeric_lab_row('Hemoglobin', 'Hemoglobin', 'number', '0.1', '', 120.0 if is_female else 140.0, 160.0 if is_female else 180.0, 'g/dL') }}
+            {{ numeric_lab_row('Hematocrit', 'Hematocrit', 'number', '0.1', '', 36.0 if is_female else 40.0, 47.0 if is_female else 54.0, '%') }}
+            {{ numeric_lab_row('Erythrocyte count', 'Erythrocyte count', 'number', '0.01', '', 4.0 if is_female else 4.5, 5.5 if is_female else 6.0, '10^12/L') }}
+            {{ numeric_lab_row('Leucocyte count', 'Leucocyte count', 'number', '0.1', '', 4.5, 11.0, '10^9/L') }}
+            {{ numeric_lab_row('Platelet count', 'Platelet count', 'number', '1', '', 150, 400, '10^9/L') }}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 3. DIFFERENTIAL COUNT -->
+      <div class="lab-sheet-card">
+        <div class="lab-sheet-card-header">
+          <h2 class="lab-sheet-card-title">3. Differential Count &amp; Blood Type</h2>
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">4 Parameters</span>
+        </div>
+        <table class="table-compact lab-sheet-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Result Input</th>
+              <th>Live Status Pill</th>
+              <th>Reference Range &amp; SI Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ numeric_lab_row('Neutrophils', 'Neutrophils', 'number', '0.01', '0.60', 0.51, 0.67, 'ratio') }}
+            {{ numeric_lab_row('Lymphocytes', 'Lymphocytes', 'number', '0.01', '0.30', 0.21, 0.35, 'ratio') }}
+            {{ numeric_lab_row('Eosinophils', 'Eosinophils', 'number', '0.01', '0.03', 0.00, 0.07, 'ratio') }}
+            {{ text_lab_row('blood_type', 'Blood / Rh Type', 'O Positive', 'ABO / Rh Group') }}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 4. COAGULATION / PROTIME (FORM 012) -->
+      <div class="lab-sheet-card">
+        <div class="lab-sheet-card-header">
+          <h2 class="lab-sheet-card-title">4. Coagulation / Protime (Form 012)</h2>
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">4 Parameters</span>
+        </div>
+        <table class="table-compact lab-sheet-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Result Input</th>
+              <th>Live Status Pill</th>
+              <th>Reference Range &amp; SI Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ numeric_lab_row('protime_patient', 'PT Patient', 'number', '0.1', '12.0', 10.0, 14.0, 'secs') }}
+            {{ numeric_lab_row('protime_activity', '% Activity', 'number', '1', '95', 70, 100, '%') }}
+            {{ numeric_lab_row('protime_inr', 'INR', 'number', '0.01', '1.02', 0.8, 1.2, 'INR') }}
+            {{ numeric_lab_row('protime_aptt', 'APTT', 'number', '0.1', '30.5', 25.0, 38.0, 'secs') }}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 5. BLOOD CHEMISTRY (S.I. UNITS) -->
+      <div class="lab-sheet-card">
+        <div class="lab-sheet-card-header">
+          <h2 class="lab-sheet-card-title">5. Blood Chemistry (S.I. Units &bull; Form 014)</h2>
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">8 Parameters</span>
+        </div>
+        <table class="table-compact lab-sheet-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Result Input</th>
+              <th>Live Status Pill</th>
+              <th>Reference Range &amp; SI Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ numeric_lab_row('FBS', 'FBS', 'number', '0.01', '', 4.20, 6.40, 'mmol/L') }}
+            {{ numeric_lab_row('BUN', 'BUN', 'number', '0.01', '', 1.66, 8.30, 'mmol/L') }}
+            {{ numeric_lab_row('CREATININE', 'Creatinine', 'number', '0.1', '', 62.0, 124.0, 'umol/L') }}
+            {{ numeric_lab_row('SGOT (AST)', 'SGOT (AST)', 'number', '0.1', '', 0.0, 32.0 if is_female else 42.0, 'U/L') }}
+            {{ numeric_lab_row('SGPT (ALT)', 'SGPT (ALT)', 'number', '0.1', '', 0.0, 32.0 if is_female else 42.0, 'U/L') }}
+            {{ numeric_lab_row('Cholesterol', 'Cholesterol', 'number', '0.01', '', 3.62, 5.20, 'mmol/L') }}
+            {{ numeric_lab_row('Triglyceride', 'Triglycerides', 'number', '0.01', '', 0.40, 1.86, 'mmol/L') }}
+            {{ numeric_lab_row('Uric Acid', 'Uric Acid', 'number', '1', '', 143.0, 417.0, 'umol/L') }}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 6. FECALYSIS & SEROLOGY -->
+      <div class="lab-sheet-card">
+        <div class="lab-sheet-card-header">
+          <h2 class="lab-sheet-card-title">6. Fecalysis &amp; Serology (Forms 008 / 009 / 010)</h2>
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">HIV / HBsAg Masked</span>
+        </div>
+        <table class="table-compact lab-sheet-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Result Input</th>
+              <th>Live Status Pill</th>
+              <th>Reference Range &amp; SI Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ text_lab_row('stool_consistency', 'Stool Color / Form', 'light brown / formed', 'Formed / Soft') }}
+            {{ text_lab_row('stool_result', 'Parasite Result', 'No Ova Nor Parasites Seen', 'No Ova / Parasites') }}
+            {{ text_lab_row('serology_vdrl', 'VDRL / RPR', 'NON-REACTIVE', 'NON-REACTIVE', 'NON-REACTIVE,NONREACTIVE,NEGATIVE') }}
+            {{ sensitive_text_row('serology_hbsag', 'HBsAg', 'NON-REACTIVE', 'NON-REACTIVE', 'NON-REACTIVE,NONREACTIVE,NEGATIVE') }}
+            {{ sensitive_text_row('serology_hiv', 'HIV Ab', 'NON-REACTIVE', 'NON-REACTIVE', 'NON-REACTIVE,NONREACTIVE,NEGATIVE') }}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 7. HEPATITIS PANEL (FORM 016) -->
+      <div class="lab-sheet-card">
+        <div class="lab-sheet-card-header">
+          <h2 class="lab-sheet-card-title">7. Hepatitis Panel (Form 016)</h2>
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Protected Panel</span>
+        </div>
+        <table class="table-compact lab-sheet-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Result Input</th>
+              <th>Live Status Pill</th>
+              <th>Reference Range &amp; SI Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ sensitive_select_row('hep_ahbs_result', 'Anti-HBs', ['NON-REACTIVE', 'REACTIVE'], 'NON-REACTIVE', 'Antibody (NON-REACTIVE)', 'NON-REACTIVE') }}
+            {{ sensitive_select_row('hep_hbeag_result', 'HBe-Ag', ['NON-REACTIVE', 'REACTIVE'], 'NON-REACTIVE', 'e-Antigen (NON-REACTIVE)', 'NON-REACTIVE') }}
+            {{ sensitive_select_row('hep_ahbc_result', 'Anti-HBc IgM', ['NON-REACTIVE', 'REACTIVE'], 'NON-REACTIVE', 'Core IgM (NON-REACTIVE)', 'NON-REACTIVE') }}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 8. MICROBIOLOGY (FORM 013) -->
+      <div class="lab-sheet-card">
+        <div class="lab-sheet-card-header">
+          <h2 class="lab-sheet-card-title">8. Microbiology (Form 013)</h2>
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">4 Parameters</span>
+        </div>
+        <table class="table-compact lab-sheet-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Result Input</th>
+              <th>Live Status Pill</th>
+              <th>Reference Range &amp; SI Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ text_lab_row('micro_specimen', 'Specimen', 'Sputum / Respiratory', 'Specimen Type') }}
+            {{ text_lab_row('micro_exam', 'Exam Requested', 'AFB Smear / Gram Stain', 'Test Protocol') }}
+            {{ text_lab_row('micro_findings', 'Direct Smear', 'NO ACID FAST BACILLI SEEN', 'No AFB Seen') }}
+            {{ text_lab_row('micro_culture', 'Culture Result', 'NO GROWTH AFTER 48 HOURS OF INCUBATION', 'No Growth (48h)') }}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 9. ALCOHOL TEST (FORM 015) -->
+      <div class="lab-sheet-card">
+        <div class="lab-sheet-card-header">
+          <h2 class="lab-sheet-card-title">9. Alcohol Test (Form 015)</h2>
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">Cutoff 0.02%</span>
+        </div>
+        <table class="table-compact lab-sheet-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Result Input</th>
+              <th>Live Status Pill</th>
+              <th>Reference Range &amp; SI Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ numeric_lab_row('alcohol_bac', 'BAC %', 'text', '', '0.00 % BAC', 0, 0.02, '% BAC', true) }}
+            <tr>
+              <td class="lab-param-col">
+                <label for="field_alcohol_remarks" style="margin: 0; cursor: pointer;">Remarks</label>
+              </td>
+              <td class="lab-input-col">
+                {% set alc_rem = result_data.get('alcohol_remarks', 'NEGATIVE FOR ETHYL ALCOHOL') %}
+                <select id="field_alcohol_remarks" name="alcohol_remarks"
+                  class="lab-input-control lab-nav-input"
+                  tabindex="{{ t.idx }}"
+                  data-param="alcohol_remarks"
+                  data-label="Alcohol Remarks"
+                  data-normal-values="NEGATIVE FOR ETHYL ALCOHOL">
+                  <option value="NEGATIVE FOR ETHYL ALCOHOL" {% if alc_rem == 'NEGATIVE FOR ETHYL ALCOHOL' %}selected{% endif %}>NEGATIVE FOR ETHYL ALCOHOL</option>
+                  <option value="POSITIVE FOR ETHYL ALCOHOL" {% if alc_rem == 'POSITIVE FOR ETHYL ALCOHOL' %}selected{% endif %}>POSITIVE FOR ETHYL ALCOHOL</option>
+                </select>
+                {% set t.idx = t.idx + 1 %}
+              </td>
+              <td class="lab-pill-cell">
+                <span class="badge rounded-pill px-2 py-1 fw-semibold small lab-status-pill lab-pill-pending">Pending</span>
+              </td>
+              <td class="lab-ref-col tabular-nums">NEGATIVE</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {% if encounter.gender == 'Female' %}
+      <!-- 10. PREGNANCY TEST (FEMALE ONLY) -->
+      <div class="lab-sheet-card lab-pregnancy-card">
+        <div class="lab-sheet-card-header">
+          <h2 class="lab-sheet-card-title">10. Pregnancy Test (Mandatory Prior to X-Ray)</h2>
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-retest">Female Protocol</span>
+        </div>
+        <table class="table-compact lab-sheet-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Result Input</th>
+              <th>Live Status Pill</th>
+              <th>Reference Range &amp; SI Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="lab-param-col">
+                <label for="field_pregnancy_result" style="margin: 0; cursor: pointer; color: #9d174d;">Pregnancy Result</label>
+              </td>
+              <td class="lab-input-col">
+                {% set preg_val = result_data.get('pregnancy_result', 'NEGATIVE') %}
+                <select id="field_pregnancy_result" name="pregnancy_result"
+                  class="lab-input-control lab-nav-input"
+                  tabindex="{{ t.idx }}"
+                  data-param="pregnancy_result"
+                  data-label="Pregnancy Test"
+                  data-normal-values="NEGATIVE">
+                  <option value="NEGATIVE" {% if preg_val == 'NEGATIVE' %}selected{% endif %}>NEGATIVE</option>
+                  <option value="POSITIVE" {% if preg_val == 'POSITIVE' %}selected{% endif %}>POSITIVE</option>
+                </select>
+                {% set t.idx = t.idx + 1 %}
+              </td>
+              <td class="lab-pill-cell">
+                <span class="badge rounded-pill px-2 py-1 fw-semibold small lab-status-pill lab-pill-pending">Pending</span>
+              </td>
+              <td class="lab-ref-col tabular-nums">NEGATIVE (hCG)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      <!-- 11. CONDITIONAL DRUG TESTING SECTION -->
+      <div id="drugTestSection" class="lab-sheet-card lab-drug-card" style="display: none;">
+        <div class="lab-sheet-card-header">
+          <h2 class="lab-sheet-card-title">11. Mandatory Drug Test Screening</h2>
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">Agency Mandate</span>
+        </div>
+        <table class="table-compact lab-sheet-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Result Input</th>
+              <th>Live Status Pill</th>
+              <th>Reference Range &amp; SI Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="lab-param-col">
+                <label for="field_drug_thc" style="margin: 0; cursor: pointer;">Cannabinoids (THC)</label>
+              </td>
+              <td class="lab-input-col">
+                {% set thc_val = result_data.get('drug_thc', 'NEGATIVE') %}
+                <select id="field_drug_thc" name="drug_thc"
+                  class="lab-input-control lab-nav-input"
+                  tabindex="{{ t.idx }}"
+                  data-param="drug_thc"
+                  data-label="Cannabinoids (THC)"
+                  data-normal-values="NEGATIVE">
+                  <option value="NEGATIVE" {% if thc_val == 'NEGATIVE' %}selected{% endif %}>NEGATIVE</option>
+                  <option value="POSITIVE" {% if thc_val == 'POSITIVE' %}selected{% endif %}>POSITIVE</option>
+                </select>
+                {% set t.idx = t.idx + 1 %}
+              </td>
+              <td class="lab-pill-cell">
+                <span class="badge rounded-pill px-2 py-1 fw-semibold small lab-status-pill lab-pill-pending">Pending</span>
+              </td>
+              <td class="lab-ref-col tabular-nums">NEGATIVE</td>
+            </tr>
+            <tr>
+              <td class="lab-param-col">
+                <label for="field_drug_met" style="margin: 0; cursor: pointer;">Methamphetamine (MET)</label>
+              </td>
+              <td class="lab-input-col">
+                {% set met_val = result_data.get('drug_met', 'NEGATIVE') %}
+                <select id="field_drug_met" name="drug_met"
+                  class="lab-input-control lab-nav-input"
+                  tabindex="{{ t.idx }}"
+                  data-param="drug_met"
+                  data-label="Methamphetamine (MET)"
+                  data-normal-values="NEGATIVE">
+                  <option value="NEGATIVE" {% if met_val == 'NEGATIVE' %}selected{% endif %}>NEGATIVE</option>
+                  <option value="POSITIVE" {% if met_val == 'POSITIVE' %}selected{% endif %}>POSITIVE</option>
+                </select>
+                {% set t.idx = t.idx + 1 %}
+              </td>
+              <td class="lab-pill-cell">
+                <span class="badge rounded-pill px-2 py-1 fw-semibold small lab-status-pill lab-pill-pending">Pending</span>
+              </td>
+              <td class="lab-ref-col tabular-nums">NEGATIVE</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RIGHT PANE: Sticky Pre-Commit Verification Table -->
+    <aside class="precommit-panel" aria-label="Pre-Commit Verification Table">
+      <div class="precommit-header">
+        <div class="precommit-title-row">
+          <h2 class="precommit-title">Pre-Commit Verification</h2>
+          <div class="precommit-counters">
+            <span id="preCommitAbnormalBadge" class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal tabular-nums">0 Abnormal</span>
+            <span id="preCommitEnteredBadge" class="badge rounded-pill px-2 py-1 fw-semibold small badge-info tabular-nums">0 Entered</span>
+          </div>
+        </div>
+        <div class="precommit-filter-row">
+          <div class="precommit-filter-group" role="group" aria-label="Filter verification results">
+            <button type="button" class="precommit-filter-btn is-active" data-verif-filter="all" aria-pressed="true">All Entered</button>
+            <button type="button" class="precommit-filter-btn" data-verif-filter="abnormal" aria-pressed="false">Flagged Only</button>
+          </div>
+          <span style="font-size: 0.72rem; color: var(--ihsc-muted, #64748b);">Non-blocking advisory</span>
+        </div>
+      </div>
+
+      <div class="precommit-table-scroll">
+        <table class="table-compact precommit-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Value</th>
+              <th style="text-align: right;">Status</th>
+            </tr>
+          </thead>
+          <tbody id="preCommitTableBody">
+            <tr>
+              <td colspan="3" class="precommit-empty-cell">Enter lab values on the left to preview verification summary.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="precommit-footer">
+        <span id="labDraftStatus">Session draft active</span>
+        <button type="button" id="clearLabDraftBtn" class="sensitive-toggle-btn" style="display: none;">Discard Draft</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Sticky Bottom Action Bar -->
+  <div class="sticky-exam-footer">
+    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+      <a href="{{ url_for('station.lab_queue') }}" class="btn btn-secondary" style="text-decoration: none;">
+        Cancel &amp; Return to Queue
+      </a>
+      <span id="footerAbnormalSummary" class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal tabular-nums">0 Abnormal Parameters</span>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg"
+      style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.5rem; font-weight: 700;">
+      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span>Save Laboratory Results &amp; Evaluate Bounds</span>
+    </button>
+  </div>
+</form>
 {% endblock %}
 
 {% block extra_js %}
-<script>
-  const refBounds = JSON.parse('{{ ref_bounds_json | safe }}');
-
-  function evaluateField(input) {
-    const paramName = input.getAttribute('data-param');
-    const val = parseFloat(input.value);
-
-    if (isNaN(val) || !refBounds[paramName]) {
-      input.classList.remove('input-flagged', 'input-ok');
-      return;
-    }
-
-    const ref = refBounds[paramName];
-    let isFlagged = false;
-
-    if (ref.min !== null && val < ref.min) isFlagged = true;
-    if (ref.max !== null && val > ref.max) isFlagged = true;
-
-    if (isFlagged) {
-      input.classList.add('input-flagged');
-      input.classList.remove('input-ok');
-    } else {
-      input.classList.add('input-ok');
-      input.classList.remove('input-flagged');
-    }
-  }
-
-  document.querySelectorAll('.lab-bound-check').forEach(function (input) {
-    evaluateField(input);
-    input.addEventListener('keyup', function () { evaluateField(this); });
-    input.addEventListener('change', function () { evaluateField(this); });
-  });
-
-  function toggleDrugTestFields() {
-    const checkbox = document.getElementById('toggleDrugTest');
-    const section = document.getElementById('drugTestSection');
-    const hiddenVal = document.getElementById('drug_test_required_val');
-
-    if (checkbox.checked) {
-      section.style.display = 'block';
-      hiddenVal.value = '1';
-    } else {
-      section.style.display = 'none';
-      hiddenVal.value = '0';
-    }
-  }
-
-  toggleDrugTestFields();
-</script>
+<script src="{{ url_for('static', filename='js/lab-threshold.js') }}"></script>
 {% endblock %}

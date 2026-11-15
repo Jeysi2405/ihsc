@@ -1,920 +1,383 @@
 {% extends "base.html" %}
+{% block title %}Admin Console - IHSC Clinic{% endblock %}
 
-{% block title %}Admin Control - International Health Screening Corporation{% endblock %}
+{% block breadcrumbs %}
+<span class="crumb-sep">/</span>
+<span class="crumb-current">Admin Management</span>
+{% endblock %}
 
 {% block extra_css %}
 <style>
-  /* ==========================================================================
-     SLEEK MINIMALIST HIGH-TECH DESIGN SYSTEM FOR ADMIN DASHBOARD
-     Inspiration: Linear / Vercel / Raycast Precision Engineering
-     Iconography: pqoqubbw/icons (Lucide Animated Micro-Interactions)
-     ========================================================================== */
-
-  .admin-workspace {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    padding-bottom: 2.5rem;
-  }
-
-  /* Sleek Header Bar */
-  .admin-header-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-  }
-
-  .admin-page-title {
-    font-size: 1.65rem;
-    font-weight: 800;
-    color: var(--slate-900);
-    letter-spacing: -0.035em;
-    line-height: 1.15;
-  }
-
-  .admin-page-sub {
-    font-size: 0.85rem;
-    color: var(--slate-500);
-    margin-top: 0.25rem;
-    font-weight: 500;
-  }
-
-  /* --- SLEEK FLOATING TAB STRIP --- */
-  .admin-tab-strip {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-  }
-
-  .admin-tab-card {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color) !important;
-    border-radius: var(--radius-md);
-    padding: 1.25rem 1.4rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    cursor: pointer;
-    text-align: left;
-    position: relative;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
-  }
-
-  .admin-tab-card:hover {
-    border-color: var(--slate-400);
-    background-color: var(--slate-50);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  }
-
-  .admin-tab-card:focus-visible {
-    outline: none;
-    box-shadow: var(--primary-ring);
-  }
-
-  /* Active State: Clean Ant Design Accent Border with Indicator */
-  .admin-tab-card.active {
-    border-color: var(--primary-600);
-    background-color: var(--primary-50);
-    box-shadow: 0 2px 8px var(--primary-glow), 0 0 0 1px var(--primary-600);
-  }
-
-  [data-theme="dark"] .admin-tab-card:hover {
-    border-color: var(--slate-400);
-    background-color: var(--bg-subtle-hover);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-  }
-
-  [data-theme="dark"] .admin-tab-card.active {
-    background-color: var(--bg-surface-elevated);
-    border-color: var(--primary-500);
-    box-shadow: 0 2px 12px var(--primary-glow), 0 0 0 1px var(--primary-500);
-  }
-
-  .tab-card-left {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .tab-card-title {
-    font-size: 0.98rem;
-    font-weight: 700;
-    color: var(--slate-900);
-    letter-spacing: -0.015em;
-  }
-
-  .admin-tab-card.active .tab-card-title {
-    color: var(--primary-600);
-  }
-
-  [data-theme="dark"] .admin-tab-card.active .tab-card-title {
-    color: var(--primary-400);
-  }
-
-  .tab-card-count {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--slate-500);
-  }
-
-  /* --- ICON STYLING: NO BACKGROUND OR OUTLINE --- */
-  .animated-icon-box {
-    width: auto !important;
-    height: auto !important;
-    background: transparent !important;
-    background-color: transparent !important;
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    color: #2563eb !important;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .animated-icon-box svg {
-    color: #2563eb !important;
-    stroke: #2563eb !important;
-    background: transparent !important;
-    border: none !important;
-    outline: none !important;
-  }
-
-  .admin-tab-card.active .animated-icon-box,
-  .admin-tab-card.active .animated-icon-box svg {
-    color: #0F52BA !important;
-    stroke: #0F52BA !important;
-    background: transparent !important;
-    border: none !important;
-    outline: none !important;
-  }
-
-  .admin-tab-card:hover .animated-icon-box,
-  .admin-tab-card:hover .animated-icon-box svg {
-    color: #0F52BA !important;
-    stroke: #0F52BA !important;
-    background: transparent !important;
-    border: none !important;
-    outline: none !important;
-  }
-
-  /* Lucide Animated Micro-Interactions on Tab Hover */
-  .lucide-animated-svg {
-    width: 22px;
-    height: 22px;
-    overflow: visible;
-  }
-
-  .admin-tab-card:hover .icon-anim-users .user-secondary {
-    transform: translateX(2.5px);
-    opacity: 0.85;
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
-  }
-
-  .admin-tab-card:hover .icon-anim-building .window-pulse {
-    stroke: var(--primary-500);
-    transition: stroke 0.2s ease;
-  }
-
-  .admin-tab-card:hover .icon-anim-package .package-lid {
-    transform: translateY(-2px);
-    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  /* Tab Content Containers */
-  .admin-tab-pane {
-    display: none;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .admin-tab-pane.active {
-    display: flex;
-    animation: sleekFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  @keyframes sleekFadeIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* Sleek Panel & Table Containers matching Patient Today */
-  .flat-panel {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    padding: 1.5rem 1.75rem;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .flat-panel-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.95rem;
-    margin-bottom: 1.5rem;
-    padding-bottom: 1.15rem;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-  }
-
-  [data-theme="dark"] .flat-panel-header {
-    border-bottom-color: var(--border-color);
-  }
-
-  /* Interactive Listing Panel matching Patient Today */
-  .patient-listing-panel {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .listing-header {
-    padding: 1.25rem 1.5rem;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    background-color: transparent;
-  }
-
-  [data-theme="dark"] .listing-header {
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  .listing-title-group {
-    display: flex;
-    align-items: center;
-    gap: 0.95rem;
-  }
-
-  .listing-title-row {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-  }
-
-  .listing-title {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--slate-900);
-    letter-spacing: -0.01em;
-    margin: 0;
-  }
-
-  [data-theme="dark"] .listing-title {
-    color: #f1f5f9;
-  }
-
-  .listing-count-badge {
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 0 !important;
-    border-radius: 0 !important;
-    background-color: transparent !important;
-    background: transparent !important;
-    color: var(--slate-500) !important;
-    border: none !important;
-    box-shadow: none !important;
-    font-family: var(--font-mono);
-  }
-
-  .listing-sub {
-    font-size: 0.82rem;
-    color: var(--slate-500);
-    margin-top: 0.15rem;
-    margin-bottom: 0;
-  }
-
-  .listing-controls {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .flat-search-input {
-    padding: 0.55rem 0.95rem;
-    font-size: 0.84rem;
-    border: 1.5px solid var(--border-color) !important;
-    border-radius: 8px !important;
-    background-color: var(--color-primary-light);
-    box-shadow: var(--glass-inner-shadow);
-    color: var(--color-text);
-    width: 280px;
-    transition: background-color var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
-  }
-
-  .flat-search-input:focus {
-    outline: none;
-    background-color: var(--bg-surface);
-    border-color: var(--primary-600) !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
-  }
-
-  [data-theme="dark"] .flat-search-input {
-    background-color: var(--slate-900);
-    color: var(--slate-100);
-    border-color: var(--border-color) !important;
-  }
-
-  [data-theme="dark"] .flat-search-input:focus {
-    border-color: var(--primary-600) !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28) !important;
-  }
-
-  .patient-table-wrap {
-    max-height: 560px;
-    overflow-y: auto;
-    overflow-x: auto;
-    max-width: 100%;
-  }
-
-  .clean-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.88rem;
-  }
-
-  .clean-table thead th {
-    position: sticky;
-    top: 0;
-    background-color: var(--slate-50);
-    color: var(--slate-500);
-    font-size: 0.74rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 0.85rem 1.25rem;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-    z-index: 10;
-  }
-
-  .clean-table tbody tr {
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-    transition: background-color 0.1s ease;
-  }
-
-  .clean-table tbody tr:hover {
-    background-color: var(--slate-50);
-  }
-
-  .clean-table tbody td {
-    padding: 0.85rem 1.25rem;
-    color: var(--slate-700);
-    vertical-align: middle;
-  }
-
-  [data-theme="dark"] .clean-table thead th {
-    background-color: var(--bg-surface-elevated, #1e293b);
-    color: var(--slate-400);
-    border-bottom-color: var(--border-color);
-  }
-
-  [data-theme="dark"] .clean-table tbody tr {
-    border-bottom-color: var(--border-color);
-  }
-
-  [data-theme="dark"] .clean-table tbody tr:hover {
-    background-color: rgba(255, 255, 255, 0.03);
-  }
-
-  [data-theme="dark"] .clean-table tbody td {
-    color: var(--slate-300);
-  }
-
-  .flat-kpi-icon-box,
-  .icon-gray {
-    width: auto;
-    height: auto;
-    padding: 0;
-    background: transparent !important;
-    border: none !important;
-    border-radius: 0;
-    box-shadow: none !important;
-    color: var(--slate-600);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  [data-theme="dark"] .flat-kpi-icon-box,
-  [data-theme="dark"] .icon-gray {
-    color: #ffffff !important;
-  }
-
-  .patient-empty-state {
-    text-align: center;
-    padding: 3.5rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    color: var(--slate-500);
-  }
-
-  .empty-icon-box {
-    width: auto;
-    height: auto;
-    padding: 0;
-    border-radius: 0;
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    color: var(--slate-400);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 0.5rem;
-  }
-
-  .empty-title {
-    font-size: 1.02rem;
-    font-weight: 700;
-    color: var(--slate-800);
-    margin: 0;
-  }
-
-  [data-theme="dark"] .empty-title {
-    color: #f1f5f9;
-  }
-
-  .empty-desc {
-    font-size: 0.85rem;
-    color: var(--slate-500);
-    max-width: 380px;
-    line-height: 1.45;
-    margin: 0;
-  }
-
-  @media (max-width: 768px) {
-    .flat-search-input {
-      width: 100%;
-    }
-    .listing-header {
-      flex-direction: column;
-      align-items: stretch;
-    }
-  }
-
-  .flat-panel-title {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--slate-900);
-    letter-spacing: -0.015em;
-  }
-
-  .form-label {
-    display: block;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--slate-700);
-    margin-bottom: 0.4rem;
-  }
-
-  [data-theme="dark"] .form-label {
-    color: var(--slate-300);
-  }
-
-  .form-control {
-    width: 100%;
-    padding: 0.65rem 0.9rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--slate-900);
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
-    transition: all var(--transition-fast);
-  }
-
-  .form-control:focus {
-    outline: none;
-    border-color: var(--primary-600);
-    box-shadow: var(--primary-ring);
-    background-color: var(--bg-surface);
-  }
-
-  [data-theme="dark"] .form-control {
-    background-color: var(--bg-body);
-    border-color: var(--border-strong);
-    color: #f8fafc;
-  }
-
-  [data-theme="dark"] .form-control:focus {
-    background-color: var(--bg-surface);
-    border-color: var(--primary-500);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
-  }
-
-  [data-theme="dark"] select.form-control option {
-    background-color: var(--bg-surface-elevated);
-    color: #f8fafc;
-  }
-
-  .flat-form-footer {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 1.5rem;
-    padding-top: 1.15rem;
-    border-top: 1px solid var(--border-color);
-  }
-
-  /* Sleek Table Card */
-  .flat-table-card {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-xl);
-    overflow: hidden;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-  }
-
-  .flat-table-bar {
-    padding: 1.15rem 1.5rem;
-    background-color: var(--bg-surface);
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
-  [data-theme="dark"] .flat-table-bar {
-    background-color: var(--bg-surface);
-  }
-
-  .flat-table-title {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--slate-900);
-    letter-spacing: -0.01em;
-  }
-
-  .flat-filter-input {
-    padding: 0.45rem 0.9rem;
-    font-size: 0.8125rem;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background-color: var(--slate-50);
-    color: var(--slate-900);
-    width: 250px;
-    transition: all var(--transition-fast);
-  }
-
-  .flat-filter-input:focus {
-    outline: none;
-    border-color: var(--primary-600);
-    background-color: var(--bg-surface);
-    box-shadow: var(--primary-ring);
-  }
-
-  [data-theme="dark"] .flat-filter-input {
-    background-color: var(--bg-body);
-    border-color: var(--border-strong);
-    color: #f8fafc;
-  }
-
-  [data-theme="dark"] .flat-filter-input:focus {
-    background-color: var(--bg-surface);
-    border-color: var(--primary-500);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
-  }
-
-  .clean-table-wrap {
-    border: none;
-    border-radius: 0;
-  }
-
-  /* Sleek Minimalist Table Styling */
-  .table thead th {
-    background-color: var(--slate-50);
-    color: var(--slate-500);
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: 0.85rem 1.25rem;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-  }
-
-  [data-theme="dark"] .table thead th {
-    background-color: var(--bg-subtle);
-    color: var(--slate-400);
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-  }
-
-  .table tbody tr {
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-    transition: background-color var(--transition-fast);
-  }
-
-  .table tbody tr:hover {
-    background-color: var(--slate-50);
-  }
-
-  [data-theme="dark"] .table tbody tr:hover {
-    background-color: var(--bg-subtle-hover);
-  }
-
-  .table tbody td {
-    padding: 0.9rem 1.25rem;
-    font-size: 0.875rem;
-    color: var(--slate-700);
-    vertical-align: middle;
-  }
-
-  [data-theme="dark"] .table tbody td {
-    color: var(--slate-300);
-  }
-
-  .code-chip {
-    background-color: var(--slate-100);
-    padding: 0.2rem 0.5rem;
-    border-radius: var(--radius-xs);
-    border: 1px solid var(--border-color);
-    font-size: 0.8125rem;
-    color: var(--slate-800);
-  }
-
-  [data-theme="dark"] .code-chip {
-    background-color: var(--bg-subtle);
-    border-color: var(--border-color);
-    color: var(--slate-200);
-  }
-
-  .text-muted-mono {
-    color: var(--slate-500);
-  }
-
-  .col-end {
-    text-align: right;
-  }
-
-  .inline-form {
-    display: inline;
+  .h4 {
+    font-size: 1.35rem;
+    line-height: 1.25;
   }
 
-  /* Sleek Action Buttons & Animated Trash Interaction */
-  .btn-trash-sleek {
+  .btn-outline-warning {
     background: transparent;
-    border: 1px solid transparent;
-    color: #2563eb;
-    padding: 0.35rem 0.65rem;
-    border-radius: var(--radius-md);
-    cursor: pointer;
+    border: 1px solid #d97706;
+    color: #b45309;
+    font-weight: 600;
+  }
+
+  .btn-outline-warning:hover {
+    background: #fef3c7;
+    border-color: #b45309;
+    color: #92400e;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .admin-surface-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .admin-tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.75rem 1rem 0;
+    background: var(--ihsc-surface, #ffffff);
+  }
+
+  .admin-tab-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    font-size: 0.8rem;
+    gap: 0.45rem;
+    padding: 0.625rem 1rem;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    background: transparent;
+    color: var(--ihsc-muted, #64748b);
+    font-size: 0.875rem;
     font-weight: 600;
-    transition: all var(--transition-fast);
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
   }
 
-  .btn-trash-sleek:hover {
-    color: #1d4ed8;
-    background-color: rgba(37, 99, 235, 0.08);
-    border-color: rgba(37, 99, 235, 0.2);
+  .admin-tab-btn:hover {
+    color: var(--ihsc-navy, #1e3a8a);
   }
 
-  [data-theme="dark"] .btn-trash-sleek {
-    color: #ffffff;
+  .admin-tab-btn.active {
+    color: var(--ihsc-navy, #1e3a8a);
+    border-bottom-color: var(--ihsc-blue, #0284c7);
   }
 
-  [data-theme="dark"] .btn-trash-sleek:hover {
-    color: #ffffff;
-    background-color: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.25);
+  .admin-pane-grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 1.25rem;
+    align-items: start;
   }
 
-  .btn-trash-sleek:hover .trash-lid {
-    transform: rotate(-16deg) translateY(-2px);
-    transform-origin: left bottom;
-    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .flat-empty {
-    text-align: center;
-    padding: 3.5rem 1.5rem;
-    color: var(--slate-500);
-    font-size: 0.9rem;
-    font-weight: 500;
-  }
-
-  @media (max-width: 900px) {
-    .admin-tab-strip {
+  @media (max-width: 991.98px) {
+    .admin-pane-grid {
       grid-template-columns: 1fr;
     }
   }
 
-  /* Custom Role Select Styling */
-  .custom-role-select-wrap {
-    position: relative;
-    width: 100%;
-  }
-  .custom-role-select {
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    background-color: var(--bg-surface);
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f52ba' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-    background-repeat: no-repeat;
-    background-position: right 0.85rem center;
-    background-size: 16px;
-    padding-right: 2.25rem !important;
-    font-weight: 600;
-    cursor: pointer;
+  .admin-form-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1rem 1.125rem;
   }
 
+  .admin-form-title {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--ihsc-navy, #1e3a8a);
+    margin-bottom: 0.875rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .admin-table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--ihsc-surface, #ffffff);
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .admin-search-wrap {
+    position: relative;
+    flex: 1 1 240px;
+    max-width: 380px;
+  }
+
+  .admin-search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ihsc-muted, #64748b);
+    pointer-events: none;
+    display: inline-flex;
+  }
+
+  .admin-search-input {
+    width: 100%;
+    padding: 0.4rem 0.75rem 0.4rem 2.2rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    background: var(--ihsc-bg, #f8fafc);
+    color: var(--ihsc-text, #0f172a);
+  }
+
+  .admin-search-input:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: var(--ihsc-blue, #0284c7);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+  }
+
+  .admin-table-scroll {
+    overflow-x: auto;
+    max-height: calc(100vh - 300px);
+    overflow-y: auto;
+  }
+
+  .table-admin-compact {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+    font-size: 0.8125rem;
+  }
+
+  .table-admin-compact thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #f8fafc;
+    color: var(--ihsc-muted, #64748b);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+  }
+
+  .table-admin-compact tbody td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--ihsc-text, #0f172a);
+    vertical-align: middle;
+  }
+
+  .table-admin-compact tbody tr:hover {
+    background: #f1f5f9;
+  }
+
+  .btn-ihsc-primary {
+    background: var(--ihsc-blue, #0284c7);
+    border: 1px solid var(--ihsc-blue, #0284c7);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .btn-ihsc-primary:hover {
+    background: #0369a1;
+    border-color: #0369a1;
+    color: #ffffff;
+  }
+
+  .badge-cleared,
+  .badge-normal {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+
+  .badge-unfit,
+  .badge-high,
+  .badge-out-of-range {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1.5px solid #dc2626;
+  }
+
+  .badge-warning,
+  .badge-locked {
+    background-color: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+  }
+
+  .badge-in-progress,
+  .badge-info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+  }
+
+  .badge-retest,
+  .badge-pending-retest {
+    background-color: #f3e8ff;
+    color: #7e22ce;
+    border: 1px solid #d8b4fe;
+  }
+
+  .ihsc-modal-fallback-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 1050;
+  }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="admin-workspace">
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="h4 fw-bold mb-1" style="color: var(--ihsc-navy, #1e3a8a);">System Administration &amp; Master Directories</h1>
+    <p class="small mb-0" style="color: var(--ihsc-muted, #64748b);">
+      Manage clinical staff RBAC accounts, partner recruitment agencies, and diagnostic package fees.
+    </p>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <a href="{{ url_for('admin.reference_ranges') }}" class="btn btn-sm btn-outline-primary">Reference Ranges</a>
+    <a href="{{ url_for('admin.audit_logs') }}" class="btn btn-sm btn-outline-secondary">Audit Logs</a>
+  </div>
+</div>
 
-  <!-- Page Header -->
-  <header class="admin-header-bar">
-    <div>
-      <h1 class="admin-page-title">Admin Control</h1>
-      <p class="admin-page-sub">Central administration for staff authorization, partner agencies, and clinical packages</p>
-    </div>
-  </header>
-
-  <!-- 3 Interactive Sleek Container Selector Tabs with Google Material Design Icons -->
-  <div class="admin-tab-strip" role="tablist">
-    <!-- Tab 1: Staff Account (Google Material Design manage_accounts) -->
-    <button type="button" class="admin-tab-card {% if active_tab == 'users' %}active{% endif %}"
-      onclick="switchAdminTab('users', this)">
-      <div class="tab-card-left">
-        <span class="tab-card-title">Staff Accounts</span>
-        <span class="tab-card-count">{{ users|length if users else 0 }} Accounts</span>
-      </div>
-      <div class="flat-kpi-icon-box icon-gray">
-        <i data-lucide="user-cog" style="font-size: 22px;"></i>
-      </div>
+<div class="admin-surface-card mb-3">
+  <div class="admin-tab-bar" role="tablist" aria-label="Administration Sections">
+    <button type="button"
+            class="admin-tab-btn {% if active_tab == 'users' %}active{% endif %}"
+            onclick="switchAdminTab('users', this)">
+      <span>Staff Users</span>
+      <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-info tabular-nums">{{ users|length }}</span>
     </button>
-
-    <!-- Tab 2: Agencies (Google Material Design domain) -->
-    <button type="button" class="admin-tab-card {% if active_tab == 'agencies' %}active{% endif %}"
-      onclick="switchAdminTab('agencies', this)">
-      <div class="tab-card-left">
-        <span class="tab-card-title">Agencies & Clients</span>
-        <span class="tab-card-count">{{ agencies|length if agencies else 0 }} Agencies</span>
-      </div>
-      <div class="flat-kpi-icon-box icon-gray">
-        <i data-lucide="building-2" style="font-size: 22px;"></i>
-      </div>
+    <button type="button"
+            class="admin-tab-btn {% if active_tab == 'agencies' %}active{% endif %}"
+            onclick="switchAdminTab('agencies', this)">
+      <span>Partner Agencies</span>
+      <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-info tabular-nums">{{ agencies|length }}</span>
     </button>
-
-    <!-- Tab 3: Packages (Google Material Design inventory_2) -->
-    <button type="button" class="admin-tab-card {% if active_tab == 'packages' %}active{% endif %}"
-      onclick="switchAdminTab('packages', this)">
-      <div class="tab-card-left">
-        <span class="tab-card-title">Medical Packages</span>
-        <span class="tab-card-count">{{ packages|length if packages else 0 }} Packages</span>
-      </div>
-      <div class="flat-kpi-icon-box icon-gray">
-        <i data-lucide="package" style="font-size: 22px;"></i>
-      </div>
+    <button type="button"
+            class="admin-tab-btn {% if active_tab == 'packages' %}active{% endif %}"
+            onclick="switchAdminTab('packages', this)">
+      <span>Medical Packages</span>
+      <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-info tabular-nums">{{ packages|length }}</span>
     </button>
   </div>
+</div>
 
-  <!-- ========================================================================
-       CONTAINER 1: ADD STAFF ACCOUNT
-       ======================================================================== -->
-  <section id="pane-users" class="admin-tab-pane {% if active_tab == 'users' %}active{% endif %}">
-    <div class="flat-panel">
-      <div class="flat-panel-header">
-        <div class="listing-title-group">
-          <div class="flat-kpi-icon-box icon-gray"><i data-lucide="user-plus" style="font-size: 20px;"></i></div>
-          <div>
-            <h2 class="listing-title">Register New Staff Account</h2>
-            <p class="listing-sub">Create access credentials and assign system roles</p>
-          </div>
-        </div>
-      </div>
-
+{# TAB 1: STAFF USERS #}
+<div id="pane-users" style="display: {% if active_tab == 'users' %}block{% else %}none{% endif %};">
+  <div class="admin-pane-grid">
+    <section class="admin-form-card">
+      <h2 class="admin-form-title">Create Staff Account</h2>
       <form action="{{ url_for('admin.manage_users') }}" method="POST">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="grid-4">
-          <div>
-            <label for="username" class="form-label">Username</label>
-            <input type="text" id="username" name="username" class="form-control" placeholder="e.g. jdoe_lab" required>
-          </div>
-          <div>
-            <label for="password" class="form-label">Password</label>
-            <input type="password" id="password" name="password" class="form-control" placeholder="Set password" required>
-          </div>
-          <div>
-            <label for="full_name" class="form-label">Full Name &amp; Title</label>
-            <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g. Jane Doe, RMT" required>
-          </div>
-          <div>
-            <label for="role_id" class="form-label">Assigned Role</label>
-            <div class="custom-role-select-wrap">
-              <select id="role_id" name="role_id" class="form-control custom-role-select" required>
-                {% for r in roles %}
-                <option value="{{ r.id }}" {% if loop.first %}selected{% endif %}>{{ r.role_name }}</option>
-                {% endfor %}
-              </select>
-            </div>
-          </div>
+        <div class="mb-2">
+          <label for="userUsername" class="form-label small fw-semibold mb-1">Username</label>
+          <input type="text" id="userUsername" name="username" class="form-control form-control-sm" required placeholder="e.g. dr.santos">
         </div>
-        <div class="flat-form-footer">
-          <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem;">
-            <svg class="material-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-            </svg>
-            <span>Add Staff Account</span>
-          </button>
+        <div class="mb-2">
+          <label for="userFullName" class="form-label small fw-semibold mb-1">Full Name</label>
+          <input type="text" id="userFullName" name="full_name" class="form-control form-control-sm" required placeholder="e.g. Dr. Maria Santos">
         </div>
+        <div class="mb-2">
+          <label for="userRoleId" class="form-label small fw-semibold mb-1">Clinical / Operational Role</label>
+          <select id="userRoleId" name="role_id" class="form-select form-select-sm" required>
+            <option value="">-- Select Role --</option>
+            {% for r in roles %}
+            <option value="{{ r.id }}">{{ r.role_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label for="userPassword" class="form-label small fw-semibold mb-1">Temporary Password</label>
+          <input type="password" id="userPassword" name="password" class="form-control form-control-sm" required minlength="8" placeholder="Minimum 8 characters">
+        </div>
+        <button type="submit" class="btn btn-sm btn-ihsc-primary w-100 py-2">Provision Staff User</button>
       </form>
-    </div>
+    </section>
 
-    <section class="patient-listing-panel" aria-live="polite">
-      <div class="listing-header">
-        <div class="listing-title-group">
-          <div class="flat-kpi-icon-box icon-gray"><i data-lucide="id-card" style="font-size: 20px;"></i></div>
-          <div>
-            <div class="listing-title-row">
-              <h2 class="listing-title">Registered Personnel</h2>
-              <span class="listing-count-badge">{{ users|length if users else 0 }} Staff</span>
-            </div>
-            <p class="listing-sub">Active user directory, roles, and credential management</p>
-          </div>
-        </div>
-
-        <div class="listing-controls">
-          <input type="text" id="staffSearchInput" class="flat-search-input" placeholder="Search staff..."
-            onkeyup="filterTableRows('staffSearchInput', 'staffUsersTable')" aria-label="Search staff accounts">
+    <section class="admin-surface-card">
+      <div class="admin-table-toolbar">
+        <div class="fw-bold small" style="color: var(--ihsc-navy, #1e3a8a);">Staff Directory &amp; Access Status</div>
+        <div class="admin-search-wrap">
+          <span class="admin-search-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input type="text" id="staffSearchInput" class="admin-search-input"
+                 placeholder="Filter by username, name, or role..."
+                 onkeyup="filterTableRows('staffSearchInput', 'staffUsersTable')">
         </div>
       </div>
 
-      {% if users %}
-      <div class="patient-table-wrap">
-        <table class="clean-table" id="staffUsersTable">
+      <div class="admin-table-scroll">
+        <table class="table table-compact table-admin-compact align-middle mb-0" id="staffUsersTable">
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Full Name</th>
-              <th>Username</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Created</th>
-              <th class="col-end">Action</th>
+              <th class="py-2 px-3">ID</th>
+              <th class="py-2 px-3">Username</th>
+              <th class="py-2 px-3">Full Name</th>
+              <th class="py-2 px-3">Role</th>
+              <th class="py-2 px-3">Created</th>
+              <th class="py-2 px-3">Status</th>
+              <th class="py-2 px-3 text-end">Actions</th>
             </tr>
           </thead>
           <tbody>
             {% for u in users %}
             <tr>
-              <td class="font-mono text-muted-mono">#{{ u.id }}</td>
-              <td><strong>{{ u.full_name }}</strong></td>
-              <td><code class="font-mono code-chip">{{ u.username }}</code></td>
-              <td><span class="role-tag">{{ u.role_name }}</span></td>
-              <td>
+              <td class="py-2 px-3 tabular-nums text-muted">#{{ u.id }}</td>
+              <td class="py-2 px-3 fw-semibold">{{ u.username }}</td>
+              <td class="py-2 px-3">{{ u.full_name }}</td>
+              <td class="py-2 px-3 text-nowrap">
+                <span class="badge rounded-pill px-2 py-1 fw-semibold small {% if u.role_name == 'Administrator' %}badge-locked{% elif u.role_name == 'Physician' %}badge-retest{% else %}badge-info{% endif %}">
+                  {{ u.role_name }}
+                </span>
+              </td>
+              <td class="py-2 px-3 tabular-nums text-muted text-nowrap">{{ (u.created_at|string)[:10] if u.created_at else '—' }}</td>
+              <td class="py-2 px-3 text-nowrap">
                 {% if u.is_active %}
-                <span class="badge badge-completed">Active</span>
+                  <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-cleared">Active</span>
                 {% else %}
-                <span class="badge badge-danger">Inactive</span>
+                  <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-unfit">Suspended</span>
                 {% endif %}
               </td>
-              <td class="font-mono text-muted-mono">{{ u.created_at }}</td>
-              <td class="col-end">
-                <div style="display: inline-flex; align-items: center; gap: 0.45rem; justify-content: flex-end;">
-                  {% if u.username == 'admin' or (u.role_name == 'Administrator' and u.id == current_user.user_id) %}
-                  <button type="button" class="btn btn-sm btn-cannot-deactivate" disabled title="System Administrator cannot be deactivated">Cannot Deactivate</button>
-                  {% else %}
-                  <form action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}" method="POST" style="margin: 0;">
+              <td class="py-2 px-3 text-end text-nowrap">
+                <div class="d-inline-flex align-items-center gap-1">
+                  <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" style="font-size: 0.75rem;"
+                          onclick="openResetPasswordModal('{{ url_for('admin.reset_user_password', user_id=u.id) }}', '{{ u.username }}')">
+                    Reset PW
+                  </button>
+                  {% if u.id != current_user.user_id %}
+                  <form action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}" method="POST" class="d-inline">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit"
-                      class="btn btn-sm {% if u.is_active %}btn-secondary{% else %}btn-primary{% endif %}">
-                      {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                    <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %} py-1 px-2" style="font-size: 0.75rem;">
+                      {% if u.is_active %}Disable{% else %}Activate{% endif %}
                     </button>
                   </form>
                   {% endif %}
-                  {% if u.id != current_user.user_id %}
-                  <form action="{{ url_for('admin.delete_user', user_id=u.id) }}" method="POST" class="inline-form"
-                    data-confirm-message="Are you sure you want to delete staff account '{{ u.full_name }}'?">
+                  {% if u.username == 'admin' or (u.role_name == 'Administrator' and u.id == current_user.user_id) %}
+                  <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" style="font-size: 0.75rem;" disabled title="Protected system administrator">
+                    Protected
+                  </button>
+                  {% else %}
+                  <form action="{{ url_for('admin.delete_user', user_id=u.id) }}" method="POST" class="d-inline"
+                        data-confirm-message="Delete staff account '{{ u.username }}'? This cannot be undone.">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="btn-trash-sleek" title="Delete Account">
-                      <svg class="material-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-                      </svg>
-                      <span>Delete</span>
-                    </button>
+                    <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" style="font-size: 0.75rem;">Delete</button>
                   </form>
                   {% endif %}
                 </div>
@@ -924,266 +387,267 @@
           </tbody>
         </table>
       </div>
-      {% else %}
-      <div class="patient-empty-state">
-        <div class="empty-icon-box"><i data-lucide="user-x" style="font-size: 32px;"></i></div>
-        <p class="empty-title">No Staff Accounts Registered</p>
-        <p class="empty-desc">Create your first staff account above to grant system access.</p>
-      </div>
-      {% endif %}
     </section>
-  </section>
+  </div>
+</div>
 
-  <!-- ========================================================================
-       CONTAINER 2: ADD AGENCIES
-       ======================================================================== -->
-  <section id="pane-agencies" class="admin-tab-pane {% if active_tab == 'agencies' %}active{% endif %}">
-    <div class="flat-panel">
-      <div class="flat-panel-header">
-        <div class="listing-title-group">
-          <div class="flat-kpi-icon-box icon-gray"><i data-lucide="building" style="font-size: 20px;"></i></div>
-          <div>
-            <h2 class="listing-title">Register New Agency / Client</h2>
-            <p class="listing-sub">Add partner employer, recruitment agency, or client profile</p>
-          </div>
-        </div>
-      </div>
-
+{# TAB 2: AGENCIES #}
+<div id="pane-agencies" style="display: {% if active_tab == 'agencies' %}block{% else %}none{% endif %};">
+  <div class="admin-pane-grid">
+    <section class="admin-form-card">
+      <h2 class="admin-form-title">Register Partner Agency</h2>
       <form action="{{ url_for('admin.manage_agencies') }}" method="POST">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="grid-4">
-          <div>
-            <label for="agency_name" class="form-label">Agency / Employer Name</label>
-            <input type="text" id="agency_name" name="agency_name" class="form-control"
-              placeholder="e.g. Pacific Maritime Agency" required>
-          </div>
-          <div>
-            <label for="contact_person" class="form-label">Contact Person</label>
-            <input type="text" id="contact_person" name="contact_person" class="form-control"
-              placeholder="Representative Name">
-          </div>
-          <div>
-            <label for="email" class="form-label">Email Address</label>
-            <input type="email" id="email" name="email" class="form-control" placeholder="official@agency.com">
-          </div>
-          <div>
-            <label for="phone" class="form-label">Phone Number</label>
-            <input type="text" id="phone" name="phone" class="form-control" placeholder="+63 2 8123 4567">
-          </div>
+        <div class="mb-2">
+          <label for="agencyName" class="form-label small fw-semibold mb-1">Agency / Manning Name</label>
+          <input type="text" id="agencyName" name="agency_name" class="form-control form-control-sm" required placeholder="e.g. Pacific Maritime Crewing Corp.">
         </div>
-        <div class="flat-form-footer">
-          <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem;">
-            <svg class="material-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
-            </svg>
-            <span>Register Agency</span>
-          </button>
+        <div class="mb-2">
+          <label for="agencyContact" class="form-label small fw-semibold mb-1">Contact Person</label>
+          <input type="text" id="agencyContact" name="contact_person" class="form-control form-control-sm" placeholder="Coordinator Name">
         </div>
+        <div class="mb-2">
+          <label for="agencyEmail" class="form-label small fw-semibold mb-1">Official Email</label>
+          <input type="email" id="agencyEmail" name="email" class="form-control form-control-sm" placeholder="medical@agency.com">
+        </div>
+        <div class="mb-3">
+          <label for="agencyPhone" class="form-label small fw-semibold mb-1">Phone / Hotline</label>
+          <input type="text" id="agencyPhone" name="phone" class="form-control form-control-sm" placeholder="+63 2 ...">
+        </div>
+        <button type="submit" class="btn btn-sm btn-ihsc-primary w-100 py-2">Add Recruitment Agency</button>
       </form>
-    </div>
+    </section>
 
-    <section class="patient-listing-panel" aria-live="polite">
-      <div class="listing-header">
-        <div class="listing-title-group">
-          <div class="flat-kpi-icon-box icon-gray"><i data-lucide="building-2" style="font-size: 20px;"></i></div>
-          <div>
-            <div class="listing-title-row">
-              <h2 class="listing-title">Accredited Directory</h2>
-              <span class="listing-count-badge">{{ agencies|length if agencies else 0 }} Agencies</span>
-            </div>
-            <p class="listing-sub">Accredited recruitment agencies and employer partner list</p>
-          </div>
-        </div>
-
-        <div class="listing-controls">
-          <input type="text" id="agencySearchInput" class="flat-search-input" placeholder="Search agencies..."
-            onkeyup="filterTableRows('agencySearchInput', 'agencyDirectoryTable')" aria-label="Search agencies">
+    <section class="admin-surface-card">
+      <div class="admin-table-toolbar">
+        <div class="fw-bold small" style="color: var(--ihsc-navy, #1e3a8a);">Accredited Agencies Directory</div>
+        <div class="admin-search-wrap">
+          <span class="admin-search-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input type="text" id="agencySearchInput" class="admin-search-input"
+                 placeholder="Search agency, contact, or phone..."
+                 onkeyup="filterTableRows('agencySearchInput', 'agencyDirectoryTable')">
         </div>
       </div>
 
-      {% if agencies %}
-      <div class="patient-table-wrap">
-        <table class="clean-table" id="agencyDirectoryTable">
+      <div class="admin-table-scroll">
+        <table class="table table-compact table-admin-compact align-middle mb-0" id="agencyDirectoryTable">
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Agency Name</th>
-              <th>Contact Person</th>
-              <th>Email Address</th>
-              <th>Phone Number</th>
-              <th class="col-end">Action</th>
+              <th class="py-2 px-3">ID</th>
+              <th class="py-2 px-3">Agency Name</th>
+              <th class="py-2 px-3">Contact Person</th>
+              <th class="py-2 px-3">Email</th>
+              <th class="py-2 px-3">Phone</th>
+              <th class="py-2 px-3 text-end">Action</th>
             </tr>
           </thead>
           <tbody>
             {% for a in agencies %}
             <tr>
-              <td class="font-mono text-muted-mono">#{{ a.id }}</td>
-              <td><strong>{{ a.agency_name }}</strong></td>
-              <td>{{ a.contact_person or '-' }}</td>
-              <td>{{ a.email or '-' }}</td>
-              <td class="font-mono code-chip">{{ a.phone or '-' }}</td>
-              <td class="col-end">
-                <form action="{{ url_for('admin.delete_agency', agency_id=a.id) }}" method="POST" class="inline-form"
-                  data-confirm-message="Are you sure you want to delete agency '{{ a.agency_name }}'?">
+              <td class="py-2 px-3 tabular-nums text-muted">#{{ a.id }}</td>
+              <td class="py-2 px-3 fw-semibold">{{ a.agency_name }}</td>
+              <td class="py-2 px-3">{{ a.contact_person or '—' }}</td>
+              <td class="py-2 px-3 text-muted">{{ a.email or '—' }}</td>
+              <td class="py-2 px-3 tabular-nums">{{ a.phone or '—' }}</td>
+              <td class="py-2 px-3 text-end text-nowrap">
+                <form action="{{ url_for('admin.delete_agency', agency_id=a.id) }}" method="POST" class="d-inline"
+                      data-confirm-message="Delete agency '{{ a.agency_name }}'?">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                  <button type="submit" class="btn-trash-sleek" title="Delete Agency">
-                    <svg class="material-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-                    </svg>
-                    <span>Delete</span>
-                  </button>
+                  <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" style="font-size: 0.75rem;">Delete</button>
                 </form>
               </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="6" class="text-center py-4 text-muted">No agencies configured.</td>
             </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
-      {% else %}
-      <div class="patient-empty-state">
-        <div class="empty-icon-box"><i data-lucide="ban" style="font-size: 32px;"></i></div>
-        <p class="empty-title">No Recruitment Agencies Registered</p>
-        <p class="empty-desc">Add accredited partner agencies above to link incoming patients.</p>
-      </div>
-      {% endif %}
     </section>
-  </section>
+  </div>
+</div>
 
-  <!-- ========================================================================
-       CONTAINER 3: ADD PACKAGES
-       ======================================================================== -->
-  <section id="pane-packages" class="admin-tab-pane {% if active_tab == 'packages' %}active{% endif %}">
-    <div class="flat-panel">
-      <div class="flat-panel-header">
-        <div class="listing-title-group">
-          <div class="flat-kpi-icon-box icon-gray"><i data-lucide="briefcase-medical" style="font-size: 20px;"></i></div>
-          <div>
-            <h2 class="listing-title">Create Medical Package</h2>
-            <p class="listing-sub">Define examination package, billing fee, and form reference</p>
-          </div>
-        </div>
-      </div>
-
+{# TAB 3: PACKAGES #}
+<div id="pane-packages" style="display: {% if active_tab == 'packages' %}block{% else %}none{% endif %};">
+  <div class="admin-pane-grid">
+    <section class="admin-form-card">
+      <h2 class="admin-form-title">Configure Medical Package</h2>
       <form action="{{ url_for('admin.manage_packages') }}" method="POST">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="grid-3">
-          <div>
-            <label for="package_name" class="form-label">Package Name</label>
-            <input type="text" id="package_name" name="package_name" class="form-control"
-              placeholder="e.g. GCC Standard Package" required>
-          </div>
-          <div>
-            <label for="description" class="form-label">Description / Form Reference</label>
-            <input type="text" id="description" name="description" class="form-control"
-              placeholder="e.g. IHSC Form 005B Landbased">
-          </div>
-          <div>
-            <label for="price" class="form-label">Base Fee (PHP)</label>
-            <input type="number" id="price" step="0.01" name="price" class="form-control" value="0.00" required>
-          </div>
+        <div class="mb-2">
+          <label for="packageName" class="form-label small fw-semibold mb-1">Package Name</label>
+          <input type="text" id="packageName" name="package_name" class="form-control form-control-sm" required placeholder="e.g. Seafarer PEME Full Panel">
         </div>
-        <div class="flat-form-footer">
-          <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem;">
-            <svg class="material-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M20 2H4c-1.1 0-2 .9-2 2v3.01c0 .72.38 1.36.96 1.71C2.38 9.07 2 9.71 2 10.43V20c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-9.57c0-.72-.38-1.36-.96-1.71.58-.35.96-.99.96-1.71V4c0-1.1-.9-2-2-2zm-1 18H5c-.55 0-1-.45-1-1v-8h16v8c0 .55-.45 1-1 1zm1-11H4V4h16v5zm-5 4H9v2h6v-2z"/>
-            </svg>
-            <span>Save Medical Package</span>
-          </button>
+        <div class="mb-2">
+          <label for="packageDesc" class="form-label small fw-semibold mb-1">Included Stations / Description</label>
+          <textarea id="packageDesc" name="description" class="form-control form-control-sm" rows="3" placeholder="Labs, Chest X-Ray, ECG, Audiometry, Dental..."></textarea>
         </div>
+        <div class="mb-3">
+          <label for="packagePrice" class="form-label small fw-semibold mb-1">Package Rate (PHP)</label>
+          <input type="number" step="0.01" min="0" id="packagePrice" name="price" class="form-control form-control-sm tabular-nums" required placeholder="3500.00">
+        </div>
+        <button type="submit" class="btn btn-sm btn-ihsc-primary w-100 py-2">Save Package Tier</button>
       </form>
-    </div>
+    </section>
 
-    <section class="patient-listing-panel" aria-live="polite">
-      <div class="listing-header">
-        <div class="listing-title-group">
-          <div class="flat-kpi-icon-box icon-gray"><i data-lucide="package" style="font-size: 20px;"></i></div>
-          <div>
-            <div class="listing-title-row">
-              <h2 class="listing-title">Active Packages</h2>
-              <span class="listing-count-badge">{{ packages|length if packages else 0 }} Packages</span>
-            </div>
-            <p class="listing-sub">Standardized examination packages, test inclusions, and pricing</p>
-          </div>
-        </div>
-
-        <div class="listing-controls">
-          <input type="text" id="packageSearchInput" class="flat-search-input" placeholder="Search packages..."
-            onkeyup="filterTableRows('packageSearchInput', 'packagesTable')" aria-label="Search packages">
+    <section class="admin-surface-card">
+      <div class="admin-table-toolbar">
+        <div class="fw-bold small" style="color: var(--ihsc-navy, #1e3a8a);">Medical Packages &amp; Fee Schedule</div>
+        <div class="admin-search-wrap">
+          <span class="admin-search-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input type="text" id="packageSearchInput" class="admin-search-input"
+                 placeholder="Filter package name or description..."
+                 onkeyup="filterTableRows('packageSearchInput', 'packagesTable')">
         </div>
       </div>
 
-      {% if packages %}
-      <div class="patient-table-wrap">
-        <table class="clean-table" id="packagesTable">
+      <div class="admin-table-scroll">
+        <table class="table table-compact table-admin-compact align-middle mb-0" id="packagesTable">
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Package Name</th>
-              <th>Description Reference</th>
-              <th>Base Price</th>
-              <th class="col-end">Action</th>
+              <th class="py-2 px-3">ID</th>
+              <th class="py-2 px-3">Package Name</th>
+              <th class="py-2 px-3">Description</th>
+              <th class="py-2 px-3 text-end">Price (PHP)</th>
+              <th class="py-2 px-3 text-end">Action</th>
             </tr>
           </thead>
           <tbody>
             {% for p in packages %}
             <tr>
-              <td class="font-mono text-muted-mono">#{{ p.id }}</td>
-              <td><strong>{{ p.package_name }}</strong></td>
-              <td>{{ p.description or '-' }}</td>
-              <td class="font-mono code-chip"><strong>&#8369; {{ "%.2f"|format(p.price) }}</strong></td>
-              <td class="col-end">
-                <form action="{{ url_for('admin.delete_package', package_id=p.id) }}" method="POST" class="inline-form"
-                  data-confirm-message="Are you sure you want to delete package '{{ p.package_name }}'?">
+              <td class="py-2 px-3 tabular-nums text-muted">#{{ p.id }}</td>
+              <td class="py-2 px-3 fw-semibold" style="color: var(--ihsc-navy, #1e3a8a);">{{ p.package_name }}</td>
+              <td class="py-2 px-3 text-muted">{{ p.description or 'Standard clinical clearance tier' }}</td>
+              <td class="py-2 px-3 text-end fw-bold tabular-nums">&#8369; {{ "%.2f"|format(p.price) }}</td>
+              <td class="py-2 px-3 text-end text-nowrap">
+                <form action="{{ url_for('admin.delete_package', package_id=p.id) }}" method="POST" class="d-inline"
+                      data-confirm-message="Delete package '{{ p.package_name }}'?">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                  <button type="submit" class="btn-trash-sleek" title="Delete Package">
-                    <svg class="material-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-                    </svg>
-                    <span>Delete</span>
-                  </button>
+                  <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" style="font-size: 0.75rem;">Delete</button>
                 </form>
               </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center py-4 text-muted">No medical packages configured.</td>
             </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
-      {% else %}
-      <div class="patient-empty-state">
-        <div class="empty-icon-box"><i data-lucide="package" style="font-size: 32px;"></i></div>
-        <p class="empty-title">No Medical Packages Configured</p>
-        <p class="empty-desc">Define medical screening examination packages and fee schedules above.</p>
-      </div>
-      {% endif %}
     </section>
-  </section>
+  </div>
+</div>
 
+{# Reset Password Modal #}
+<div class="modal fade" id="resetPasswordModal" tabindex="-1" aria-labelledby="resetPasswordModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" style="background: #eff6ff; color: var(--ihsc-navy, #1e3a8a);">
+        <h5 class="modal-title fw-bold" id="resetPasswordModalLabel">Reset Staff Password</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="resetPasswordForm" action="" method="POST">
+        <div class="modal-body">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <p class="small text-muted mb-3">
+            Set a new password for staff account <strong id="resetPasswordUsername" style="color: var(--ihsc-text, #0f172a);"></strong>.
+          </p>
+          <div class="mb-2">
+            <label for="resetNewPassword" class="form-label small fw-semibold">New Password (min 8 characters)</label>
+            <input type="password" id="resetNewPassword" name="new_password" class="form-control" required minlength="8" autocomplete="new-password">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-ihsc-primary px-3">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  function switchAdminTab(tabName, btnElement) {
-    document.querySelectorAll('.admin-tab-pane').forEach(pane => pane.classList.remove('active'));
-    document.querySelectorAll('.admin-tab-card').forEach(btn => btn.classList.remove('active'));
+  (function () {
+    window.switchAdminTab = function (tabName, btn) {
+      ['users', 'agencies', 'packages'].forEach(function (name) {
+        const pane = document.getElementById('pane-' + name);
+        if (pane) pane.style.display = (name === tabName) ? 'block' : 'none';
+      });
+      document.querySelectorAll('.admin-tab-btn').forEach(function (b) {
+        b.classList.remove('active');
+      });
+      if (btn) btn.classList.add('active');
+    };
 
-    const targetPane = document.getElementById('pane-' + tabName);
-    if (targetPane) targetPane.classList.add('active');
-    if (btnElement) btnElement.classList.add('active');
+    window.filterTableRows = function (inputId, tableId) {
+      const input = document.getElementById(inputId);
+      const table = document.getElementById(tableId);
+      if (!input || !table) return;
+      const q = (input.value || '').trim().toLowerCase();
+      table.querySelectorAll('tbody tr').forEach(function (row) {
+        row.style.display = (!q || (row.textContent || '').toLowerCase().indexOf(q) !== -1) ? '' : 'none';
+      });
+    };
 
-    const url = new URL(window.location);
-    url.searchParams.set('tab', tabName);
-    window.history.replaceState({}, '', url);
-  }
+    window.openResetPasswordModal = function (actionUrl, username) {
+      const form = document.getElementById('resetPasswordForm');
+      const label = document.getElementById('resetPasswordUsername');
+      const pwInput = document.getElementById('resetNewPassword');
+      const modalEl = document.getElementById('resetPasswordModal');
+      if (form) form.action = actionUrl;
+      if (label) label.textContent = username || '';
+      if (pwInput) pwInput.value = '';
+      if (!modalEl) return;
+      if (window.bootstrap && typeof window.bootstrap.Modal === 'function') {
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      } else {
+        modalEl.classList.add('show');
+        modalEl.style.display = 'block';
+        modalEl.removeAttribute('aria-hidden');
+        let backdrop = document.getElementById('ihscAdminModalBackdrop');
+        if (!backdrop) {
+          backdrop = document.createElement('div');
+          backdrop.id = 'ihscAdminModalBackdrop';
+          backdrop.className = 'ihsc-modal-fallback-backdrop';
+          backdrop.onclick = function () { closeFallbackResetModal(); };
+          document.body.appendChild(backdrop);
+        }
+      }
+    };
 
-  function filterTableRows(inputId, tableId) {
-    const input = document.getElementById(inputId);
-    const table = document.getElementById(tableId);
-    if (!input || !table) return;
-    const q = input.value.toLowerCase().trim();
-    table.querySelectorAll('tbody tr').forEach(r => {
-      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+    function closeFallbackResetModal() {
+      const modalEl = document.getElementById('resetPasswordModal');
+      if (!modalEl) return;
+      if (window.bootstrap && typeof window.bootstrap.Modal === 'function') {
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        return;
+      }
+      modalEl.classList.remove('show');
+      modalEl.style.display = 'none';
+      modalEl.setAttribute('aria-hidden', 'true');
+      const backdrop = document.getElementById('ihscAdminModalBackdrop');
+      if (backdrop) backdrop.remove();
+    }
+
+    document.addEventListener('click', function (e) {
+      const dismissBtn = e.target.closest('[data-bs-dismiss="modal"]');
+      if (dismissBtn && (!window.bootstrap || typeof window.bootstrap.Modal !== 'function')) {
+        const modalEl = dismissBtn.closest('#resetPasswordModal');
+        if (modalEl) {
+          e.preventDefault();
+          closeFallbackResetModal();
+        }
+      }
     });
-  }
+  })();
 </script>
 {% endblock %}

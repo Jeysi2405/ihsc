@@ -1,86 +1,141 @@
 {% extends "base.html" %}
 
-{% block title %}Patient Intake & Verification - IHS Clinic System{% endblock %}
+{% block title %}Patient Intake &amp; Verification - IHS Clinic System{% endblock %}
+
+{% block breadcrumbs %}
+<span class="breadcrumb-item">Workstation</span>
+<span class="breadcrumb-separator" aria-hidden="true">/</span>
+<a href="{{ url_for('billing.dashboard') }}" class="breadcrumb-item">Billing &amp; Payments</a>
+<span class="breadcrumb-separator" aria-hidden="true">/</span>
+<span class="breadcrumb-item breadcrumb-active" aria-current="page">Patient Intake</span>
+{% endblock %}
 
 {% block extra_css %}
 <style>
+  .intake-table-scroll {
+    max-height: 68vh;
+    overflow: auto;
+  }
 
-  .intake-search-box {
-    position: relative;
-    max-width: 420px;
-    width: 100%;
+  .queue-card .table-compact thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--ihsc-bg, #f8fafc) !important;
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.72rem !important;
+    color: var(--ihsc-muted, #64748b) !important;
   }
-  .intake-search-box input {
-    width: 100%;
-    padding-left: 2.25rem;
+
+  .queue-card .table-compact tbody td {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.85rem !important;
   }
-  .intake-search-box svg {
-    position: absolute;
-    left: 0.75rem;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--slate-400);
+
+  .queue-card .table-compact tbody tr:hover {
+    background-color: #f1f5f9 !important;
   }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="workspace-layout">
-
   <!-- Top Page Header -->
   <header class="workspace-header">
-    <div>
-      <h1 class="workspace-title">Patient Intake & Admissions</h1>
+    <div class="workspace-title-group">
+      <h1 class="workspace-title">Patient Intake &amp; Admissions</h1>
+    </div>
+    <div class="workspace-actions">
+      <a href="{{ url_for('billing.dashboard') }}" class="btn btn-secondary btn-sm">
+        <i data-lucide="credit-card" style="width: 15px; height: 15px;"></i>
+        <span>Billing &amp; Cashier</span>
+      </a>
+      <a href="{{ url_for('billing.verified') }}" class="btn btn-secondary btn-sm">
+        <i data-lucide="badge-check" style="width: 15px; height: 15px;"></i>
+        <span>Verified Slips</span>
+      </a>
     </div>
   </header>
 
   <!-- Intake Table Card -->
-  <div class="card" style="padding: 0; margin-top: 1.5rem; overflow: hidden;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
-      <div style="display: flex; align-items: center; gap: 0.75rem;">
-        <h3 style="font-size: 1.05rem; font-weight: 700; margin: 0; color: var(--slate-900);">Pending Intake Queue</h3>
-        <span class="queue-count-pill">{{ encounters|length }} in Queue</span>
+  <div class="card queue-card" style="padding: 0; overflow: hidden;">
+    <div class="queue-card-header">
+      <div class="queue-title-wrap">
+        <h2 class="queue-title">Pending Intake Queue</h2>
+        <span class="queue-count-pill tabular-nums">{{ encounters|length }} in Queue</span>
       </div>
+    </div>
 
-      <form method="GET" action="{{ url_for('billing.intake') }}" class="intake-search-box" style="position: relative;">
-        <i data-lucide="search" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--slate-400); pointer-events: none;"></i>
-        <input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm" placeholder="Search by name, patient ID, agency...">
+    <div class="search-toolbar">
+      <form method="GET" action="{{ url_for('billing.intake') }}" class="d-flex align-items-center gap-2 w-100">
+        <div class="input-icon-wrapper" style="flex: 1; position: relative;">
+          <input type="text" name="q" value="{{ search_q }}" class="form-control"
+            placeholder="Search by name, patient ID, agency..." onkeyup="filterLiveQueueRows(this.value)">
+          <i data-lucide="search" class="input-icon" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--ihsc-muted, #64748b); pointer-events: none;"></i>
+        </div>
+        {% if search_q %}
+        <a href="{{ url_for('billing.intake') }}" class="btn btn-secondary btn-sm">Reset</a>
+        {% endif %}
       </form>
     </div>
 
     {% if encounters %}
-    <div class="table-wrapper">
-      <table class="table">
+    <div class="table-wrapper intake-table-scroll">
+      <table class="table table-compact">
         <thead>
           <tr>
-            <th>Patient ID</th>
-            <th>Patient Name</th>
-            <th>Gender / DOB</th>
-            <th>Agency / Employer</th>
-            <th>Package</th>
-            <th>Status</th>
-            <th style="text-align: right;">Action</th>
+            <th class="py-2 px-3">Patient ID</th>
+            <th class="py-2 px-3">Patient Name</th>
+            <th class="py-2 px-3">Gender / DOB</th>
+            <th class="py-2 px-3">Agency / Employer</th>
+            <th class="py-2 px-3">Package</th>
+            <th class="py-2 px-3">Payment</th>
+            <th class="py-2 px-3">Status</th>
+            <th class="py-2 px-3" style="text-align: right;">Action</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="queueTableBody">
           {% for e in encounters %}
-          <tr>
-            <td>
-              <code class="font-mono" style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none;">{{ e.patient_number }}</code>
+          <tr data-encounter-id="{{ e.encounter_id }}">
+            <td class="py-2 px-3">
+              <code class="font-mono tabular-nums fw-bold" style="color: var(--ihsc-navy, #1e3a8a); background: transparent; padding: 0; border: none; white-space: nowrap;">
+                {{ e.patient_number }}
+              </code>
             </td>
-            <td><strong>{{ e.last_name }}, {{ e.first_name }}</strong></td>
-            <td>{{ e.gender }} <span style="color: var(--slate-400);">&bull;</span> {{ e.dob }}</td>
-            <td>{{ e.agency_name }}</td>
-            <td><span class="package-tag">{{ e.package_name }}</span></td>
-            <td>
-              <span class="badge badge-in-progress">Intake</span>
+            <td class="py-2 px-3">
+              <strong style="color: var(--ihsc-text, #0f172a);">{{ e.last_name }}, {{ e.first_name }}</strong>
+              {% if e.registered_at %}
+              <div class="small tabular-nums" style="color: var(--ihsc-muted, #64748b); font-size: 0.74rem;">{{ e.registered_at }}</div>
+              {% endif %}
             </td>
-            <td style="text-align: right;">
+            <td class="py-2 px-3">
+              {{ e.gender }} <span style="color: var(--ihsc-muted, #64748b);">&bull;</span> <span class="tabular-nums">{{ e.dob }}</span>
+            </td>
+            <td class="py-2 px-3">{{ e.agency_name }}</td>
+            <td class="py-2 px-3">
+              <span class="package-tag">{{ e.package_name }}</span>
+              <div class="small tabular-nums fw-semibold" style="color: var(--ihsc-muted, #64748b); font-size: 0.74rem;">
+                &#8369;&nbsp;{{ "{:,.2f}".format(e.package_price or 0) }}
+              </div>
+            </td>
+            <td class="py-2 px-3">
+              {% if e.payment_status in ['Paid', 'Cleared'] %}
+              <span class="badge badge-paid rounded-pill px-2 py-1 fw-semibold small">Paid</span>
+              {% elif e.payment_status == 'Billed to Company' %}
+              <span class="badge badge-cleared rounded-pill px-2 py-1 fw-semibold small">Billed to Company</span>
+              {% else %}
+              <span class="badge badge-pending-payment rounded-pill px-2 py-1 fw-semibold small">Pending Payment</span>
+              {% endif %}
+            </td>
+            <td class="py-2 px-3">
+              <span class="badge badge-in-progress rounded-pill px-2 py-1 fw-semibold small">{{ e.workflow_status or 'Pending Intake' }}</span>
+            </td>
+            <td class="py-2 px-3" style="text-align: right;">
               <form action="{{ url_for('billing.verify_patient', encounter_id=e.encounter_id) }}" method="POST" style="margin: 0; display: inline-block;">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;" title="Verify identity and admit candidate">
-                  <i data-lucide="check" style="font-size: 16px;"></i>
-                  <span>Verify & Route</span>
+                <button type="submit" class="btn btn-primary btn-sm" title="Verify identity and admit candidate">
+                  <i data-lucide="check" style="width: 15px; height: 15px;"></i>
+                  <span>Verify &amp; Route</span>
                 </button>
               </form>
             </td>
@@ -90,12 +145,14 @@
       </table>
     </div>
     {% else %}
-    <div class="empty-state" style="padding: 3rem 1.5rem; text-align: center;">
-      <p style="font-weight: 700; font-size: 1.1rem; color: var(--slate-800); margin-bottom: 0.35rem;">No Patients Awaiting Intake</p>
-      <p style="color: var(--slate-500); font-size: 0.875rem;">All candidate registrations have been verified and admitted.</p>
+    <div class="queue-empty-box">
+      <div class="queue-empty-icon-wrap">
+        <i data-lucide="user-check" style="width: 28px; height: 28px; color: var(--ihsc-blue, #0284c7);"></i>
+      </div>
+      <h3 class="queue-empty-title">No Patients Awaiting Intake</h3>
+      <p class="queue-empty-desc">All candidate registrations have been verified and admitted.</p>
     </div>
     {% endif %}
   </div>
-
 </div>
 {% endblock %}

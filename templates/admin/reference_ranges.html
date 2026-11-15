@@ -1,350 +1,384 @@
 {% extends "base.html" %}
+{% block title %}Clinical Reference Ranges - IHSC Clinic{% endblock %}
 
-{% block title %}Reference Ranges - International Health Screening Corporation{% endblock %}
+{% block breadcrumbs %}
+<span class="crumb-sep">/</span>
+{% if current_user and current_user.role_name == 'Administrator' %}
+<a href="{{ url_for('admin.index') }}" class="crumb-link">Admin Management</a>
+<span class="crumb-sep">/</span>
+{% endif %}
+<span class="crumb-current">Reference Ranges</span>
+{% endblock %}
 
 {% block extra_css %}
 <style>
-  .flat-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 1.65rem;
-    padding-bottom: 2rem;
+  .h4 {
+    font-size: 1.35rem;
+    line-height: 1.25;
   }
 
-  .flat-top-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--border-color);
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
-  .flat-heading {
-    font-size: 1.65rem;
-    font-weight: 800;
-    color: var(--slate-900);
-    letter-spacing: -0.03em;
+  .range-layout-grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 1.25rem;
+    align-items: start;
   }
 
-  .flat-sub {
-    font-size: 0.9rem;
-    color: var(--slate-500);
-    margin-top: 0.2rem;
+  @media (max-width: 991.98px) {
+    .range-layout-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
-  .flat-panel {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-xl);
-    padding: 1.5rem 1.75rem;
-  }
-
-  .flat-panel-header {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    margin-bottom: 1.35rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  .flat-panel-title {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--slate-900);
-  }
-
-  .flat-kpi-icon-box,
-  .icon-gray {
-    width: auto;
-    height: auto;
-    padding: 0;
-    background: transparent !important;
-    border: none !important;
-    border-radius: 0;
-    box-shadow: none !important;
-    color: var(--slate-600);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .flat-kpi-svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  [data-theme="dark"] .flat-kpi-icon-box,
-  [data-theme="dark"] .icon-gray,
-  [data-theme="dark"] .flat-kpi-svg {
-    color: #ffffff !important;
-    stroke: #ffffff !important;
-  }
-
-  .flat-form-footer {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border-color);
-  }
-
-  .flat-table-card {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-xl);
+  .range-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
     overflow: hidden;
   }
 
-  .flat-table-bar {
-    padding: 1.15rem 1.5rem;
-    border-bottom: 1px solid var(--border-color);
+  .range-form-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1rem 1.125rem;
+  }
+
+  .range-form-title {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--ihsc-navy, #1e3a8a);
+    margin-bottom: 0.875rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .range-toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--ihsc-surface, #ffffff);
+    border-bottom: 1px solid #e2e8f0;
   }
 
-  .flat-table-title {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--slate-900);
+  .range-search-wrap {
+    position: relative;
+    flex: 1 1 260px;
+    max-width: 400px;
   }
 
-  .flat-filter-input {
-    padding: 0.5rem 0.9rem;
-    font-size: 0.88rem;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background-color: var(--slate-50);
-    color: var(--slate-900);
-    width: 250px;
+  .range-search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ihsc-muted, #64748b);
+    pointer-events: none;
+    display: inline-flex;
   }
 
-  .flat-filter-input:focus {
+  .range-search-input {
+    width: 100%;
+    padding: 0.4rem 0.75rem 0.4rem 2.2rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    background: var(--ihsc-bg, #f8fafc);
+    color: var(--ihsc-text, #0f172a);
+  }
+
+  .range-search-input:focus {
     outline: none;
-    border-color: var(--slate-900);
-    background-color: var(--bg-surface);
+    background: #ffffff;
+    border-color: var(--ihsc-blue, #0284c7);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
   }
 
-  .clean-table-wrap {
-    border: none;
-    border-radius: 0;
+  .range-table-scroll {
+    overflow-x: auto;
+    max-height: calc(100vh - 260px);
+    overflow-y: auto;
   }
 
-  .bound-chip {
-    background-color: var(--slate-100);
-    padding: 0.2rem 0.55rem;
-    border-radius: var(--radius-xs);
-    border: 1px solid var(--border-color);
+  .table-ranges-compact {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+    font-size: 0.8125rem;
   }
 
-  .text-muted-mono {
-    color: var(--slate-500);
+  .table-ranges-compact thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #f8fafc;
+    color: var(--ihsc-muted, #64748b);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
   }
 
-  .flat-empty {
-    text-align: center;
-    padding: 3rem 1.5rem;
-    color: var(--slate-500);
-    font-size: 0.92rem;
+  .table-ranges-compact tbody td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--ihsc-text, #0f172a);
+    vertical-align: middle;
+  }
+
+  .table-ranges-compact tbody tr:hover {
+    background: #f1f5f9;
+  }
+
+  .btn-ihsc-primary {
+    background: var(--ihsc-blue, #0284c7);
+    border: 1px solid var(--ihsc-blue, #0284c7);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .btn-ihsc-primary:hover {
+    background: #0369a1;
+    border-color: #0369a1;
+    color: #ffffff;
+  }
+
+  .badge-cleared,
+  .badge-normal {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+
+  .badge-in-progress,
+  .badge-info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+  }
+
+  .badge-retest,
+  .badge-pending-retest {
+    background-color: #f3e8ff;
+    color: #7e22ce;
+    border: 1px solid #d8b4fe;
+  }
+
+  .badge-warning,
+  .badge-locked {
+    background-color: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
   }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="workspace-layout">
-
-  <div class="workspace-header">
-    <div class="workspace-title-group">
-      <h1 class="workspace-title">
-        {% if assigned_station %}{{ assigned_station }} Reference Ranges{% else %}Diagnostic Reference Ranges{% endif %}
-      </h1>
-      <p class="workspace-subtitle">Configure normal parameter thresholds and automated flagging boundaries for your station</p>
-    </div>
-
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="h4 fw-bold mb-1" style="color: var(--ihsc-navy, #1e3a8a);">Biological Reference Ranges</h1>
+    <p class="small mb-0" style="color: var(--ihsc-muted, #64748b);">
+      Configure station threshold bounds used to auto-flag abnormal findings for medical review.
+    </p>
   </div>
+  <div class="d-flex align-items-center gap-2">
+    {% if assigned_station %}
+    <span class="badge rounded-pill px-3 py-1 fw-semibold small badge-info">Station Scope: {{ assigned_station }}</span>
+    {% endif %}
+    <span class="badge rounded-pill px-3 py-1 fw-semibold small badge-normal tabular-nums">{{ ref_ranges|length }} Rules</span>
+  </div>
+</div>
 
-  <!-- Range Configuration Container -->
-  <div class="flat-panel">
-    <div class="flat-panel-header">
-      <div class="kpi-icon-box blue">
-        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-        </svg>
-      </div>
-      <span class="flat-panel-title">Configure Parameter Boundary</span>
-    </div>
-
+<div class="range-layout-grid">
+  <section class="range-form-card">
+    <h2 class="range-form-title">Add / Update Reference Threshold</h2>
     <form action="{{ url_for('admin.reference_ranges') }}" method="POST">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <div class="grid-3">
-        <div>
-          <label for="station_code" class="form-label">Station Module</label>
-          {% if assigned_station %}
-          <input type="text" class="form-control" value="{{ assigned_station }}" disabled>
+
+      <div class="mb-2">
+        <label for="stationCodeSelect" class="form-label small fw-semibold mb-1">Station</label>
+        {% if assigned_station %}
           <input type="hidden" name="station_code" value="{{ assigned_station }}">
-          {% else %}
-          <select id="station_code" name="station_code" class="form-control" required>
-            <option value="LAB">LAB (Laboratory)</option>
-            <option value="VITALS">VITALS (Vital Signs)</option>
-            <option value="OPTICAL">OPTICAL (Vision)</option>
-            <option value="AUDIO">AUDIO (Audiometry)</option>
+          <select id="stationCodeSelect" class="form-select form-select-sm" disabled>
+            <option value="{{ assigned_station }}" selected>{{ assigned_station }}</option>
           </select>
-          {% endif %}
-        </div>
-
-        <div>
-          <label for="parameter_name" class="form-label">Parameter Name</label>
-          <input type="text" id="parameter_name" name="parameter_name" list="stationParameterList" class="form-control"
-            placeholder="e.g. Hemoglobin" required>
-          <datalist id="stationParameterList">
-            {% if assigned_station == 'LAB' %}
-            <option value="Hemoglobin">
-            <option value="Hematocrit">
-            <option value="WBC Count">
-            <option value="Platelet Count">
-            <option value="Fasting Blood Sugar">
-            <option value="Creatinine">
-            <option value="SGPT (ALT)">
-            <option value="SGOT (AST)">
-            <option value="Urinalysis Pus Cells">
-            <option value="Urinalysis RBC">
-            {% elif assigned_station == 'VITALS' %}
-            <option value="Systolic BP">
-            <option value="Diastolic BP">
-            <option value="Heart Rate">
-            <option value="Respiratory Rate">
-            <option value="Temperature">
-            <option value="BMI">
-            <option value="SpO2">
-            {% elif assigned_station == 'OPTICAL' %}
-            <option value="Far Vision OD">
-            <option value="Far Vision OS">
-            <option value="Near Vision OD">
-            <option value="Near Vision OS">
-            {% elif assigned_station == 'AUDIO' %}
-            <option value="Right Ear 500Hz">
-            <option value="Right Ear 1000Hz">
-            <option value="Right Ear 2000Hz">
-            <option value="Left Ear 500Hz">
-            <option value="Left Ear 1000Hz">
-            <option value="Left Ear 2000Hz">
-            {% endif %}
-          </datalist>
-        </div>
-
-        <div>
-          <label for="gender" class="form-label">Target Gender</label>
-          <select id="gender" name="gender" class="form-control">
-            <option value="All">All Genders</option>
-            <option value="Male">Male Only</option>
-            <option value="Female">Female Only</option>
+        {% else %}
+          <select id="stationCodeSelect" name="station_code" class="form-select form-select-sm" required onchange="syncParameterSuggestions(this.value)">
+            <option value="LAB" selected>LAB — Laboratory</option>
+            <option value="VITALS">VITALS — Vital Signs</option>
+            <option value="OPTICAL">OPTICAL — Optical / Vision</option>
+            <option value="AUDIO">AUDIO — Audiometry</option>
           </select>
-        </div>
+        {% endif %}
+      </div>
 
-        <div>
-          <label for="min_value" class="form-label">Min Limit</label>
-          <input type="number" id="min_value" step="0.01" name="min_value" class="form-control" placeholder="0.00">
-        </div>
+      <div class="mb-2">
+        <label for="parameterNameInput" class="form-label small fw-semibold mb-1">Parameter Name</label>
+        <input type="text" id="parameterNameInput" name="parameter_name" list="stationParameterList"
+               class="form-control form-control-sm" required placeholder="e.g. Hemoglobin, FBS, bp_systolic">
+        <datalist id="stationParameterList">
+          <option value="Hemoglobin">
+          <option value="Hematocrit">
+          <option value="Erythrocyte count">
+          <option value="Leucocyte count">
+          <option value="Platelet count">
+          <option value="Neutrophils">
+          <option value="Lymphocytes">
+          <option value="Eosinophils">
+          <option value="FBS">
+          <option value="BUN">
+          <option value="CREATININE">
+          <option value="SGOT (AST)">
+          <option value="SGPT (ALT)">
+          <option value="Cholesterol">
+          <option value="Triglyceride">
+          <option value="Uric Acid">
+          <option value="bp_systolic">
+          <option value="bp_diastolic">
+          <option value="pulse_rate">
+          <option value="bmi">
+        </datalist>
+      </div>
 
-        <div>
-          <label for="max_value" class="form-label">Max Limit</label>
-          <input type="number" id="max_value" step="0.01" name="max_value" class="form-control" placeholder="0.00">
-        </div>
+      <div class="mb-2">
+        <label for="genderSelect" class="form-label small fw-semibold mb-1">Sex Applicability</label>
+        <select id="genderSelect" name="gender" class="form-select form-select-sm" required>
+          <option value="All">All Patients</option>
+          <option value="Male">Male Only</option>
+          <option value="Female">Female Only</option>
+        </select>
+      </div>
 
-        <div>
-          <label for="unit" class="form-label">Measurement Unit</label>
-          <input type="text" id="unit" name="unit" class="form-control" placeholder="e.g. g/dL, mmHg, dB">
+      <div class="row g-2 mb-2">
+        <div class="col-6">
+          <label for="minValueInput" class="form-label small fw-semibold mb-1">Min Bound</label>
+          <input type="number" step="any" id="minValueInput" name="min_value"
+                 class="form-control form-control-sm tabular-nums" required placeholder="0.00">
+        </div>
+        <div class="col-6">
+          <label for="maxValueInput" class="form-label small fw-semibold mb-1">Max Bound</label>
+          <input type="number" step="any" id="maxValueInput" name="max_value"
+                 class="form-control form-control-sm tabular-nums" required placeholder="100.00">
         </div>
       </div>
 
-      <div class="flat-form-footer">
-        <button type="submit" class="btn btn-primary">+ Save Parameter Boundary</button>
+      <div class="mb-3">
+        <label for="unitInput" class="form-label small fw-semibold mb-1">Unit of Measure</label>
+        <input type="text" id="unitInput" name="unit" class="form-control form-control-sm"
+               required placeholder="e.g. g/dL, mmol/L, %, U/L, mmHg">
       </div>
+
+      <button type="submit" class="btn btn-sm btn-ihsc-primary w-100 py-2">Save Reference Rule</button>
     </form>
-  </div>
+  </section>
 
-  <!-- Configured Ranges Table -->
-  <div class="flat-table-card">
-    <div class="flat-table-bar">
-      <span class="flat-table-title">Configured Thresholds ({{ ref_ranges|length if ref_ranges else 0 }})</span>
-      {% if ref_ranges %}
-      <input type="text" id="rangeSearchInput" class="flat-filter-input" placeholder="Search parameters..."
-        onkeyup="filterRanges()">
-      {% endif %}
+  <section class="range-card">
+    <div class="range-toolbar">
+      <div class="fw-bold small" style="color: var(--ihsc-navy, #1e3a8a);">Active Clinical Reference Intervals</div>
+      <div class="range-search-wrap">
+        <span class="range-search-icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </span>
+        <input type="text" id="rangeSearchInput" class="range-search-input"
+               placeholder="Search station, parameter, gender, or unit..."
+               onkeyup="filterRanges()">
+      </div>
     </div>
 
-    {% if ref_ranges %}
-    <div class="table-wrapper clean-table-wrap">
-      <table class="table" id="rangesTable">
+    <div class="range-table-scroll">
+      <table class="table table-compact table-ranges-compact align-middle mb-0" id="rangesTable">
         <thead>
           <tr>
-            <th>Station</th>
-            <th>Parameter Name</th>
-            <th>Gender</th>
-            <th>Boundaries</th>
-            <th>Unit</th>
-            <th>Configured</th>
-            <th style="text-align: right;">Action</th>
+            <th class="py-2 px-3">Station</th>
+            <th class="py-2 px-3">Parameter</th>
+            <th class="py-2 px-3">Sex</th>
+            <th class="py-2 px-3 text-end">Min</th>
+            <th class="py-2 px-3 text-end">Max</th>
+            <th class="py-2 px-3">Unit</th>
+            <th class="py-2 px-3">Updated</th>
+            <th class="py-2 px-3 text-end">Action</th>
           </tr>
         </thead>
         <tbody>
           {% for r in ref_ranges %}
           <tr>
-            <td><span class="role-tag">{{ r.station_code }}</span></td>
-            <td><strong>{{ r.parameter_name }}</strong></td>
-            <td>{{ r.gender }}</td>
-            <td>
-              {% if r.min_value is not none and r.max_value is not none %}
-              <code class="font-mono bound-chip">{{ r.min_value }} &ndash; {{ r.max_value }}</code>
-              {% elif r.min_value is not none %}
-              <code class="font-mono bound-chip">&gt; {{ r.min_value }}</code>
-              {% elif r.max_value is not none %}
-              <code class="font-mono bound-chip">&lt; {{ r.max_value }}</code>
+            <td class="py-2 px-3 text-nowrap">
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small {% if r.station_code == 'LAB' %}badge-info{% elif r.station_code == 'VITALS' %}badge-cleared{% else %}badge-retest{% endif %}">
+                {{ r.station_code }}
+              </span>
+            </td>
+            <td class="py-2 px-3 fw-semibold">{{ r.parameter_name }}</td>
+            <td class="py-2 px-3 text-nowrap">
+              {% if r.gender == 'Male' %}
+                <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-info">Male</span>
+              {% elif r.gender == 'Female' %}
+                <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-retest">Female</span>
               {% else %}
-              <span class="text-muted-mono">Unbounded</span>
+                <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-cleared">All</span>
               {% endif %}
             </td>
-            <td class="font-mono code-chip">{{ r.unit or '-' }}</td>
-            <td class="font-mono text-muted-mono">{{ r.created_at }}</td>
-            <td style="text-align: right;">
-              <form action="{{ url_for('admin.delete_reference_range', range_id=r.id) }}" method="POST" style="display: inline;"
-                data-confirm-message="Are you sure you want to delete reference range for '{{ r.parameter_name }}'?">
+            <td class="py-2 px-3 text-end tabular-nums fw-semibold">{{ r.min_value }}</td>
+            <td class="py-2 px-3 text-end tabular-nums fw-semibold">{{ r.max_value }}</td>
+            <td class="py-2 px-3 tabular-nums text-muted">{{ r.unit }}</td>
+            <td class="py-2 px-3 tabular-nums text-muted text-nowrap">{{ (r.created_at|string)[:10] if r.created_at else '—' }}</td>
+            <td class="py-2 px-3 text-end text-nowrap">
+              <form action="{{ url_for('admin.delete_reference_range', range_id=r.id) }}" method="POST" class="d-inline"
+                    data-confirm-message="Delete reference rule for '{{ r.parameter_name }}' ({{ r.gender }})?">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="btn btn-sm btn-danger-outline" title="Delete Reference Range">
-                  Delete
-                </button>
+                <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" style="font-size: 0.75rem;">Delete</button>
               </form>
             </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="text-center py-4 text-muted">No biological reference ranges configured.</td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
-    {% else %}
-    <div class="flat-empty">No diagnostic reference ranges configured for this station yet.</div>
-    {% endif %}
-  </div>
-
+  </section>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  function filterRanges() {
-    const input = document.getElementById('rangeSearchInput');
-    const table = document.getElementById('rangesTable');
-    if (!input || !table) return;
-    const q = input.value.toLowerCase().trim();
-    table.querySelectorAll('tbody tr').forEach(r => {
-      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
-    });
-  }
+  (function () {
+    const stationPresets = {
+      LAB: ['Hemoglobin', 'Hematocrit', 'Erythrocyte count', 'Leucocyte count', 'Platelet count', 'Neutrophils', 'Lymphocytes', 'Eosinophils', 'FBS', 'BUN', 'CREATININE', 'SGOT (AST)', 'SGPT (ALT)', 'Cholesterol', 'Triglyceride', 'Uric Acid'],
+      VITALS: ['bp_systolic', 'bp_diastolic', 'pulse_rate', 'resp_rate', 'bmi', 'height_cm', 'weight_kg'],
+      OPTICAL: ['uncorrected_far_od', 'uncorrected_far_os', 'corrected_far_od', 'corrected_far_os'],
+      AUDIO: ['air_r_500', 'air_r_1000', 'air_r_2000', 'air_r_4000', 'air_l_500', 'air_l_1000', 'air_l_2000', 'air_l_4000']
+    };
+
+    window.syncParameterSuggestions = function (stationCode) {
+      const list = document.getElementById('stationParameterList');
+      if (!list) return;
+      const items = stationPresets[stationCode] || stationPresets.LAB;
+      list.innerHTML = items.map(function (item) {
+        return '<option value="' + item + '">';
+      }).join('');
+    };
+
+    window.filterRanges = function () {
+      const input = document.getElementById('rangeSearchInput');
+      const table = document.getElementById('rangesTable');
+      if (!input || !table) return;
+      const q = (input.value || '').trim().toLowerCase();
+      table.querySelectorAll('tbody tr').forEach(function (row) {
+        row.style.display = (!q || (row.textContent || '').toLowerCase().indexOf(q) !== -1) ? '' : 'none';
+      });
+    };
+  })();
 </script>
 {% endblock %}

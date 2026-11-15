@@ -5,16 +5,49 @@
 {% block breadcrumbs %}
 <span class="breadcrumb-item">Workstation</span>
 <span class="breadcrumb-separator" aria-hidden="true">/</span>
-<a href="{{ url_for('billing.dashboard') }}" class="breadcrumb-item">Billing & Payments</a>
+<a href="{{ url_for('billing.dashboard') }}" class="breadcrumb-item">Billing &amp; Payments</a>
 <span class="breadcrumb-separator" aria-hidden="true">/</span>
 <span class="breadcrumb-item breadcrumb-active" aria-current="page">Official Receipt</span>
 {% endblock %}
 
 {% block extra_css %}
 <style>
+  .receipt-surface {
+    max-width: 720px;
+    margin: 0 auto;
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    padding: 1.5rem;
+  }
+
+  .receipt-meta-box {
+    background-color: var(--ihsc-bg, #f8fafc);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    padding: 1rem 1.15rem;
+  }
+
+  .receipt-meta-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ihsc-muted, #64748b);
+    margin-bottom: 0.2rem;
+  }
+
+  .receipt-table-wrap {
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
   @media print {
     html, body {
       zoom: 1 !important;
+      background: #ffffff !important;
     }
     .app-sidebar, .top-header, .btn-print-group {
       display: none !important;
@@ -25,7 +58,7 @@
     .app-container {
       padding: 0 !important;
     }
-    .receipt-container {
+    .receipt-surface {
       box-shadow: none !important;
       border: 1px solid #cbd5e1 !important;
       max-width: 100% !important;
@@ -35,115 +68,157 @@
 {% endblock %}
 
 {% block content %}
-<div class="card receipt-container" style="max-width: 680px; margin: 0 auto; box-shadow: var(--shadow-lg);">
-  
-  <!-- Receipt Action Buttons -->
-  <div class="btn-print-group" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
-    <a href="{{ url_for('billing.dashboard') }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">Back to Billing</a>
+<div class="workspace-layout">
+  <div class="card receipt-surface">
+    <!-- Receipt Action Buttons -->
+    <div class="btn-print-group d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-4" style="border-bottom: 1px solid var(--border-color, #e2e8f0);">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <a href="{{ url_for('billing.dashboard') }}" class="btn btn-secondary btn-sm">
+          <i data-lucide="arrow-left" style="width: 15px; height: 15px;"></i>
+          <span>Back to Billing</span>
+        </a>
+        <a href="{{ url_for('billing.process_payment', encounter_id=r.encounter_id) }}" class="btn btn-secondary btn-sm">
+          <i data-lucide="file-text" style="width: 15px; height: 15px;"></i>
+          <span>View / Update Invoice</span>
+        </a>
+      </div>
 
-    <button type="button" onclick="window.print()" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.45rem;">Print Official Receipt</button>
-  </div>
-
-  <!-- Official Receipt Document Header -->
-  <div style="text-align: center; margin-bottom: 1.5rem;">
-    <div style="display: flex; justify-content: center; align-items: center; gap: 0.65rem; margin-bottom: 0.5rem;">
-      <img src="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}" alt="IHSC Logo" width="56" height="56" style="border-radius: 50%; object-fit: contain;">
-      <span style="font-size: 1.15rem; font-weight: 800; color: var(--slate-900); letter-spacing: -0.02em;">International Health Screening Corporation</span>
+      <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">
+        <i data-lucide="printer" style="width: 15px; height: 15px;"></i>
+        <span>Print Official Receipt</span>
+      </button>
     </div>
-    <p style="font-size: 0.78rem; color: var(--slate-500); margin: 0;">DOH & MARINA Accredited Medical Examination Facility &bull; Metro Manila, Philippines</p>
-    <div style="display: inline-block; margin-top: 0.75rem; padding: 0.25rem 0.85rem; background: var(--primary-50); border: 1px solid var(--primary-200); border-radius: var(--radius-xs);">
-      <span style="font-size: 0.82rem; font-weight: 800; color: var(--primary-700); text-transform: uppercase; letter-spacing: 0.08em;">Official Receipt</span>
-    </div>
-  </div>
 
-  <!-- Receipt Metadata Grid -->
-  <div style="background-color: var(--slate-50); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.15rem; margin-bottom: 1.5rem; font-size: 0.82rem;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem;">
-      <div>
-        <span style="color: var(--slate-500); display: block;">Official Receipt No:</span>
-        <strong class="font-mono" style="color: var(--primary-600); font-size: 0.95rem;">{{ r.official_receipt_number }}</strong>
+    <!-- Official Receipt Document Header -->
+    <div style="text-align: center; margin-bottom: 1.35rem;">
+      <div class="d-flex justify-content-center align-items-center gap-2 mb-1">
+        <img src="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}" alt="IHSC Logo" width="48" height="48" style="border-radius: 50%; object-fit: contain;">
+        <span class="fw-bold" style="font-size: 1.15rem; color: var(--ihsc-text, #0f172a); letter-spacing: -0.02em;">
+          International Health Screening Corporation
+        </span>
       </div>
-      <div>
-        <span style="color: var(--slate-500); display: block;">Invoice Number:</span>
-        <strong class="font-mono" style="color: var(--slate-800);">{{ r.invoice_number }}</strong>
-      </div>
-      <div>
-        <span style="color: var(--slate-500); display: block;">Payment Date & Time:</span>
-        <strong class="font-mono" style="color: var(--slate-800);">{{ r.paid_at }}</strong>
-      </div>
-      <div>
-        <span style="color: var(--slate-500); display: block;">Processing Cashier:</span>
-        <strong style="color: var(--slate-800);">{{ r.cashier_name or 'Station Cashier' }}</strong>
-      </div>
-    </div>
-  </div>
-
-  <!-- Patient Details -->
-  <div style="margin-bottom: 1.5rem; padding: 0.5rem 0; font-size: 0.85rem;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.65rem;">
-      <div>
-        <span style="color: var(--slate-500); display: block; font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Patient / Payor</span>
-        <strong style="font-size: 1rem; color: var(--slate-900);">{{ r.last_name }}, {{ r.first_name }} {{ r.middle_name or '' }}</strong>
-      </div>
-      <div>
-        <span style="color: var(--slate-500); display: block; font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Patient Registration ID</span>
-        <code class="font-mono" style="font-size: 0.95rem; font-weight: 700; color: var(--primary-600);">{{ r.patient_number }}</code>
-      </div>
-    </div>
-  </div>
-
-  <!-- Itemized Billing Table -->
-  <div class="table-wrapper" style="margin-bottom: 1.5rem; overflow: hidden !important; scrollbar-gutter: auto !important; border: 1px solid var(--border-color); border-radius: 12px;">
-    <table class="table" style="border: none !important; width: 100%; margin-bottom: 0;">
-      <thead>
-        <tr>
-          <th>Description / Service Item</th>
-          <th style="text-align: right;">Amount (PHP)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>
-            <strong>{{ r.package_name }}</strong>
-            <small style="display: block; color: var(--slate-500);">Pre-Employment Medical Examination (PEME)</small>
-          </td>
-          <td class="font-mono" style="text-align: right; font-weight: 600;">
-            ₱ {{ "{:,.2f}".format(r.amount) }}
-          </td>
-        </tr>
-        {% if r.discount and r.discount > 0 %}
-        <tr>
-          <td style="color: #dc2626;">
-            Authorized Discount / Voucher
-          </td>
-          <td class="font-mono" style="text-align: right; color: #dc2626; font-weight: 600;">
-            - ₱ {{ "{:,.2f}".format(r.discount) }}
-          </td>
-        </tr>
-        {% endif %}
-        <tr style="background-color: var(--slate-50);">
-          <td>
-            <strong style="font-size: 0.95rem; color: var(--slate-900);">TOTAL AMOUNT PAID</strong>
-            <small style="display: block; color: var(--slate-500);">Method: {{ r.payment_method }}</small>
-          </td>
-          <td class="font-mono" style="text-align: right; font-size: 1.25rem; font-weight: 800; color: var(--primary-600);">
-            ₱ {{ "{:,.2f}".format(r.amount_paid) }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- Clearance Badge & Verification Footer -->
-  <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px dashed var(--border-color);">
-    <div style="display: flex; align-items: center; gap: 0.5rem;">
-      <span class="badge badge-completed" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;">
-        STATUS: PAID & CLEARED
+      <p class="small mb-2" style="color: var(--ihsc-muted, #64748b); margin: 0;">
+        DOH &amp; MARINA Accredited Medical Examination Facility &bull; Metro Manila, Philippines
+      </p>
+      <span class="badge badge-info rounded-pill px-3 py-1 fw-bold small" style="letter-spacing: 0.06em; text-transform: uppercase;">
+        Official Receipt
       </span>
     </div>
-    <div style="text-align: right; font-size: 0.74rem; color: var(--slate-400);">
-      System Generated Electronic Official Receipt<br>
-      International Health Screening Corporation
+
+    <!-- Receipt Metadata Grid -->
+    <div class="receipt-meta-box mb-3">
+      <div class="row g-3" style="font-size: 0.85rem;">
+        <div class="col-6 col-md-3">
+          <span class="receipt-meta-label">Official Receipt No.</span>
+          <strong id="receiptOfficialNumber" data-or-number="{{ r.official_receipt_number }}" class="font-mono tabular-nums fw-bold" style="color: var(--ihsc-navy, #1e3a8a); font-size: 0.92rem;">
+            {{ r.official_receipt_number }}
+          </strong>
+        </div>
+        <div class="col-6 col-md-3">
+          <span class="receipt-meta-label">Invoice Number</span>
+          <strong id="receiptInvoiceNumber" data-invoice-number="{{ r.invoice_number }}" class="font-mono tabular-nums fw-semibold" style="color: var(--ihsc-text, #0f172a);">
+            {{ r.invoice_number }}
+          </strong>
+        </div>
+        <div class="col-6 col-md-3">
+          <span class="receipt-meta-label">Payment Date &amp; Time</span>
+          <strong class="tabular-nums fw-semibold" style="color: var(--ihsc-text, #0f172a);">
+            {{ r.paid_at }}
+          </strong>
+        </div>
+        <div class="col-6 col-md-3">
+          <span class="receipt-meta-label">Processing Cashier</span>
+          <strong class="fw-semibold" style="color: var(--ihsc-text, #0f172a);">
+            {{ r.cashier_name or 'Station Cashier' }}
+          </strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient Details -->
+    <div class="receipt-meta-box mb-4" style="background-color: var(--ihsc-surface, #ffffff);">
+      <div class="row g-3" style="font-size: 0.875rem;">
+        <div class="col-12 col-md-4">
+          <span class="receipt-meta-label">Patient / Payor</span>
+          <strong style="color: var(--ihsc-text, #0f172a);">{{ r.last_name }}, {{ r.first_name }} {{ r.middle_name or '' }}</strong>
+        </div>
+        <div class="col-6 col-md-4">
+          <span class="receipt-meta-label">Patient Registration ID</span>
+          <code class="font-mono tabular-nums fw-bold" style="color: var(--ihsc-navy, #1e3a8a); background: transparent; padding: 0; border: none; font-size: 0.95rem;">
+            {{ r.patient_number }}
+          </code>
+        </div>
+        <div class="col-6 col-md-4">
+          <span class="receipt-meta-label">Agency / Employer</span>
+          <strong style="color: var(--ihsc-text, #0f172a);">{{ r.agency_name or 'Direct Walk-In' }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Itemized Billing Table -->
+    <div class="receipt-table-wrap mb-4">
+      <table class="table table-compact mb-0" style="width: 100%; border: none;">
+        <thead>
+          <tr>
+            <th class="py-2 px-3">Description / Service Item</th>
+            <th class="py-2 px-3" style="text-align: right;">Amount (PHP)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="py-2 px-3">
+              <strong style="color: var(--ihsc-text, #0f172a);">{{ r.package_name }}</strong>
+              <div class="small" style="color: var(--ihsc-muted, #64748b);">Pre-Employment Medical Examination (PEME)</div>
+            </td>
+            <td class="py-2 px-3 font-mono tabular-nums fw-semibold" style="text-align: right; color: var(--ihsc-text, #0f172a);">
+              &#8369;&nbsp;{{ "{:,.2f}".format(r.amount) }}
+            </td>
+          </tr>
+          {% if r.discount and r.discount > 0 %}
+          <tr>
+            <td class="py-2 px-3" style="color: #dc2626;">
+              Authorized Discount / Voucher
+            </td>
+            <td class="py-2 px-3 font-mono tabular-nums fw-semibold" style="text-align: right; color: #dc2626;">
+              -&nbsp;&#8369;&nbsp;{{ "{:,.2f}".format(r.discount) }}
+            </td>
+          </tr>
+          {% endif %}
+          <tr style="background-color: var(--ihsc-bg, #f8fafc);">
+            <td class="py-2 px-3">
+              <strong style="font-size: 0.95rem; color: var(--ihsc-text, #0f172a);">TOTAL AMOUNT PAID</strong>
+              <div class="small" style="color: var(--ihsc-muted, #64748b);">
+                Method: <span class="fw-semibold">{{ r.payment_method }}</span>
+                {% if r.remarks %} &bull; Remarks: {{ r.remarks }}{% endif %}
+              </div>
+            </td>
+            <td class="py-2 px-3 font-mono tabular-nums fw-bold" style="text-align: right; font-size: 1.2rem; color: var(--ihsc-navy, #1e3a8a);">
+              <span id="receiptAmountPaid" data-amount-paid="{{ '%.2f'|format(r.amount_paid or 0) }}">
+                &#8369;&nbsp;{{ "{:,.2f}".format(r.amount_paid) }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Clearance Badge & Verification Footer -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-3" style="border-top: 1px dashed var(--border-color, #e2e8f0);">
+      <div>
+        {% if r.payment_status == 'Billed to Company' %}
+        <span id="receiptPaymentStatus" data-payment-status="{{ r.payment_status }}" class="badge badge-cleared rounded-pill px-2 py-1 fw-semibold small">
+          STATUS: BILLED TO COMPANY &amp; CLEARED
+        </span>
+        {% else %}
+        <span id="receiptPaymentStatus" data-payment-status="{{ r.payment_status or 'Paid' }}" class="badge badge-paid rounded-pill px-2 py-1 fw-semibold small">
+          STATUS: PAID &amp; CLEARED
+        </span>
+        {% endif %}
+      </div>
+      <div class="small" style="text-align: right; color: var(--ihsc-muted, #64748b); font-size: 0.75rem;">
+        System Generated Electronic Official Receipt<br>
+        International Health Screening Corporation
+      </div>
     </div>
   </div>
 </div>

@@ -10,6 +10,84 @@
 <span class="breadcrumb-item breadcrumb-active" aria-current="page">Optical Entry</span>
 {% endblock %}
 
+{% block extra_css %}
+<style>
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .station-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .station-cards-grid { grid-template-columns: 1fr; }
+  }
+  .station-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .station-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1.15rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .station-card-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ihsc-navy, #1e3a8a);
+  }
+  .station-card-body { padding: 1.15rem; }
+  .snellen-subpanel {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 0.85rem;
+  }
+  .snellen-subpanel-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ihsc-navy, #1e3a8a);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 0.65rem 0;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .station-field-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+  @media (max-width: 576px) {
+    .station-field-grid-2 { grid-template-columns: 1fr; }
+  }
+  .station-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ihsc-text, #0f172a);
+    margin-bottom: 0.3rem;
+  }
+  .badge.station-pill { border-radius: 9999px !important; }
+  .badge.station-pill::before { display: none !important; content: none !important; }
+  .badge-normal { background-color: #dcfce7 !important; color: #166534 !important; border: 1px solid #86efac !important; }
+  .badge-info { background-color: #e0f2fe !important; color: #0369a1 !important; border: 1px solid #7dd3fc !important; }
+  .badge-retest { background-color: #f3e8ff !important; color: #7e22ce !important; border: 1px solid #d8b4fe !important; }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="patient-exam-banner">
   <div class="patient-exam-identity">
@@ -19,12 +97,12 @@
     <div class="patient-exam-details">
       <h1 class="patient-exam-name">
         <span>{{ encounter.last_name }}, {{ encounter.first_name }}</span>
-        <code class="font-mono">{{ encounter.patient_number }}</code>
+        <code class="font-mono tabular-nums">{{ encounter.patient_number }}</code>
       </h1>
       <div class="patient-exam-meta">
-        <span>{{ encounter.gender }} &bull; DOB: {{ encounter.dob }}</span>
+        <span>{{ encounter.gender }} &bull; DOB: <span class="tabular-nums">{{ encounter.dob }}</span></span>
         <span>&bull;</span>
-        <span class="package-tag">{{ encounter.package_name or 'Standard Medical Package' }}</span>
+        <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info station-pill">{{ encounter.package_name or 'Standard Medical Package' }}</span>
         <span>&bull;</span>
         <span>{{ encounter.agency_name or 'Direct' }} ({{ encounter.destination_country or 'Domestic' }})</span>
       </div>
@@ -41,80 +119,76 @@
   </div>
 </div>
 
-<form action="{{ url_for('station.optical_entry', encounter_id=encounter.encounter_id) }}" method="POST">
+<form action="{{ url_for('station.optical_entry', encounter_id=encounter.encounter_id) }}"
+      method="POST"
+      data-autosave="true"
+      data-patient-uid="{{ encounter.patient_number }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-  <div class="bento-card" style="margin-bottom: var(--space-4);">
-    <div class="bento-card-header">
-      <div class="bento-card-title">
-        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-        </svg>
-        <span>Snellen Visual Acuity Grid</span>
+  <div class="station-cards-grid">
+    <!-- Left Card: Snellen Visual Acuity Grid -->
+    <div class="station-card">
+      <div class="station-card-header">
+        <h2 class="station-card-title">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <span>Snellen Visual Acuity Grid</span>
+        </h2>
+        <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info station-pill">20/20 Standard</span>
       </div>
-      <span class="badge badge-info" style="font-size: 0.75rem;">Standard</span>
-    </div>
-    <div class="bento-card-body">
-      <div class="grid-2" style="gap: var(--space-4);">
-        <div style="background: var(--slate-50); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: var(--space-4);">
-          <h4 style="font-size: 0.8125rem; font-weight: 700; color: var(--slate-800); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: var(--space-3); border-bottom: 1px solid var(--border-color); padding-bottom: 0.35rem;">
-            Uncorrected Visual Acuity
-          </h4>
-          <div style="margin-bottom: var(--space-3);">
-            <label for="uncorrected_far_od" class="form-label" style="display: block; font-size: 0.78rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.25rem;">
-              Far Vision (Right Eye - OD)
-            </label>
-            <input type="text" id="uncorrected_far_od" name="uncorrected_far_od"
-              value="{{ result_data.get('uncorrected_far_od', '20/20') }}" class="form-control" placeholder="20/20">
+      <div class="station-card-body">
+        <div class="station-field-grid-2">
+          <div class="snellen-subpanel">
+            <h3 class="snellen-subpanel-title">Uncorrected Acuity</h3>
+            <div style="margin-bottom: 0.75rem;">
+              <label for="uncorrected_far_od" class="station-label">Right Eye (OD)</label>
+              <input type="text" id="uncorrected_far_od" name="uncorrected_far_od"
+                value="{{ result_data.get('uncorrected_far_od', '20/20') }}"
+                class="form-control tabular-nums" placeholder="20/20">
+            </div>
+            <div>
+              <label for="uncorrected_far_os" class="station-label">Left Eye (OS)</label>
+              <input type="text" id="uncorrected_far_os" name="uncorrected_far_os"
+                value="{{ result_data.get('uncorrected_far_os', '20/20') }}"
+                class="form-control tabular-nums" placeholder="20/20">
+            </div>
           </div>
-          <div>
-            <label for="uncorrected_far_os" class="form-label" style="display: block; font-size: 0.78rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.25rem;">
-              Far Vision (Left Eye - OS)
-            </label>
-            <input type="text" id="uncorrected_far_os" name="uncorrected_far_os"
-              value="{{ result_data.get('uncorrected_far_os', '20/20') }}" class="form-control" placeholder="20/20">
-          </div>
-        </div>
 
-        <div style="background: var(--slate-50); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: var(--space-4);">
-          <h4 style="font-size: 0.8125rem; font-weight: 700; color: var(--slate-800); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: var(--space-3); border-bottom: 1px solid var(--border-color); padding-bottom: 0.35rem;">
-            Corrected Visual Acuity (Glasses / Lenses)
-          </h4>
-          <div style="margin-bottom: var(--space-3);">
-            <label for="corrected_far_od" class="form-label" style="display: block; font-size: 0.78rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.25rem;">
-              Far Vision (Right Eye - OD)
-            </label>
-            <input type="text" id="corrected_far_od" name="corrected_far_od"
-              value="{{ result_data.get('corrected_far_od', '20/20') }}" class="form-control" placeholder="20/20">
-          </div>
-          <div>
-            <label for="corrected_far_os" class="form-label" style="display: block; font-size: 0.78rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.25rem;">
-              Far Vision (Left Eye - OS)
-            </label>
-            <input type="text" id="corrected_far_os" name="corrected_far_os"
-              value="{{ result_data.get('corrected_far_os', '20/20') }}" class="form-control" placeholder="20/20">
+          <div class="snellen-subpanel">
+            <h3 class="snellen-subpanel-title">Corrected (Glasses)</h3>
+            <div style="margin-bottom: 0.75rem;">
+              <label for="corrected_far_od" class="station-label">Right Eye (OD)</label>
+              <input type="text" id="corrected_far_od" name="corrected_far_od"
+                value="{{ result_data.get('corrected_far_od', '20/20') }}"
+                class="form-control tabular-nums" placeholder="20/20">
+            </div>
+            <div>
+              <label for="corrected_far_os" class="station-label">Left Eye (OS)</label>
+              <input type="text" id="corrected_far_os" name="corrected_far_os"
+                value="{{ result_data.get('corrected_far_os', '20/20') }}"
+                class="form-control tabular-nums" placeholder="20/20">
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="bento-card" style="margin-bottom: var(--space-4);">
-    <div class="bento-card-header">
-      <div class="bento-card-title">
-        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-        </svg>
-        <span>Ishihara Color Perception & Clearance</span>
+    <!-- Right Card: Ishihara Color Perception & Clearance -->
+    <div class="station-card">
+      <div class="station-card-header">
+        <h2 class="station-card-title">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+          </svg>
+          <span>Color Perception &amp; Clearance</span>
+        </h2>
+        <span id="stationStatusPill" class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal station-pill">Within Range</span>
       </div>
-    </div>
-    <div class="bento-card-body">
-      <div class="grid-2" style="gap: var(--space-4);">
-        <div>
-          <label for="ishihara_result" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
-            Ishihara 14-Plate Color Test *
-          </label>
+      <div class="station-card-body">
+        <div style="margin-bottom: 1rem;">
+          <label for="ishihara_result" class="station-label">Ishihara 14-Plate Color Test *</label>
           <select id="ishihara_result" name="ishihara_result" class="form-control">
             <option value="Normal (14/14 Plates)" {% if result_data.get('ishihara_result')=='Normal (14/14 Plates)' %}selected{% endif %}>
               Normal (14/14 Plates Passed)
@@ -126,9 +200,7 @@
         </div>
 
         <div>
-          <label for="overall_status" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
-            Optical Station Clearance *
-          </label>
+          <label for="overall_status" class="station-label">Optical Station Clearance *</label>
           <select id="overall_status" name="overall_status" class="form-control" style="font-weight: 700;">
             <option value="Within Range" {% if result_data.get('overall_status')=='Within Range' %}selected{% endif %}>
               Within Normal Limits
@@ -143,17 +215,39 @@
   </div>
 
   <div class="sticky-exam-footer">
-    <div class="sticky-exam-footer-inner">
-      <a href="{{ url_for('station.station_queue', station_code='OPTICAL') }}" class="btn btn-secondary">
-        Cancel & Back
+    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+      <a href="{{ url_for('station.station_queue', station_code='OPTICAL') }}" class="btn btn-secondary" style="text-decoration: none;">
+        Cancel &amp; Back
       </a>
-      <button type="submit" class="btn btn-primary btn-lg" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600;">
-        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-        </svg>
-        <span>Save Optical Result & Complete Station</span>
-      </button>
+      <span class="small" style="color: var(--ihsc-muted, #64748b);">Session draft auto-save enabled</span>
     </div>
+    <button type="submit" class="btn btn-primary btn-lg" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700;">
+      <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span>Save Optical Result &amp; Complete Station</span>
+    </button>
   </div>
 </form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var sel = document.getElementById('overall_status');
+    var pill = document.getElementById('stationStatusPill');
+    function syncPill() {
+      if (!sel || !pill) return;
+      if (sel.value === 'For Medical Review') {
+        pill.className = 'badge rounded-pill px-2 py-1 fw-semibold small badge-retest station-pill';
+        pill.textContent = 'For Medical Review';
+      } else {
+        pill.className = 'badge rounded-pill px-2 py-1 fw-semibold small badge-normal station-pill';
+        pill.textContent = 'Within Range';
+      }
+    }
+    syncPill();
+    if (sel) sel.addEventListener('change', syncPill);
+  });
+</script>
 {% endblock %}

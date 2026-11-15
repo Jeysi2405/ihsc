@@ -1,390 +1,789 @@
 {% extends "base.html" %}
 
-
-
-{% block title %}Billing & Payments - International Health Screening Corporation{% endblock %}
-
-
+{% block title %}Billing &amp; Payments - International Health Screening Corporation{% endblock %}
 
 {% block breadcrumbs %}
-
 <span class="breadcrumb-item">Workstation</span>
-
 <span class="breadcrumb-separator" aria-hidden="true">/</span>
-
-<span class="breadcrumb-item breadcrumb-active" aria-current="page">Billing & Payments</span>
-
+<span class="breadcrumb-item breadcrumb-active" aria-current="page">Billing &amp; Payments</span>
 {% endblock %}
-
-
 
 {% block extra_css %}
-
 <style>
-
   .billing-kpi-grid {
-
     display: grid;
-
-    grid-template-columns: repeat(3, 1fr);
-
-    gap: 1.15rem;
-
-    margin-bottom: 1.5rem;
-
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
   }
 
-
-
-  @media (max-width: 1024px) {
-
+  @media (max-width: 1100px) {
     .billing-kpi-grid {
-
       grid-template-columns: repeat(2, 1fr);
-
     }
-
   }
-
-
 
   @media (max-width: 640px) {
-
     .billing-kpi-grid {
-
       grid-template-columns: 1fr;
-
     }
-
   }
 
+  .billing-kpi-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    padding: 1rem 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
 
+  .billing-kpi-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ihsc-muted, #64748b);
+  }
+
+  .billing-kpi-caption {
+    font-size: 0.78rem;
+    color: var(--ihsc-muted, #64748b);
+    margin-top: 0.15rem;
+  }
+
+  .billing-kpi-value {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--ihsc-text, #0f172a);
+    white-space: nowrap;
+  }
 
   .billing-search-form {
-
     display: flex;
-
     align-items: center;
-
     gap: 0.5rem;
-
     flex: 1;
-
   }
 
-</style>
+  .billing-table-scroll {
+    max-height: 66vh;
+    overflow: auto;
+  }
 
+  .queue-card .table-compact thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--ihsc-bg, #f8fafc) !important;
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.72rem !important;
+    color: var(--ihsc-muted, #64748b) !important;
+  }
+
+  .queue-card .table-compact tbody td {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.85rem !important;
+  }
+
+  .queue-card .table-compact tbody tr:hover {
+    background-color: #f1f5f9 !important;
+  }
+
+  .drawer-payer-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    background: var(--ihsc-surface, #ffffff);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .drawer-payer-option:hover {
+    border-color: var(--ihsc-blue, #0284c7);
+    background-color: #f0f9ff;
+  }
+
+  .drawer-patient-box {
+    background: var(--ihsc-bg, #f8fafc);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+  }
+
+  .drawer-net-box {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+  }
+</style>
 {% endblock %}
 
-
-
 {% block content %}
-
 <div class="workspace-layout">
-
-  <!-- 1. Sleek Workspace Header Bar (Uniform with Admin Dashboard) -->
-
+  <!-- 1. Workspace Header -->
   <div class="workspace-header">
     <div class="workspace-title-group">
-      <h1 class="workspace-title">Billing & Cashier Station</h1>
+      <h1 class="workspace-title">Billing &amp; Cashier Station</h1>
+    </div>
+    <div class="workspace-actions">
+      <a href="{{ url_for('billing.intake') }}" class="btn btn-secondary btn-sm">
+        <i data-lucide="user-plus" style="width: 15px; height: 15px;"></i>
+        <span>Patient Intake</span>
+      </a>
+      <a href="{{ url_for('billing.verified') }}" class="btn btn-secondary btn-sm">
+        <i data-lucide="badge-check" style="width: 15px; height: 15px;"></i>
+        <span>Verified Slips</span>
+      </a>
     </div>
   </div>
 
-
-
-  <!-- 2. Bento KPI Metric Strip -->
-
+  <!-- 2. KPI Metric Strip -->
   <section class="billing-kpi-grid" aria-label="Billing Metrics">
-
-    <div class="kpi-metric-card">
-
-      <div class="kpi-meta">
-
-        <span class="kpi-title">Pending</span>
-
-        <div class="kpi-sub">Patients awaiting cashier clearance</div>
-
+    <div class="billing-kpi-card">
+      <div>
+        <span class="billing-kpi-label">Pending Clearance</span>
+        <div class="billing-kpi-caption">Awaiting cashier verification</div>
       </div>
-
-      <div class="kpi-number" style="color: {% if stats.pending_count > 0 %}#d97706{% else %}var(--slate-900){% endif %};">
-
+      <div id="kpiPendingCount" class="billing-kpi-value tabular-nums" style="color: {% if stats.pending_count > 0 %}#b45309{% else %}var(--ihsc-text, #0f172a){% endif %};">
         {{ stats.pending_count }}
-
       </div>
-
     </div>
 
-
-
-    <div class="kpi-metric-card">
-
-      <div class="kpi-meta">
-
-        <span class="kpi-title">Paid</span>
-
-        <div class="kpi-sub">Invoices processed today</div>
-
+    <div class="billing-kpi-card">
+      <div>
+        <span class="billing-kpi-label">Invoices Cleared Today</span>
+        <div class="billing-kpi-caption">Processed &amp; route-unlocked</div>
       </div>
-
-      <div class="kpi-number" style="color: #059669;">
-
+      <div id="kpiPaidTodayCount" class="billing-kpi-value tabular-nums" style="color: #166534;">
         {{ stats.paid_today_count }}
-
       </div>
-
     </div>
 
-
-
-    <div class="kpi-metric-card">
-
-      <div class="kpi-meta">
-
-        <span class="kpi-title">Collected</span>
-
-        <div class="kpi-sub">Total cash & cashless intake</div>
-
+    <div class="billing-kpi-card">
+      <div>
+        <span class="billing-kpi-label">Collected Today</span>
+        <div class="billing-kpi-caption">Cash &amp; cashless intake</div>
       </div>
-
-      <div class="kpi-number" style="color: var(--primary-600); font-size: 1.65rem;">
-
-        ₱ {{ "{:,.2f}".format(stats.paid_today_total) }}
-
+      <div id="kpiPaidTodayTotal" class="billing-kpi-value tabular-nums" data-amount="{{ stats.paid_today_total or 0 }}" style="color: var(--ihsc-navy, #1e3a8a); font-size: 1.35rem;">
+        &#8369;&nbsp;{{ "{:,.2f}".format(stats.paid_today_total or 0) }}
       </div>
-
     </div>
 
-
-
+    <div class="billing-kpi-card">
+      <div>
+        <span class="billing-kpi-label">Cumulative Revenue</span>
+        <div class="billing-kpi-caption">All recorded billing</div>
+      </div>
+      <div id="kpiTotalRevenue" class="billing-kpi-value tabular-nums" data-amount="{{ stats.total_revenue or 0 }}" style="color: var(--ihsc-blue, #0284c7); font-size: 1.35rem;">
+        &#8369;&nbsp;{{ "{:,.2f}".format(stats.total_revenue or 0) }}
+      </div>
+    </div>
   </section>
 
-
-
-  <!-- 3. Main Billing Queue Table Card -->
-
-  <div class="card">
-
-    <div class="card-header">
-
-      <div class="card-header-title-group">
-
-        <h2 class="card-title">Clearance & Invoicing Queue</h2>
-
-        
-
+  <!-- 3. Clearance & Invoicing Queue Table Card -->
+  <div class="card queue-card" style="padding: 0; overflow: hidden;">
+    <div class="queue-card-header">
+      <div class="queue-title-wrap">
+        <h2 class="queue-title">Clearance &amp; Invoicing Queue</h2>
+        <span id="billingQueueCount" class="queue-count-pill tabular-nums">{{ encounters|length }} {% if encounters|length == 1 %}Record{% else %}Records{% endif %}</span>
       </div>
 
       <div class="filter-tabs">
-
         <a href="{{ url_for('billing.dashboard', q=search_q, status='all') }}" class="filter-tab-btn {% if status_filter == 'all' %}active{% endif %}">
-
-          All ({{ encounters|length }})
-
+          <span>All (<span class="tabular-nums">{{ encounters|length }}</span>)</span>
         </a>
-
         <a href="{{ url_for('billing.dashboard', q=search_q, status='pending') }}" class="filter-tab-btn {% if status_filter == 'pending' %}active{% endif %}">
-
-          Pending
-
+          <span>Pending</span>
         </a>
-
         <a href="{{ url_for('billing.dashboard', q=search_q, status='paid') }}" class="filter-tab-btn {% if status_filter == 'paid' %}active{% endif %}">
-
-          Paid
-
+          <span>Paid</span>
         </a>
-
         <a href="{{ url_for('billing.dashboard', q=search_q, status='company') }}" class="filter-tab-btn {% if status_filter == 'company' %}active{% endif %}">
-
-          Billed
-
+          <span>Billed</span>
         </a>
-
       </div>
-
     </div>
-
-
 
     <!-- Search Toolbar -->
-
-    <div class="search-toolbar" style="margin-bottom: var(--space-4);">
-
+    <div class="search-toolbar">
       <form action="{{ url_for('billing.dashboard') }}" method="GET" class="billing-search-form">
-
         <input type="hidden" name="status" value="{{ status_filter }}">
-
         <div class="input-icon-wrapper" style="flex: 1; position: relative;">
-
-          <input type="text" name="q" value="{{ search_q or '' }}" class="form-control"
-
-            placeholder="Search by Patient ID, Name, Invoice or OR..." style="padding-left: 2.35rem;" onkeyup="filterLiveQueueRows(this.value)" style="border: 1.5px solid var(--border-color) !important; outline: none !important;">
-
-          <i data-lucide="search" class="input-icon" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 19px; color: var(--slate-400); pointer-events: none;"></i>
-
+          <input type="text" name="q" id="billingSearchInput" value="{{ search_q or '' }}" class="form-control"
+            placeholder="Search by Patient ID, Name, Invoice or OR..." onkeyup="filterLiveQueueRows(this.value)">
+          <i data-lucide="search" class="input-icon" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--ihsc-muted, #64748b); pointer-events: none;"></i>
         </div>
 
-        
-
         {% if search_q %}
-
-        <a href="{{ url_for('billing.dashboard', status=status_filter) }}" class="btn btn-secondary" title="Clear Search">Reset</a>
-
+        <a href="{{ url_for('billing.dashboard', status=status_filter) }}" class="btn btn-secondary btn-sm" title="Clear Search">Reset</a>
         {% endif %}
-
       </form>
-
     </div>
-
-
 
     {% if encounters %}
-
-    <div class="table-wrapper">
-
-      <table class="table">
-
+    <div class="table-wrapper billing-table-scroll" id="queueTableWrapper">
+      <table class="table table-compact">
         <thead>
-
           <tr>
-
-            <th>Patient ID</th>
-
-            <th>Patient Full Name</th>
-
-            <th>Agency / Employer</th>
-
-            <th>Medical Package</th>
-
-            <th>Amount Due</th>
-
-            <th>Payment Status</th>
-
-            <th>Invoice / Receipt</th>
-
-            <th style="text-align: right; min-width: 130px;">Action</th>
-
+            <th class="py-2 px-3">Patient ID</th>
+            <th class="py-2 px-3">Patient Full Name</th>
+            <th class="py-2 px-3">Agency / Employer</th>
+            <th class="py-2 px-3">Medical Package</th>
+            <th class="py-2 px-3">Amount Due</th>
+            <th class="py-2 px-3">Payment Status</th>
+            <th class="py-2 px-3">Invoice / Receipt</th>
+            <th class="py-2 px-3" style="text-align: right; min-width: 180px;">Action</th>
           </tr>
-
         </thead>
-
-        <tbody>
-
+        <tbody id="queueTableBody">
           {% for e in encounters %}
-
-          <tr>
-
-            <td>
-
-              <code class="font-mono code-chip" style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none; white-space: nowrap;">
-
+          {% set effective_paid = e.amount_paid if e.amount_paid is not none else 0.0 %}
+          {% set effective_discount = ((e.package_price or 0.0) - e.amount_paid) if (e.amount_paid is not none and (e.package_price or 0.0) >= e.amount_paid) else 0.0 %}
+          <tr data-encounter-id="{{ e.encounter_id }}"
+              data-patient-number="{{ e.patient_number }}"
+              data-patient-name="{{ e.last_name }}, {{ e.first_name }} {{ e.middle_name or '' }}"
+              data-agency-name="{{ e.agency_name or 'Direct Walk-In' }}"
+              data-package-name="{{ e.package_name or 'Standard Medical Package' }}"
+              data-package-price="{{ '%.2f'|format(e.package_price or 0) }}"
+              data-payer-type="{{ e.payer_type or 'Patient' }}"
+              data-payment-method="{{ e.payment_method or 'Cash' }}"
+              data-discount="{{ '%.2f'|format(effective_discount) }}"
+              data-payment-status="{{ e.payment_status or 'Pending' }}"
+              data-had-payment="{{ '1' if e.invoice_number else '0' }}"
+              data-amount-paid="{{ '%.2f'|format(effective_paid) }}"
+              data-invoice-url="{{ url_for('billing.process_payment', encounter_id=e.encounter_id) }}"
+              data-receipt-url="{{ url_for('billing.receipt', encounter_id=e.encounter_id) }}">
+            <td class="py-2 px-3">
+              <code class="font-mono tabular-nums fw-bold" style="color: var(--ihsc-navy, #1e3a8a); background: transparent; padding: 0; border: none; white-space: nowrap;">
                 {{ e.patient_number }}
-
               </code>
-
             </td>
-
-            <td>
-
-              <div style="font-weight: 700; color: var(--slate-900);">{{ e.last_name }}, {{ e.first_name }} {{ e.middle_name or '' }}</div>
-
-              
-
+            <td class="py-2 px-3">
+              <div class="fw-semibold" style="color: var(--ihsc-text, #0f172a);">{{ e.last_name }}, {{ e.first_name }} {{ e.middle_name or '' }}</div>
+              {% if e.registered_at %}
+              <div class="small tabular-nums" style="color: var(--ihsc-muted, #64748b); font-size: 0.74rem;">{{ e.registered_at }}</div>
+              {% endif %}
             </td>
-
-            <td>
-
-              <span style="font-weight: 600; color: var(--slate-700);">{{ e.agency_name or 'Walk-in' }}</span>
-
+            <td class="py-2 px-3">
+              <span class="fw-semibold" style="color: var(--ihsc-text, #0f172a);">{{ e.agency_name or 'Direct Walk-In' }}</span>
             </td>
-
-            <td>
-
-              <span class="package-tag">{{ e.package_name or 'Standard PEME' }}</span>
-
+            <td class="py-2 px-3">
+              <span class="package-tag">{{ e.package_name or 'Standard Medical Package' }}</span>
             </td>
-
-            <td>
-
-              <strong class="font-mono code-chip" style="font-size: 0.95rem; color: var(--slate-900);">₱&nbsp;{{ "{:,.2f}".format(e.package_price or 0) }}</strong>
-
+            <td class="py-2 px-3 billing-amount-cell">
+              <strong class="font-mono tabular-nums" style="color: var(--ihsc-text, #0f172a);">&#8369;&nbsp;{{ "{:,.2f}".format(e.package_price or 0) }}</strong>
+              {% if e.amount_paid is not none and e.payment_status in ['Paid', 'Cleared', 'Billed to Company'] and e.amount_paid != (e.package_price or 0) %}
+              <div class="small tabular-nums" style="color: var(--ihsc-muted, #64748b); font-size: 0.74rem;">
+                Net: &#8369;&nbsp;{{ "{:,.2f}".format(e.amount_paid) }}
+              </div>
+              {% endif %}
             </td>
-
-            <td>
-
+            <td class="py-2 px-3 billing-status-cell">
               {% if e.payment_status in ['Paid', 'Cleared'] %}
-
-              <span style="color: #16a34a; font-weight: 600; font-size: 0.875rem;">Paid (Self-Pay)</span>
-
+              <span class="billing-status-pill badge badge-paid rounded-pill px-2 py-1 fw-semibold small">Paid (Self-Pay)</span>
               {% elif e.payment_status == 'Billed to Company' %}
-
-              <span style="color: #2563eb; font-weight: 600; font-size: 0.875rem;">Billed to Company</span>
-
+              <span class="billing-status-pill badge badge-cleared rounded-pill px-2 py-1 fw-semibold small">Billed to Company</span>
               {% else %}
-
-              <span class="status-unpaid" style="color: #d97706; font-weight: 600; font-size: 0.875rem;">Unpaid</span>
-
+              <span class="billing-status-pill badge badge-pending-payment rounded-pill px-2 py-1 fw-semibold small">Pending Payment</span>
               {% endif %}
-
             </td>
-
-            <td>
-
+            <td class="py-2 px-3 billing-doc-cell">
               {% if e.invoice_number %}
-
-              <div><small class="font-mono code-chip" style="color: var(--slate-600); font-weight: 600;">{{ e.invoice_number }}</small></div>
-
-              <div><small class="font-mono code-chip" style="color: var(--primary-600); font-weight: 700;">{{ e.official_receipt_number or '' }}</small></div>
-
+              <div class="font-mono tabular-nums small fw-semibold" style="color: var(--ihsc-text, #0f172a);">{{ e.invoice_number }}</div>
+              <div class="font-mono tabular-nums small fw-bold" style="color: var(--ihsc-blue, #0284c7);">{{ e.official_receipt_number or '' }}</div>
               {% else %}
-
-              <span style="color: var(--slate-400); font-size: 0.8rem;">Pending Issue</span>
-
+              <span class="small" style="color: var(--ihsc-muted, #64748b);">Pending Issue</span>
               {% endif %}
-
             </td>
-
-            <td style="text-align: right;">
-
-              {% if e.payment_status in ['Paid', 'Cleared'] %}
-
-              <a href="{{ url_for('billing.receipt', encounter_id=e.encounter_id) }}" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;"><i data-lucide="receipt-text" style="font-size: 16px;"></i><span>Receipt</span></a>
-
-              {% else %}
-
-              <a href="{{ url_for('billing.process_payment', encounter_id=e.encounter_id) }}" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;"><i data-lucide="banknote" style="font-size: 16px;"></i><span>Collect</span></a>
-
-              {% endif %}
-
+            <td class="py-2 px-3 billing-action-cell" style="text-align: right;">
+              <div class="d-inline-flex align-items-center justify-content-end gap-2 flex-wrap">
+                {% if e.payment_status in ['Paid', 'Cleared'] %}
+                <a href="{{ url_for('billing.receipt', encounter_id=e.encounter_id) }}" class="btn btn-primary btn-sm">
+                  <i data-lucide="receipt-text" style="width: 15px; height: 15px;"></i>
+                  <span>Receipt</span>
+                </a>
+                <a href="{{ url_for('billing.process_payment', encounter_id=e.encounter_id) }}" class="btn btn-secondary btn-sm" title="View or Edit Invoice">
+                  <span>Invoice</span>
+                </a>
+                {% elif e.payment_status == 'Billed to Company' %}
+                <a href="{{ url_for('billing.receipt', encounter_id=e.encounter_id) }}" class="btn btn-secondary btn-sm">
+                  <i data-lucide="receipt-text" style="width: 15px; height: 15px;"></i>
+                  <span>Receipt</span>
+                </a>
+                <button type="button" class="btn btn-primary btn-sm billing-verify-trigger" onclick="openBillingVerifyDrawer(this)">
+                  <i data-lucide="check-circle" style="width: 15px; height: 15px;"></i>
+                  <span>Verify / Edit</span>
+                </button>
+                <a href="{{ url_for('billing.process_payment', encounter_id=e.encounter_id) }}" class="btn btn-secondary btn-sm" title="Open Full Invoice Page">
+                  <span>Invoice</span>
+                </a>
+                {% else %}
+                <button type="button" class="btn btn-primary btn-sm billing-verify-trigger" onclick="openBillingVerifyDrawer(this)">
+                  <i data-lucide="banknote" style="width: 15px; height: 15px;"></i>
+                  <span>Verify &amp; Collect</span>
+                </button>
+                <a href="{{ url_for('billing.process_payment', encounter_id=e.encounter_id) }}" class="btn btn-secondary btn-sm" title="Open Full Invoice Page">
+                  <span>Invoice</span>
+                </a>
+                {% endif %}
+              </div>
             </td>
-
           </tr>
-
           {% endfor %}
-
         </tbody>
-
       </table>
-
     </div>
-
     {% else %}
-
-    <div style="text-align: center; padding: 3rem 1.5rem; background: var(--slate-50); border-radius: var(--radius-xl); border: 1px dashed var(--border-color);">
-
-      <i data-lucide="receipt-text" style="font-size: 44px; color: var(--primary-600); margin: 0 auto 0.75rem auto; display: block;"></i>
-
-      <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--slate-700); margin-bottom: 0.35rem;">No Billing Records Found</h3>
-
-      <p style="font-size: 0.85rem; color: var(--slate-500); margin: 0;">No patients currently match the active filter or search query.</p>
-
+    <div id="queueEmptyState" class="queue-empty-box">
+      <div class="queue-empty-icon-wrap">
+        <i data-lucide="receipt-text" style="width: 28px; height: 28px; color: var(--ihsc-blue, #0284c7);"></i>
+      </div>
+      <h3 class="queue-empty-title">No Billing Records Found</h3>
+      <p class="queue-empty-desc">No patients currently match the active filter or search query.</p>
     </div>
-
     {% endif %}
-
   </div>
-
 </div>
 
+<!-- Bootstrap 5 Offcanvas Slide-Over Drawer for Cashier Payment & Route Verification -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="billingVerifyOffcanvas" aria-labelledby="billingVerifyOffcanvasLabel">
+  <div class="offcanvas-header" style="border-bottom: 1px solid var(--border-color, #e2e8f0);">
+    <div>
+      <h5 class="offcanvas-title fw-bold mb-0" id="billingVerifyOffcanvasLabel" style="color: var(--ihsc-navy, #1e3a8a);">
+        Verify Payment &amp; Unlock Route
+      </h5>
+      <div class="small" style="color: var(--ihsc-muted, #64748b);">Confirm corporate guarantee or settle cashier counter payment</div>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" onclick="closeBillingVerifyDrawer()"></button>
+  </div>
+
+  <div class="offcanvas-body">
+    <div class="drawer-patient-box mb-3">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <div>
+          <span class="small fw-bold" style="color: var(--ihsc-muted, #64748b); text-transform: uppercase; font-size: 0.7rem;">Patient</span>
+          <div id="drawerPatientName" class="fw-bold" style="color: var(--ihsc-text, #0f172a);">-</div>
+        </div>
+        <code id="drawerPatientNumber" class="font-mono tabular-nums fw-bold" style="color: var(--ihsc-navy, #1e3a8a); background: transparent; padding: 0; border: none;">-</code>
+      </div>
+      <div class="row g-2 small">
+        <div class="col-6">
+          <span style="color: var(--ihsc-muted, #64748b); display: block;">Agency / Employer</span>
+          <strong id="drawerAgencyName" style="color: var(--ihsc-text, #0f172a);">-</strong>
+        </div>
+        <div class="col-6">
+          <span style="color: var(--ihsc-muted, #64748b); display: block;">Package (<span id="drawerPackagePrice" class="tabular-nums">-</span>)</span>
+          <strong id="drawerPackageName" style="color: var(--ihsc-text, #0f172a);">-</strong>
+        </div>
+      </div>
+    </div>
+
+    <form id="billingOffcanvasForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" id="drawerEncounterId" name="encounter_id" value="">
+
+      <div class="mb-3">
+        <label class="form-label fw-bold small" style="text-transform: uppercase; letter-spacing: 0.03em; color: var(--ihsc-text, #0f172a);">
+          Payer Coverage *
+        </label>
+        <div class="d-flex flex-column gap-2">
+          <label class="drawer-payer-option">
+            <input type="radio" name="payer_type" id="drawerPayerPatient" value="Patient" checked onchange="syncDrawerPayer('Patient')" style="margin-top: 0.2rem;">
+            <div>
+              <strong style="display: block; font-size: 0.88rem; color: var(--ihsc-text, #0f172a);">Patient Self-Pay</strong>
+              <span class="small" style="color: var(--ihsc-muted, #64748b);">Patient pays at counter &amp; receives Official Receipt.</span>
+            </div>
+          </label>
+          <label class="drawer-payer-option">
+            <input type="radio" name="payer_type" id="drawerPayerCompany" value="Company" onchange="syncDrawerPayer('Company')" style="margin-top: 0.2rem;">
+            <div>
+              <strong style="display: block; font-size: 0.88rem; color: var(--ihsc-navy, #1e3a8a);">Company Guarantee</strong>
+              <span class="small" style="color: var(--ihsc-muted, #64748b);">Billed to referring company account; unlocks station routes immediately.</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="drawerPaymentMethod" class="form-label fw-semibold">Payment Method *</label>
+        <select id="drawerPaymentMethod" name="payment_method" class="form-control form-select" required>
+          <option value="Cash">Cash</option>
+          <option value="GCash / Maya">GCash / Maya (E-Wallet)</option>
+          <option value="Credit/Debit Card">Credit / Debit Card</option>
+          <option value="Agency Billing">Agency Corporate Billing</option>
+          <option value="Bank Transfer">Bank Wire / Online Transfer</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label for="drawerDiscount" class="form-label fw-semibold">Authorized Discount (&#8369;)</label>
+        <input type="number" step="0.01" min="0" id="drawerDiscount" name="discount" class="form-control tabular-nums" value="0.00" oninput="updateDrawerNetTotal()">
+        <div id="drawerDiscountError" class="small mt-1" style="display: none; color: #dc2626; font-weight: 600;">
+          Discount cannot exceed package price.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="drawerRemarks" class="form-label fw-semibold">Remarks / LOA Reference</label>
+        <input type="text" id="drawerRemarks" name="remarks" class="form-control" placeholder="e.g. Counter 1 cash / Corporate LOA #...">
+      </div>
+
+      <div class="drawer-net-box d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <div class="small fw-bold" style="text-transform: uppercase; color: var(--ihsc-navy, #1e3a8a);">Net Total Due</div>
+          <div id="drawerPayerHint" class="small" style="color: #0369a1;">Unlocks clinical station queue</div>
+        </div>
+        <div id="drawerNetAmount" class="font-mono tabular-nums fw-bold" style="font-size: 1.4rem; color: var(--ihsc-navy, #1e3a8a);">
+          &#8369;&nbsp;0.00
+        </div>
+      </div>
+
+      <div class="d-flex flex-column gap-2">
+        <button type="submit" id="billingOffcanvasSubmitBtn" class="btn btn-primary w-100 fw-semibold">
+          Confirm &amp; Unlock Route
+        </button>
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <a id="billingOffcanvasFullPageLink" href="#" class="btn btn-secondary btn-sm flex-grow-1">
+            Open Full Invoice Page
+          </a>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="offcanvas" onclick="closeBillingVerifyDrawer()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}
 
+{% block extra_js %}
+<script>
+  let activeDrawerRow = null;
+  let activeDrawerBasePrice = 0;
+
+  function escapeBillingHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function formatPhpCurrency(val) {
+    const num = Number(val) || 0;
+    return '₱ ' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function showBillingVerifyDrawer() {
+    const el = document.getElementById('billingVerifyOffcanvas');
+    if (!el) return;
+    if (window.bootstrap && window.bootstrap.Offcanvas) {
+      try {
+        const inst = typeof window.bootstrap.Offcanvas.getOrCreateInstance === 'function'
+          ? window.bootstrap.Offcanvas.getOrCreateInstance(el)
+          : (typeof window.bootstrap.Offcanvas.getInstance === 'function' && window.bootstrap.Offcanvas.getInstance(el)) || new window.bootstrap.Offcanvas(el);
+        if (inst && typeof inst.show === 'function') {
+          inst.show();
+          return;
+        }
+      } catch (_) {}
+    }
+    el.classList.add('show');
+    el.style.visibility = 'visible';
+    el.setAttribute('aria-modal', 'true');
+    el.removeAttribute('aria-hidden');
+  }
+
+  function closeBillingVerifyDrawer() {
+    const el = document.getElementById('billingVerifyOffcanvas');
+    if (!el) return;
+    if (window.bootstrap && window.bootstrap.Offcanvas) {
+      try {
+        const inst = typeof window.bootstrap.Offcanvas.getOrCreateInstance === 'function'
+          ? window.bootstrap.Offcanvas.getOrCreateInstance(el)
+          : (typeof window.bootstrap.Offcanvas.getInstance === 'function' && window.bootstrap.Offcanvas.getInstance(el));
+        if (inst && typeof inst.hide === 'function') {
+          inst.hide();
+          return;
+        }
+      } catch (_) {}
+    }
+    el.classList.remove('show');
+    el.setAttribute('aria-hidden', 'true');
+    el.removeAttribute('aria-modal');
+    document.querySelectorAll('.offcanvas-backdrop').forEach(b => b.remove());
+  }
+
+  function syncDrawerPayer(type) {
+    const methodSelect = document.getElementById('drawerPaymentMethod');
+    const hint = document.getElementById('drawerPayerHint');
+    const submitBtn = document.getElementById('billingOffcanvasSubmitBtn');
+    if (type === 'Company') {
+      methodSelect.value = 'Agency Billing';
+      if (hint) hint.textContent = 'Billed to corporate account (Statement of Account)';
+      if (submitBtn) submitBtn.textContent = 'Confirm Company Guarantee & Unlock Route';
+    } else {
+      if (methodSelect.value === 'Agency Billing') {
+        methodSelect.value = 'Cash';
+      }
+      if (hint) hint.textContent = 'Settle payment & issue Official Receipt';
+      if (submitBtn) submitBtn.textContent = 'Confirm Payment & Issue Receipt';
+    }
+  }
+
+  function updateDrawerNetTotal() {
+    const discountInput = document.getElementById('drawerDiscount');
+    const netEl = document.getElementById('drawerNetAmount');
+    const errEl = document.getElementById('drawerDiscountError');
+    let discount = parseFloat(discountInput.value);
+    if (!Number.isFinite(discount) || discount < 0) discount = 0;
+
+    if (discount > activeDrawerBasePrice) {
+      discountInput.style.borderColor = '#dc2626';
+      if (errEl) errEl.style.display = 'block';
+    } else {
+      discountInput.style.borderColor = '';
+      if (errEl) errEl.style.display = 'none';
+    }
+
+    const net = Math.max(0, activeDrawerBasePrice - discount);
+    if (netEl) netEl.textContent = formatPhpCurrency(net);
+  }
+
+  function openBillingVerifyDrawer(triggerBtn) {
+    const row = triggerBtn.closest('tr[data-encounter-id]');
+    if (!row) return;
+    activeDrawerRow = row;
+
+    const encId = row.dataset.encounterId || '';
+    const patientNo = row.dataset.patientNumber || '';
+    const patientName = row.dataset.patientName || '';
+    const agencyName = row.dataset.agencyName || 'Direct Walk-In';
+    const packageName = row.dataset.packageName || 'Standard Medical Package';
+    activeDrawerBasePrice = parseFloat(row.dataset.packagePrice || '0') || 0;
+    const payerType = row.dataset.payerType === 'Company' ? 'Company' : 'Patient';
+    const payMethod = row.dataset.paymentMethod || (payerType === 'Company' ? 'Agency Billing' : 'Cash');
+    const discount = parseFloat(row.dataset.discount || '0') || 0;
+    const invoiceUrl = row.dataset.invoiceUrl || `/billing/invoice/${encId}`;
+
+    document.getElementById('drawerEncounterId').value = encId;
+    document.getElementById('drawerPatientName').textContent = patientName;
+    document.getElementById('drawerPatientNumber').textContent = patientNo;
+    document.getElementById('drawerAgencyName').textContent = agencyName;
+    document.getElementById('drawerPackageName').textContent = packageName;
+    document.getElementById('drawerPackagePrice').textContent = formatPhpCurrency(activeDrawerBasePrice);
+    document.getElementById('billingOffcanvasFullPageLink').href = invoiceUrl;
+
+    document.getElementById('drawerPayerPatient').checked = (payerType !== 'Company');
+    document.getElementById('drawerPayerCompany').checked = (payerType === 'Company');
+
+    const methodSelect = document.getElementById('drawerPaymentMethod');
+    if (payMethod === 'Company Account') {
+      methodSelect.value = 'Agency Billing';
+    } else {
+      methodSelect.value = payMethod;
+    }
+
+    document.getElementById('drawerDiscount').value = discount.toFixed(2);
+    document.getElementById('drawerRemarks').value = row.dataset.remarks || '';
+
+    syncDrawerPayer(payerType);
+    updateDrawerNetTotal();
+    showBillingVerifyDrawer();
+  }
+
+  function getBillingCsrfToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta && meta.getAttribute('content')) return meta.getAttribute('content');
+    const hidden = document.querySelector('#billingOffcanvasForm input[name="csrf_token"]');
+    return hidden ? hidden.value : '';
+  }
+
+  function updateKpiCountersInPlace(wasPending, hadPayment, prevAmountPaid, newAmountPaid) {
+    const pendingEl = document.getElementById('kpiPendingCount');
+    if (pendingEl && wasPending) {
+      const curr = parseInt(pendingEl.textContent.trim(), 10) || 0;
+      const next = Math.max(0, curr - 1);
+      pendingEl.textContent = String(next);
+      pendingEl.style.color = next > 0 ? '#b45309' : 'var(--ihsc-text, #0f172a)';
+    }
+
+    const paidCountEl = document.getElementById('kpiPaidTodayCount');
+    if (paidCountEl && !hadPayment) {
+      const curr = parseInt(paidCountEl.textContent.trim(), 10) || 0;
+      paidCountEl.textContent = String(curr + 1);
+    }
+
+    const delta = (Number(newAmountPaid) || 0) - (Number(prevAmountPaid) || 0);
+    ['kpiPaidTodayTotal', 'kpiTotalRevenue'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const base = parseFloat(el.dataset.amount || '0') || 0;
+      const updated = Math.max(0, base + delta);
+      el.dataset.amount = updated.toFixed(2);
+      el.textContent = formatPhpCurrency(updated);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('billingOffcanvasForm');
+    if (!form) return;
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!activeDrawerRow) return;
+
+      const encId = document.getElementById('drawerEncounterId').value;
+      const payerType = document.getElementById('drawerPayerCompany').checked ? 'Company' : 'Patient';
+      const paymentMethod = document.getElementById('drawerPaymentMethod').value;
+      const discountVal = parseFloat(document.getElementById('drawerDiscount').value) || 0;
+      const remarksVal = document.getElementById('drawerRemarks').value || '';
+
+      if (discountVal < 0 || discountVal > activeDrawerBasePrice) {
+        updateDrawerNetTotal();
+        if (window.flashManager && typeof window.flashManager.showToast === 'function') {
+          window.flashManager.showToast('Discount cannot exceed package price.', 'danger', 3500);
+        }
+        return;
+      }
+
+      const submitBtn = document.getElementById('billingOffcanvasSubmitBtn');
+      const prevBtnText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Processing...';
+
+      const csrfToken = getBillingCsrfToken();
+      const postUrl = activeDrawerRow.dataset.invoiceUrl || `/billing/invoice/${encodeURIComponent(encId)}`;
+      const receiptUrl = activeDrawerRow.dataset.receiptUrl || `/billing/receipt/${encodeURIComponent(encId)}`;
+
+      const body = new URLSearchParams();
+      body.set('csrf_token', csrfToken);
+      body.set('payer_type', payerType);
+      body.set('payment_method', paymentMethod);
+      body.set('discount', discountVal.toFixed(2));
+      body.set('remarks', remarksVal);
+
+      try {
+        const res = await fetch(postUrl, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': csrfToken,
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+          },
+          body: body.toString(),
+          credentials: 'same-origin'
+        });
+
+        const html = await res.text();
+        if (!res.ok || !res.url.includes('/billing/receipt/')) {
+          throw new Error('Validation or server error during payment processing.');
+        }
+
+        const parsedDoc = new DOMParser().parseFromString(html, 'text/html');
+        const invEl = parsedDoc.getElementById('receiptInvoiceNumber');
+        const orEl = parsedDoc.getElementById('receiptOfficialNumber');
+        const amtEl = parsedDoc.getElementById('receiptAmountPaid');
+
+        const invoiceNo = (invEl && (invEl.dataset.invoiceNumber || invEl.textContent.trim())) || '';
+        const orNo = (orEl && (orEl.dataset.orNumber || orEl.textContent.trim())) || '';
+        const parsedAmt = amtEl ? parseFloat(amtEl.dataset.amountPaid || '') : NaN;
+        const newAmountPaid = Number.isFinite(parsedAmt)
+          ? parsedAmt
+          : Math.max(0, activeDrawerBasePrice - discountVal);
+
+        const prevStatus = activeDrawerRow.dataset.paymentStatus || 'Pending';
+        const wasPending = !['Paid', 'Cleared', 'Billed to Company'].includes(prevStatus);
+        const hadPayment = activeDrawerRow.dataset.hadPayment === '1';
+        const prevAmountPaid = parseFloat(activeDrawerRow.dataset.amountPaid || '0') || 0;
+
+        // 1. Update status pill in-place
+        const statusCell = activeDrawerRow.querySelector('.billing-status-cell');
+        if (statusCell) {
+          if (payerType === 'Company') {
+            statusCell.innerHTML = `<span class="billing-status-pill badge badge-cleared rounded-pill px-2 py-1 fw-semibold small">Billed to Company</span>`;
+          } else {
+            statusCell.innerHTML = `<span class="billing-status-pill badge badge-paid rounded-pill px-2 py-1 fw-semibold small">Paid (Self-Pay)</span>`;
+          }
+        }
+
+        // 2. Update Invoice / OR cell in-place
+        const docCell = activeDrawerRow.querySelector('.billing-doc-cell');
+        if (docCell) {
+          docCell.innerHTML = `
+            <div class="font-mono tabular-nums small fw-semibold" style="color: var(--ihsc-text, #0f172a);">${escapeBillingHtml(invoiceNo || 'Issued')}</div>
+            <div class="font-mono tabular-nums small fw-bold" style="color: var(--ihsc-blue, #0284c7);">${escapeBillingHtml(orNo)}</div>
+          `;
+        }
+
+        // 3. Update Amount cell if discounted
+        const amtCell = activeDrawerRow.querySelector('.billing-amount-cell');
+        if (amtCell) {
+          let amtHtml = `<strong class="font-mono tabular-nums" style="color: var(--ihsc-text, #0f172a);">${formatPhpCurrency(activeDrawerBasePrice)}</strong>`;
+          if (newAmountPaid !== activeDrawerBasePrice) {
+            amtHtml += `<div class="small tabular-nums" style="color: var(--ihsc-muted, #64748b); font-size: 0.74rem;">Net: ${formatPhpCurrency(newAmountPaid)}</div>`;
+          }
+          amtCell.innerHTML = amtHtml;
+        }
+
+        // 4. Update Action buttons in-place
+        const actionCell = activeDrawerRow.querySelector('.billing-action-cell');
+        if (actionCell) {
+          if (payerType === 'Company') {
+            actionCell.innerHTML = `
+              <div class="d-inline-flex align-items-center justify-content-end gap-2 flex-wrap">
+                <a href="${escapeBillingHtml(receiptUrl)}" class="btn btn-secondary btn-sm"><span>Receipt</span></a>
+                <button type="button" class="btn btn-primary btn-sm billing-verify-trigger" onclick="openBillingVerifyDrawer(this)"><span>Verify / Edit</span></button>
+                <a href="${escapeBillingHtml(postUrl)}" class="btn btn-secondary btn-sm" title="Open Full Invoice Page"><span>Invoice</span></a>
+              </div>
+            `;
+          } else {
+            actionCell.innerHTML = `
+              <div class="d-inline-flex align-items-center justify-content-end gap-2 flex-wrap">
+                <a href="${escapeBillingHtml(receiptUrl)}" class="btn btn-primary btn-sm"><span>Receipt</span></a>
+                <a href="${escapeBillingHtml(postUrl)}" class="btn btn-secondary btn-sm" title="View or Edit Invoice"><span>Invoice</span></a>
+              </div>
+            `;
+          }
+        }
+
+        // 5. Sync row dataset & KPI counters
+        activeDrawerRow.dataset.payerType = payerType;
+        activeDrawerRow.dataset.paymentMethod = payerType === 'Company' ? 'Company Account' : paymentMethod;
+        activeDrawerRow.dataset.discount = discountVal.toFixed(2);
+        activeDrawerRow.dataset.remarks = remarksVal;
+        activeDrawerRow.dataset.paymentStatus = payerType === 'Company' ? 'Billed to Company' : 'Paid';
+        activeDrawerRow.dataset.hadPayment = '1';
+        activeDrawerRow.dataset.amountPaid = newAmountPaid.toFixed(2);
+
+        updateKpiCountersInPlace(wasPending, hadPayment, prevAmountPaid, newAmountPaid);
+        closeBillingVerifyDrawer();
+
+        if (window.flashManager && typeof window.flashManager.showToast === 'function') {
+          const patientNum = activeDrawerRow.dataset.patientNumber || '';
+          const msg = payerType === 'Company'
+            ? `Company guarantee verified for ${patientNum} (${invoiceNo}). Examination route unlocked.`
+            : `Payment ${formatPhpCurrency(newAmountPaid)} recorded for ${patientNum} (${orNo}). Route unlocked.`;
+          window.flashManager.showToast(msg, 'success', 4000);
+        }
+      } catch (err) {
+        if (window.flashManager && typeof window.flashManager.showToast === 'function') {
+          window.flashManager.showToast('Could not complete billing verification. Please check your entries or use the full invoice page.', 'danger', 4500);
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevBtnText;
+      }
+    });
+  });
+</script>
+{% endblock %}

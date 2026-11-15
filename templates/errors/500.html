@@ -27,69 +27,64 @@
   .flat-error-box {
     width: 100%;
     max-width: 480px;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
+    background-color: var(--ihsc-surface);
+    border: 1px solid var(--ihsc-border);
+    border-radius: 8px;
     padding: clamp(1.5rem, 5vw, 2.25rem) clamp(1rem, 4vw, 2rem);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
   }
 
   .flat-error-code {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: #b91c1c;
-    background-color: #fef2f2;
-    border: 1px solid #fee2e2;
-    padding: 0.2rem 0.55rem;
-    border-radius: var(--radius-xs);
-    display: inline-block;
     margin-bottom: 0.85rem;
   }
 
   .flat-error-title {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     font-weight: 700;
-    color: var(--slate-900);
+    color: var(--ihsc-text);
     letter-spacing: -0.02em;
     margin-bottom: 0.4rem;
   }
 
   .flat-error-desc {
     font-size: 0.84rem;
-    color: var(--slate-500);
+    color: var(--ihsc-muted);
     line-height: 1.55;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.35rem;
   }
 
   .flat-error-meta {
-    border-top: 1px solid var(--border-color);
-    border-bottom: 1px solid var(--border-color);
+    border-top: 1px solid var(--ihsc-border);
+    border-bottom: 1px solid var(--ihsc-border);
     padding: 0.75rem 0;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.35rem;
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    font-size: 0.74rem;
+    font-size: 0.78rem;
   }
 
   .meta-line {
     display: flex;
     justify-content: space-between;
+    gap: 0.75rem;
   }
 
   .meta-key {
-    color: var(--slate-500);
+    color: var(--ihsc-muted);
   }
 
   .meta-val {
-    font-family: var(--font-mono);
-    color: var(--slate-900);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--ihsc-text);
+    text-align: right;
   }
 
   .flat-error-actions {
     display: flex;
     gap: 0.5rem;
+    flex-wrap: wrap;
   }
 </style>
 {% endblock %}
@@ -97,7 +92,7 @@
 {% macro render_500_flat() %}
 <div class="flat-error-wrap">
   <div class="flat-error-box">
-    <span class="flat-error-code">HTTP 500 &bull; INTERNAL SERVER ERROR</span>
+    <span class="flat-error-code badge-danger rounded-pill px-2 py-1 fw-semibold small tabular-nums">HTTP 500 &bull; INTERNAL SERVER ERROR</span>
     <h1 class="flat-error-title">Unexpected Server Exception</h1>
     <p class="flat-error-desc">
       An unexpected error occurred while processing this clinical operation. The incident has been safely logged without exposing sensitive medical data.
@@ -106,7 +101,7 @@
     <div class="flat-error-meta">
       <div class="meta-line">
         <span class="meta-key">Request URI</span>
-        <span class="meta-val">{{ request.path }}</span>
+        <span class="meta-val tabular-nums">{{ request.path }}</span>
       </div>
       <div class="meta-line">
         <span class="meta-key">Audit Security</span>

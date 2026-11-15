@@ -1,341 +1,241 @@
 {% extends "base.html" %}
+{% block title %}System Audit Logs - IHSC Clinic{% endblock %}
 
-{% block title %}System Logs - International Health Screening Corporation{% endblock %}
+{% block breadcrumbs %}
+<span class="crumb-sep">/</span>
+<a href="{{ url_for('admin.index') }}" class="crumb-link">Admin Management</a>
+<span class="crumb-sep">/</span>
+<span class="crumb-current">Audit Logs</span>
+{% endblock %}
 
 {% block extra_css %}
 <style>
-  /* Interactive Listing Panel matching Patient Today */
-  .patient-listing-panel {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    box-shadow: var(--shadow-sm);
+  .h4 {
+    font-size: 1.35rem;
+    line-height: 1.25;
   }
 
-  .listing-header {
-    padding: 1.25rem 1.5rem;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .audit-panel-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .audit-toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    background-color: transparent;
-  }
-
-  [data-theme="dark"] .listing-header {
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  .listing-title-group {
-    display: flex;
-    align-items: center;
-    gap: 0.95rem;
-  }
-
-  .listing-title-row {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-  }
-
-  .listing-title {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--slate-900);
-    letter-spacing: -0.01em;
-    margin: 0;
-  }
-
-  [data-theme="dark"] .listing-title {
-    color: #f1f5f9;
-  }
-
-  .listing-count-badge {
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 0 !important;
-    border-radius: 0 !important;
-    background-color: transparent !important;
-    background: transparent !important;
-    color: var(--slate-500) !important;
-    border: none !important;
-    box-shadow: none !important;
-    font-family: var(--font-mono);
-  }
-
-  .listing-sub {
-    font-size: 0.82rem;
-    color: var(--slate-500);
-    margin-top: 0.15rem;
-    margin-bottom: 0;
-  }
-
-  .listing-controls {
-    display: flex;
-    align-items: center;
     gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    background: var(--ihsc-surface, #ffffff);
+    border-bottom: 1px solid #e2e8f0;
   }
 
-  .flat-search-input {
-    padding: 0.55rem 0.95rem;
-    font-size: 0.84rem;
-    border: 1.5px solid var(--border-color) !important;
-    border-radius: 8px !important;
-    background-color: var(--color-primary-light);
-    box-shadow: var(--glass-inner-shadow);
-    color: var(--color-text);
-    width: 280px;
-    transition: background-color var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+  .audit-search-wrap {
+    position: relative;
+    flex: 1 1 280px;
+    max-width: 460px;
   }
 
-  .flat-search-input:focus {
+  .audit-search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ihsc-muted, #64748b);
+    pointer-events: none;
+    display: inline-flex;
+  }
+
+  .audit-search-input {
+    width: 100%;
+    padding: 0.45rem 0.75rem 0.45rem 2.25rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    background: var(--ihsc-bg, #f8fafc);
+    color: var(--ihsc-text, #0f172a);
+  }
+
+  .audit-search-input:focus {
     outline: none;
-    background-color: var(--bg-surface);
-    border-color: var(--primary-600) !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
+    background: #ffffff;
+    border-color: var(--ihsc-blue, #0284c7);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
   }
 
-  [data-theme="dark"] .flat-search-input {
-    background-color: var(--slate-900);
-    color: var(--slate-100);
-    border-color: var(--border-color) !important;
-  }
-
-  [data-theme="dark"] .flat-search-input:focus {
-    border-color: var(--primary-600) !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28) !important;
-  }
-
-  .patient-table-wrap {
-    max-height: 620px;
-    overflow-y: auto;
+  .audit-table-scroll {
     overflow-x: auto;
-    max-width: 100%;
+    max-height: calc(100vh - 250px);
+    overflow-y: auto;
   }
 
-  .clean-table {
+  .table-audit-compact {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.88rem;
+    margin-bottom: 0;
+    font-size: 0.8125rem;
   }
 
-  .clean-table thead th {
+  .table-audit-compact thead th {
     position: sticky;
     top: 0;
-    background-color: var(--slate-50);
-    color: var(--slate-500);
-    font-size: 0.74rem;
+    z-index: 5;
+    background: #f8fafc;
+    color: var(--ihsc-muted, #64748b);
+    font-size: 0.7rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    padding: 0.85rem 1.25rem;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-    z-index: 10;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
   }
 
-  .clean-table tbody tr {
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-    transition: background-color 0.1s ease;
-  }
-
-  .clean-table tbody tr:hover {
-    background-color: var(--slate-50);
-  }
-
-  .clean-table tbody td {
-    padding: 0.85rem 1.25rem;
-    color: var(--slate-700);
+  .table-audit-compact tbody td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--ihsc-text, #0f172a);
     vertical-align: middle;
   }
 
-  [data-theme="dark"] .clean-table thead th {
-    background-color: var(--bg-surface-elevated, #1e293b);
-    color: var(--slate-400);
-    border-bottom-color: var(--border-color);
+  .table-audit-compact tbody tr:hover {
+    background: #f1f5f9;
   }
 
-  [data-theme="dark"] .clean-table tbody tr {
-    border-bottom-color: var(--border-color);
+  .badge-cleared,
+  .badge-normal {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
   }
 
-  [data-theme="dark"] .clean-table tbody tr:hover {
-    background-color: rgba(255, 255, 255, 0.03);
+  .badge-unfit,
+  .badge-high,
+  .badge-out-of-range {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1.5px solid #dc2626;
   }
 
-  [data-theme="dark"] .clean-table tbody td {
-    color: var(--slate-300);
+  .badge-warning,
+  .badge-locked {
+    background-color: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
   }
 
-  .flat-kpi-icon-box,
-  .icon-gray {
-    width: auto;
-    height: auto;
-    padding: 0;
-    background: transparent !important;
-    border: none !important;
-    border-radius: 0;
-    box-shadow: none !important;
-    color: var(--slate-600);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+  .badge-in-progress,
+  .badge-info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
   }
 
-  [data-theme="dark"] .flat-kpi-icon-box,
-  [data-theme="dark"] .icon-gray {
-    color: #ffffff !important;
-  }
-
-  .text-muted-mono {
-    color: var(--slate-500);
-  }
-
-  /* Empty States */
-  .patient-empty-state {
-    text-align: center;
-    padding: 3.5rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    color: var(--slate-500);
-  }
-
-  .empty-icon-box {
-    width: auto;
-    height: auto;
-    padding: 0;
-    border-radius: 0;
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    color: var(--slate-400);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 0.5rem;
-  }
-
-  .empty-title {
-    font-size: 1.02rem;
-    font-weight: 700;
-    color: var(--slate-800);
-    margin: 0;
-  }
-
-  [data-theme="dark"] .empty-title {
-    color: #f1f5f9;
-  }
-
-  .empty-desc {
-    font-size: 0.85rem;
-    color: var(--slate-500);
-    max-width: 380px;
-    line-height: 1.45;
-    margin: 0;
-  }
-
-  @media (max-width: 768px) {
-    .flat-search-input {
-      width: 100%;
-    }
-    .listing-header {
-      flex-direction: column;
-      align-items: stretch;
-    }
+  .badge-retest,
+  .badge-pending-retest {
+    background-color: #f3e8ff;
+    color: #7e22ce;
+    border: 1px solid #d8b4fe;
   }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="workspace-layout">
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="h4 fw-bold mb-1" style="color: var(--ihsc-navy, #1e3a8a);">Security &amp; Clinical Audit Trail</h1>
+    <p class="small mb-0" style="color: var(--ihsc-muted, #64748b);">
+      Immutable chronological log of clinical sign-offs, payments, RBAC modifications, and authentication events.
+    </p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge rounded-pill px-3 py-1 fw-semibold small badge-info tabular-nums">
+      Showing {{ logs|length }} Event{{ '' if logs|length == 1 else 's' }}
+    </span>
+    <a href="{{ url_for('admin.index') }}" class="btn btn-sm btn-outline-secondary">Back to Admin</a>
+  </div>
+</div>
 
-  <div class="workspace-header">
-    <div class="workspace-title-group">
-      <h1 class="workspace-title">System Logs</h1>
-      <p class="workspace-subtitle">Chronological ledger of operator actions and security audit trail</p>
+<section class="audit-panel-card" id="systemEventStreamPanel">
+  <div class="audit-toolbar">
+    <div class="audit-search-wrap">
+      <span class="audit-search-icon" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </span>
+      <input type="text" id="auditLogSearchInput" class="audit-search-input"
+             placeholder="Filter events by actor, action, module, details, or IP..."
+             onkeyup="filterFullAuditLogs()">
     </div>
+    <span class="small" style="color: var(--ihsc-muted, #64748b);">Latest 200 persisted audit records</span>
   </div>
 
-  <!-- Dynamic System Event Stream Listing Panel (Matching Patient Today) -->
-  <section class="patient-listing-panel" id="systemEventStreamPanel" aria-live="polite">
-
-    <!-- Listing Header -->
-    <div class="listing-header">
-      <div class="listing-title-group">
-        <div class="flat-kpi-icon-box icon-gray"><i data-lucide="receipt-text" style="font-size: 20px;"></i></div>
-        <div>
-          <div class="listing-title-row">
-            <h2 class="listing-title">System Event Stream</h2>
-            <span class="listing-count-badge">{{ logs|length if logs else 0 }} Events</span>
-          </div>
-          <p class="listing-sub">Real-time ledger of operator actions and security audit trail</p>
-        </div>
-      </div>
-
-      <div class="listing-controls">
-        <input type="text" id="auditLogSearchInput" class="flat-search-input"
-               placeholder="Filter by operator, action, module, IP..."
-               onkeyup="filterFullAuditLogs()" aria-label="Filter audit logs">
-      </div>
-    </div>
-
-    {% if logs %}
-    <div class="patient-table-wrap">
-      <table class="clean-table" id="fullAuditLogsTable">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Timestamp</th>
-            <th>Operator</th>
-            <th>Action</th>
-            <th>Module</th>
-            <th>Details</th>
-            <th>IP Address</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for log in logs %}
-          <tr>
-            <td class="font-mono code-chip text-muted-mono">#{{ log.id }}</td>
-            <td class="font-mono code-chip text-muted-mono">{{ log.timestamp }}</td>
-            <td><strong>{{ log.username or 'System' }}</strong></td>
-            <td><span class="badge badge-completed">{{ log.action_type }}</span></td>
-            <td><span class="role-tag">{{ log.target_module }}</span></td>
-            <td>{{ log.details }}</td>
-            <td class="font-mono code-chip text-muted-mono">{{ log.ip_address or '127.0.0.1' }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-    <div class="patient-empty-state">
-      <div class="empty-icon-box"><i data-lucide="history" style="font-size: 32px;"></i></div>
-      <p class="empty-title">No System Logs Recorded</p>
-      <p class="empty-desc">New operator actions and security audit events will appear here in real time.</p>
-    </div>
-    {% endif %}
-
-  </section>
-
-</div>
+  <div class="audit-table-scroll">
+    <table class="table table-compact table-audit-compact align-middle mb-0" id="fullAuditLogsTable">
+      <thead>
+        <tr>
+          <th class="py-2 px-3">Event ID</th>
+          <th class="py-2 px-3">Timestamp</th>
+          <th class="py-2 px-3">Actor</th>
+          <th class="py-2 px-3">Action</th>
+          <th class="py-2 px-3">Module</th>
+          <th class="py-2 px-3">Audit Details</th>
+          <th class="py-2 px-3 text-end">Client IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        {% set act_u = (log.action_type or '')|upper %}
+        <tr>
+          <td class="py-2 px-3 tabular-nums text-muted text-nowrap">#{{ log.id }}</td>
+          <td class="py-2 px-3 tabular-nums text-nowrap" style="color: var(--ihsc-muted, #64748b);">
+            {{ (log.timestamp|string)[:19] if log.timestamp else '—' }}
+          </td>
+          <td class="py-2 px-3 fw-semibold text-nowrap">{{ log.username or 'System / Public' }}</td>
+          <td class="py-2 px-3 text-nowrap">
+            {% if 'DELETE' in act_u or 'UNFIT' in act_u or 'FAIL' in act_u or 'LOCK' in act_u or 'DEACTIVATE' in act_u %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-unfit">{{ log.action_type }}</span>
+            {% elif 'RETEST' in act_u or 'CORRECTION' in act_u or 'RETURN' in act_u %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-retest">{{ log.action_type }}</span>
+            {% elif 'APPROVE' in act_u or 'CREATE' in act_u or 'PAYMENT' in act_u or 'RELEASE' in act_u or 'SIGN' in act_u %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-cleared">{{ log.action_type }}</span>
+            {% else %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">{{ log.action_type }}</span>
+            {% endif %}
+          </td>
+          <td class="py-2 px-3 text-nowrap">
+            <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-warning">{{ log.target_module }}</span>
+          </td>
+          <td class="py-2 px-3" style="max-width: 440px; word-break: break-word;">{{ log.details or '—' }}</td>
+          <td class="py-2 px-3 text-end tabular-nums text-muted text-nowrap">{{ log.ip_address or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center py-5 text-muted">No system audit logs recorded yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  function filterFullAuditLogs() {
+  window.filterFullAuditLogs = function () {
     const input = document.getElementById('auditLogSearchInput');
     const table = document.getElementById('fullAuditLogsTable');
     if (!input || !table) return;
-    const q = input.value.toLowerCase().trim();
-    table.querySelectorAll('tbody tr').forEach(r => {
-      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+    const q = (input.value || '').trim().toLowerCase();
+    table.querySelectorAll('tbody tr').forEach(function (row) {
+      row.style.display = (!q || (row.textContent || '').toLowerCase().indexOf(q) !== -1) ? '' : 'none';
     });
-  }
+  };
 </script>
 {% endblock %}

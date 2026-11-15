@@ -10,159 +10,281 @@
 <span class="breadcrumb-item breadcrumb-active" aria-current="page">Vital Signs Input</span>
 {% endblock %}
 
+{% block extra_css %}
+<style>
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .station-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .station-cards-grid { grid-template-columns: 1fr; }
+  }
+  .station-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .station-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1.15rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .station-card-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ihsc-navy, #1e3a8a);
+  }
+  .station-card-body {
+    padding: 1.15rem;
+  }
+  .station-field-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  @media (max-width: 576px) {
+    .station-field-grid-2 { grid-template-columns: 1fr; }
+  }
+  .station-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ihsc-text, #0f172a);
+    margin-bottom: 0.3rem;
+  }
+  .station-hint {
+    display: block;
+    font-size: 0.725rem;
+    color: var(--ihsc-muted, #64748b);
+    margin-top: 0.25rem;
+  }
+  .badge.station-pill {
+    border-radius: 9999px !important;
+  }
+  .badge.station-pill::before {
+    display: none !important;
+    content: none !important;
+  }
+  .badge-normal { background-color: #dcfce7 !important; color: #166534 !important; border: 1px solid #86efac !important; }
+  .badge-high, .badge-low, .badge-out-of-range { background-color: #fef2f2 !important; color: #dc2626 !important; border: 1.5px solid #dc2626 !important; }
+  .badge-warning { background-color: #fef3c7 !important; color: #b45309 !important; border: 1px solid #fcd34d !important; }
+  .badge-info { background-color: #e0f2fe !important; color: #0369a1 !important; border: 1px solid #7dd3fc !important; }
+  .badge-retest { background-color: #f3e8ff !important; color: #7e22ce !important; border: 1px solid #d8b4fe !important; }
+</style>
+{% endblock %}
+
 {% block content %}
-<div style="max-width: 900px; margin: 0 auto;">
-  <div class="patient-exam-banner">
-    <div class="patient-exam-identity">
-      <div class="patient-avatar-pill">
-        {{ encounter.first_name[0] if encounter.first_name else 'P' }}{{ encounter.last_name[0] if encounter.last_name else 'T' }}
-      </div>
-      <div class="patient-exam-details">
-        <h1 class="patient-exam-name">
-          <span>{{ encounter.last_name }}, {{ encounter.first_name }}</span>
-          <code class="font-mono">{{ encounter.patient_number }}</code>
-        </h1>
-        <div class="patient-exam-meta">
-          <span>{{ encounter.gender }} &bull; DOB: {{ encounter.dob }}</span>
-          <span>&bull;</span>
-          <span class="package-tag">{{ encounter.package_name or 'Standard Package' }}</span>
-          <span>&bull;</span>
-          <span>{{ encounter.agency_name or 'Direct' }}</span>
-        </div>
-      </div>
+<div class="patient-exam-banner">
+  <div class="patient-exam-identity">
+    <div class="patient-avatar-pill">
+      {{ encounter.first_name[0] if encounter.first_name else 'P' }}{{ encounter.last_name[0] if encounter.last_name else 'T' }}
     </div>
-    <div class="patient-exam-actions">
-      <a href="{{ url_for('station.station_queue', station_code='VITALS') }}" class="btn btn-secondary btn-sm"
-        style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
-        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-        </svg>
-        <span>Back to Queue</span>
-      </a>
+    <div class="patient-exam-details">
+      <h1 class="patient-exam-name">
+        <span>{{ encounter.last_name }}, {{ encounter.first_name }}</span>
+        <code class="font-mono tabular-nums">{{ encounter.patient_number }}</code>
+      </h1>
+      <div class="patient-exam-meta">
+        <span>{{ encounter.gender }} &bull; DOB: <span class="tabular-nums">{{ encounter.dob }}</span></span>
+        <span>&bull;</span>
+        <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info station-pill">{{ encounter.package_name or 'Standard Package' }}</span>
+        <span>&bull;</span>
+        <span>{{ encounter.agency_name or 'Direct' }} ({{ encounter.destination_country or 'Domestic' }})</span>
+      </div>
     </div>
   </div>
+  <div class="patient-exam-actions">
+    <a href="{{ url_for('station.station_queue', station_code='VITALS') }}" class="btn btn-secondary btn-sm"
+      style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      <span>Back to Queue</span>
+    </a>
+  </div>
+</div>
 
-  <form action="{{ url_for('station.vitals_entry', encounter_id=encounter.encounter_id) }}" method="POST">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<form action="{{ url_for('station.vitals_entry', encounter_id=encounter.encounter_id) }}"
+      method="POST"
+      data-autosave="true"
+      data-patient-uid="{{ encounter.patient_number }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    <div class="bento-card">
-      <div class="bento-card-header">
-        <h3 class="bento-card-title">
+  <div class="station-cards-grid">
+    <!-- Left Card: Anthropometric Measurements -->
+    <div class="station-card">
+      <div class="station-card-header">
+        <h2 class="station-card-title">
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
-          Anthropometric Measurements
-        </h3>
+          <span>Anthropometric Measurements</span>
+        </h2>
+        <span id="bmiCategoryPill" class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal station-pill tabular-nums">Normal BMI</span>
       </div>
-      <div class="grid-3">
-        <div>
-          <label for="height_cm"
-            style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">Height
-            (cm) *</label>
-          <input type="number" step="0.1" name="height_cm" id="height_cm"
-            value="{{ result_data.get('height_cm', '170') }}" class="form-control" onchange="calcBMI()" required>
+      <div class="station-card-body">
+        <div class="station-field-grid-2" style="margin-bottom: 1rem;">
+          <div>
+            <label for="height_cm" class="station-label">Height (cm) *</label>
+            <input type="number" step="0.1" name="height_cm" id="height_cm"
+              value="{{ result_data.get('height_cm', '170') }}"
+              class="form-control tabular-nums" oninput="calcBMI()" onchange="calcBMI()" required>
+          </div>
+          <div>
+            <label for="weight_kg" class="station-label">Weight (kg) *</label>
+            <input type="number" step="0.1" name="weight_kg" id="weight_kg"
+              value="{{ result_data.get('weight_kg', '65') }}"
+              class="form-control tabular-nums" oninput="calcBMI()" onchange="calcBMI()" required>
+          </div>
         </div>
+
         <div>
-          <label for="weight_kg"
-            style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">Weight
-            (kg) *</label>
-          <input type="number" step="0.1" name="weight_kg" id="weight_kg"
-            value="{{ result_data.get('weight_kg', '65') }}" class="form-control" onchange="calcBMI()" required>
-        </div>
-        <div>
-          <label for="bmi_val"
-            style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">Calculated
-            BMI</label>
-          <input type="text" name="bmi" id="bmi_val" value="{{ result_data.get('bmi', '22.5') }}" class="form-control"
-            readonly style="background-color: var(--slate-50); font-weight: 700; color: var(--slate-900);">
+          <label for="bmi_val" class="station-label">Calculated BMI (kg/m&sup2;)</label>
+          <input type="text" name="bmi" id="bmi_val" value="{{ result_data.get('bmi', '22.5') }}"
+            class="form-control tabular-nums" readonly
+            style="background-color: #f8fafc; font-weight: 700; color: var(--ihsc-text, #0f172a);">
+          <span class="station-hint tabular-nums">WHO Reference: 18.5&ndash;24.9 Normal &bull; 25.0&ndash;29.9 Overweight &bull; &ge;30.0 Obese</span>
         </div>
       </div>
     </div>
 
-    <div class="bento-card">
-      <div class="bento-card-header">
-        <h3 class="bento-card-title">
+    <!-- Right Card: Cardiovascular, Respiratory & Clearance -->
+    <div class="station-card">
+      <div class="station-card-header">
+        <h2 class="station-card-title">
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
           </svg>
-          Cardiovascular & Respiratory
-        </h3>
+          <span>Cardiovascular &amp; Clearance</span>
+        </h2>
+        <span id="stationStatusPill" class="badge rounded-pill px-2 py-1 fw-semibold small badge-info station-pill">Vitals</span>
       </div>
-      <div class="grid-3" style="margin-bottom: 1rem;">
-        <div>
-          <label for="bp_systolic"
-            style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">Systolic
-            BP (mmHg) *</label>
-          <input type="number" id="bp_systolic" name="bp_systolic" value="{{ result_data.get('bp_systolic', '120') }}"
-            class="form-control" required>
+      <div class="station-card-body">
+        <div class="station-field-grid-2" style="margin-bottom: 1rem;">
+          <div>
+            <label for="bp_systolic" class="station-label">Systolic BP (mmHg) *</label>
+            <input type="number" id="bp_systolic" name="bp_systolic" value="{{ result_data.get('bp_systolic', '120') }}"
+              class="form-control tabular-nums" required>
+            <span class="station-hint tabular-nums">Normal: 90&ndash;129 mmHg</span>
+          </div>
+          <div>
+            <label for="bp_diastolic" class="station-label">Diastolic BP (mmHg) *</label>
+            <input type="number" id="bp_diastolic" name="bp_diastolic" value="{{ result_data.get('bp_diastolic', '80') }}"
+              class="form-control tabular-nums" required>
+            <span class="station-hint tabular-nums">Normal: 60&ndash;84 mmHg</span>
+          </div>
         </div>
-        <div>
-          <label for="bp_diastolic"
-            style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">Diastolic
-            BP (mmHg) *</label>
-          <input type="number" id="bp_diastolic" name="bp_diastolic" value="{{ result_data.get('bp_diastolic', '80') }}"
-            class="form-control" required>
-        </div>
-        <div>
-          <label for="pulse_rate"
-            style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">Pulse
-            Rate (bpm) *</label>
-          <input type="number" id="pulse_rate" name="pulse_rate" value="{{ result_data.get('pulse_rate', '72') }}"
-            class="form-control" required>
-        </div>
-      </div>
 
-      <div class="grid-2">
-        <div>
-          <label for="resp_rate"
-            style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">Respiratory
-            Rate (cpm)</label>
-          <input type="number" id="resp_rate" name="resp_rate" value="{{ result_data.get('resp_rate', '18') }}"
-            class="form-control">
+        <div class="station-field-grid-2" style="margin-bottom: 1rem;">
+          <div>
+            <label for="pulse_rate" class="station-label">Pulse Rate (bpm) *</label>
+            <input type="number" id="pulse_rate" name="pulse_rate" value="{{ result_data.get('pulse_rate', '72') }}"
+              class="form-control tabular-nums" required>
+            <span class="station-hint tabular-nums">Normal: 60&ndash;100 bpm</span>
+          </div>
+          <div>
+            <label for="resp_rate" class="station-label">Respiratory Rate (cpm)</label>
+            <input type="number" id="resp_rate" name="resp_rate" value="{{ result_data.get('resp_rate', '18') }}"
+              class="form-control tabular-nums">
+            <span class="station-hint tabular-nums">Normal: 12&ndash;20 cpm</span>
+          </div>
         </div>
+
         <div>
-          <label for="overall_status"
-            style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">Station
-            Clearance Status</label>
+          <label for="overall_status" class="station-label">Station Clearance Status</label>
           <select id="overall_status" name="overall_status" class="form-control" style="font-weight: 700;">
             <option value="Within Range" {% if result_data.get('overall_status')=='Within Range' %}selected{% endif %}>
               Within Normal Limits
             </option>
-            <option value="For Medical Review" {% if result_data.get('overall_status')=='For Medical Review'
-              %}selected{% endif %}>
+            <option value="For Medical Review" {% if result_data.get('overall_status')=='For Medical Review' %}selected{% endif %}>
               For Medical Review (Hypertension / Underweight / Obesity)
             </option>
           </select>
         </div>
       </div>
     </div>
+  </div>
 
-    <div class="sticky-exam-footer">
+  <div class="sticky-exam-footer">
+    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
       <a href="{{ url_for('station.station_queue', station_code='VITALS') }}" class="btn btn-secondary" style="text-decoration: none;">
-        Cancel & Return
+        Cancel &amp; Return
       </a>
-      <button type="submit" class="btn btn-primary btn-lg"
-        style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.75rem; font-weight: 700;">
-        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-        </svg>
-        <span>Save Vital Signs & Complete Station</span>
-      </button>
+      <span class="small" style="color: var(--ihsc-muted, #64748b);">Session draft auto-save enabled</span>
     </div>
-  </form>
-</div>
+    <button type="submit" class="btn btn-primary btn-lg"
+      style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.75rem; font-weight: 700;">
+      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span>Save Vital Signs &amp; Complete Station</span>
+    </button>
+  </div>
+</form>
 {% endblock %}
 
 {% block extra_js %}
 <script>
   function calcBMI() {
-    const h = parseFloat(document.getElementById('height_cm').value) / 100;
-    const w = parseFloat(document.getElementById('weight_kg').value);
+    var hEl = document.getElementById('height_cm');
+    var wEl = document.getElementById('weight_kg');
+    var bmiEl = document.getElementById('bmi_val');
+    var pill = document.getElementById('bmiCategoryPill');
+    if (!hEl || !wEl || !bmiEl) return;
+    var h = parseFloat(hEl.value) / 100;
+    var w = parseFloat(wEl.value);
     if (h > 0 && w > 0) {
-      const bmi = (w / (h * h)).toFixed(1);
-      document.getElementById('bmi_val').value = bmi;
+      var bmiVal = w / (h * h);
+      var bmi = bmiVal.toFixed(1);
+      bmiEl.value = bmi;
+      if (pill) {
+        if (bmiVal < 18.5) {
+          pill.className = 'badge rounded-pill px-2 py-1 fw-semibold small badge-warning station-pill tabular-nums';
+          pill.textContent = 'BMI ' + bmi + ' (Underweight)';
+        } else if (bmiVal <= 24.9) {
+          pill.className = 'badge rounded-pill px-2 py-1 fw-semibold small badge-normal station-pill tabular-nums';
+          pill.textContent = 'BMI ' + bmi + ' (Normal)';
+        } else if (bmiVal <= 29.9) {
+          pill.className = 'badge rounded-pill px-2 py-1 fw-semibold small badge-warning station-pill tabular-nums';
+          pill.textContent = 'BMI ' + bmi + ' (Overweight)';
+        } else {
+          pill.className = 'badge rounded-pill px-2 py-1 fw-semibold small badge-high station-pill tabular-nums';
+          pill.textContent = 'BMI ' + bmi + ' (Obese)';
+        }
+      }
     }
   }
-  calcBMI();
+  function syncClearancePill() {
+    var sel = document.getElementById('overall_status');
+    var pill = document.getElementById('stationStatusPill');
+    if (!sel || !pill) return;
+    if (sel.value === 'For Medical Review') {
+      pill.className = 'badge rounded-pill px-2 py-1 fw-semibold small badge-retest station-pill';
+      pill.textContent = 'For Medical Review';
+    } else {
+      pill.className = 'badge rounded-pill px-2 py-1 fw-semibold small badge-normal station-pill';
+      pill.textContent = 'Within Range';
+    }
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    calcBMI();
+    syncClearancePill();
+    var sel = document.getElementById('overall_status');
+    if (sel) sel.addEventListener('change', syncClearancePill);
+  });
 </script>
 {% endblock %}

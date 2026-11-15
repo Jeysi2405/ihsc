@@ -1,1236 +1,1631 @@
 {% extends "base.html" %}
-
-
-
-{% block title %}Medical Profile Review - {{ encounter.patient_number }}{% endblock %}
-
-
+{% block title %}Clinical Portfolio: {{ encounter.patient_number }} - IHSC Clinic{% endblock %}
 
 {% block breadcrumbs %}
-
-<span class="breadcrumb-item">Physician Portal</span>
-
-<span class="breadcrumb-separator" aria-hidden="true">/</span>
-
-<a href="{{ url_for('physician.queue') }}" class="breadcrumb-item">Review Queue</a>
-
-<span class="breadcrumb-separator" aria-hidden="true">/</span>
-
-<span class="breadcrumb-item breadcrumb-active" aria-current="page">Patient Review</span>
-
+<span class="crumb-sep">/</span>
+<a href="{{ url_for('physician.queue') }}" class="crumb-link">Physician Queue</a>
+<span class="crumb-sep">/</span>
+<span class="crumb-current tabular-nums">{{ encounter.patient_number }}</span>
 {% endblock %}
-
-
 
 {% block extra_css %}
-
 <style>
-
-  .review-grid {
-
-    display: grid;
-
-    grid-template-columns: 1.8fr 1.2fr;
-
-    gap: var(--space-5);
-
-    align-items: start;
-
+  .h4 {
+    font-size: 1.35rem;
+    line-height: 1.25;
   }
 
-
-
-  @media (max-width: 1024px) {
-
-    .review-grid {
-
-      grid-template-columns: 1fr;
-
-    }
-
+  .h6 {
+    font-size: 0.95rem;
+    line-height: 1.3;
   }
 
-
-
-  .station-card {
-
-    background: var(--bg-surface);
-
-    border: 1px solid var(--border-color);
-
-    border-radius: var(--radius-md);
-
-    padding: var(--space-4);
-
-    margin-bottom: var(--space-4);
-
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-
+  .table-bordered th,
+  .table-bordered td {
+    border: 1px solid #cbd5e1;
   }
 
-
-
-  .station-card-title {
-
-    display: flex;
-
-    justify-content: space-between;
-
-    align-items: center;
-
-    font-size: 0.875rem;
-
-    font-weight: 700;
-
-    color: var(--slate-900);
-
-    margin-bottom: var(--space-3);
-
-    border-bottom: 1px solid var(--border-color);
-
-    padding-bottom: 0.5rem;
-
-  }
-
-
-
-  .station-title-group {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 0.5rem;
-
-  }
-
-
-
-  .data-list {
-
-    display: grid;
-
-    grid-template-columns: 1fr 1fr;
-
-    gap: var(--space-2) var(--space-4);
-
-    font-size: 0.8125rem;
-
-  }
-
-
-
-  .data-item {
-
-    display: flex;
-
-    justify-content: space-between;
-
-    padding: 0.25rem 0;
-
-    border-bottom: 1px dashed var(--border-color);
-
-  }
-
-
-
-  .data-label {
-
-    color: var(--slate-500);
-
-  }
-
-
-
-  .data-value {
-
-    font-weight: 600;
-
-    color: var(--slate-800);
-
+  .tabular-nums {
     font-variant-numeric: tabular-nums;
-
   }
 
-
-
-  .physician-decision-card {
-
-    background: var(--bg-surface);
-
-    border: 1px solid var(--border-color);
-
-    border-radius: var(--radius-md);
-
-    padding: var(--space-5);
-
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-
-    position: sticky;
-
-    top: 80px;
-
+  .portfolio-header-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid var(--ihsc-navy, #1e3a8a);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
   }
 
-
-
-  @media (max-width: 1024px) {
-
-    .physician-decision-card {
-
-      position: static;
-
-      top: auto;
-
-    }
-
-    .station-card-title {
-
-      flex-wrap: wrap;
-
-      gap: 0.5rem;
-
-    }
-
+  .portfolio-uid-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--ihsc-navy, #1e3a8a);
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
   }
 
+  /* 50/50 Split-Screen Clinical Portfolio */
+  .portfolio-split-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+    padding-bottom: 5.5rem;
+  }
 
-
-  @media (max-width: 576px) {
-
-    .data-list {
-
+  @media (max-width: 991.98px) {
+    .portfolio-split-grid {
       grid-template-columns: 1fr;
-
     }
-
-    .data-item {
-
-      flex-direction: column;
-
-      align-items: flex-start;
-
-      gap: 0.15rem;
-
-    }
-
   }
 
+  .portfolio-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .clinical-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .clinical-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .clinical-card-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--ihsc-navy, #1e3a8a);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .clinical-card-body {
+    padding: 0.875rem 1rem;
+  }
+
+  .demo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+  }
+
+  @media (max-width: 575.98px) {
+    .demo-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .demo-field-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ihsc-muted, #64748b);
+    margin-bottom: 0.125rem;
+  }
+
+  .demo-field-value {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ihsc-text, #0f172a);
+    word-break: break-word;
+  }
+
+  .vitals-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  .vital-tile {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 0.5rem 0.625rem;
+  }
+
+  .vital-tile.is-abnormal {
+    background: #fef2f2;
+    border: 1.5px solid #dc2626;
+  }
+
+  .vital-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ihsc-muted, #64748b);
+  }
+
+  .vital-reading {
+    font-size: 1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ihsc-text, #0f172a);
+    margin-top: 0.125rem;
+  }
+
+  .station-meta-foot {
+    margin-top: 0.625rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--ihsc-muted, #64748b);
+  }
+
+  .ancillary-kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 0.875rem;
+  }
+
+  .ancillary-note-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--ihsc-text, #0f172a);
+    white-space: pre-wrap;
+  }
+
+  .pe-systems-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .pe-sys-chip {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+  }
+
+  .pe-sys-chip.is-normal {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+  }
+
+  .pe-sys-chip.is-abnormal {
+    background: #fef2f2;
+    border-color: #dc2626;
+    color: #dc2626;
+  }
+
+  /* Form 007 Lab Tables */
+  .lab-group-header {
+    background: #f1f5f9;
+    color: var(--ihsc-navy, #1e3a8a);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.45rem 0.75rem;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .lab-review-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+
+  .lab-review-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: #f8fafc;
+    color: var(--ihsc-muted, #64748b);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .lab-review-table tbody td {
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--ihsc-text, #0f172a);
+    vertical-align: middle;
+  }
+
+  .lab-review-table tbody tr:hover {
+    background: #f1f5f9;
+  }
+
+  .lab-review-table tbody tr.lab-row-abnormal {
+    background: #fef2f2;
+  }
+
+  .lab-review-table tbody tr.lab-row-abnormal td:first-child {
+    box-shadow: inset 3px 0 0 #dc2626;
+    font-weight: 700;
+    color: #991b1b;
+  }
+
+  /* Pinned Out-of-Range / Abnormal Alert Card */
+  .anomaly-alert-card {
+    background: #fef2f2;
+    border: 1.5px solid #dc2626;
+    border-radius: 8px;
+    padding: 0.875rem 1rem;
+  }
+
+  .anomaly-alert-card.is-clear {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+  }
+
+  .anomaly-item-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.4rem 0.625rem;
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+  }
+
+  .sensitive-masked-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: #f1f5f9;
+    border: 1px dashed #94a3b8;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  /* Semantic Status Pills */
+  .badge-cleared,
+  .badge-normal {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+
+  .badge-unfit,
+  .badge-high,
+  .badge-out-of-range {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1.5px solid #dc2626;
+  }
+
+  .badge-warning,
+  .badge-locked {
+    background-color: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+  }
+
+  .badge-in-progress,
+  .badge-info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+  }
+
+  .badge-retest,
+  .badge-pending-retest {
+    background-color: #f3e8ff;
+    color: #7e22ce;
+    border: 1px solid #d8b4fe;
+  }
+
+  .badge-neutral {
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+  }
+
+  /* Sticky Bottom Action Bar */
+  .physician-sticky-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid #cbd5e1;
+    border-top: 2px solid var(--ihsc-navy, #1e3a8a);
+    border-radius: 8px 8px 0 0;
+    padding: 0.75rem 1.25rem;
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .btn-ihsc-navy {
+    background: var(--ihsc-navy, #1e3a8a);
+    border: 1px solid var(--ihsc-navy, #1e3a8a);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .btn-ihsc-navy:hover:not(:disabled) {
+    background: #1e40af;
+    border-color: #1e40af;
+    color: #ffffff;
+  }
+
+  .btn-retest-purple {
+    background: #f3e8ff;
+    border: 1px solid #d8b4fe;
+    color: #7e22ce;
+    font-weight: 600;
+  }
+
+  .btn-retest-purple:hover {
+    background: #e9d5ff;
+    border-color: #c084fc;
+    color: #6b21a8;
+  }
+
+  .btn-unfit-red {
+    background: #fef2f2;
+    border: 1.5px solid #dc2626;
+    color: #dc2626;
+    font-weight: 600;
+  }
+
+  .btn-unfit-red:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+  }
+
+  .retest-station-link {
+    background: none;
+    border: 1px solid #d8b4fe;
+    background-color: #faf5ff;
+    color: #7e22ce;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .retest-station-link:hover {
+    background-color: #f3e8ff;
+  }
+
+  /* Modal theme polish */
+  .modal-retest-header {
+    background: #f3e8ff;
+    color: #7e22ce;
+    border-bottom: 1px solid #d8b4fe;
+  }
+
+  .modal-unfit-header {
+    background: #fef2f2;
+    color: #dc2626;
+    border-bottom: 1px solid #fecaca;
+  }
+
+  .modal-approve-header {
+    background: #eff6ff;
+    color: var(--ihsc-navy, #1e3a8a);
+    border-bottom: 1px solid #bfdbfe;
+  }
+
+  .ihsc-modal-fallback-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 1050;
+  }
 </style>
-
 {% endblock %}
-
-
 
 {% block content %}
-
-<div class="patient-exam-banner">
-
-  <div class="patient-exam-identity">
-
-    <div class="patient-avatar-pill">
-
-      {{ encounter.first_name[0] if encounter.first_name else 'P' }}{{ encounter.last_name[0] if encounter.last_name else 'T' }}
-
-    </div>
-
-    <div class="patient-exam-details">
-
-      <h1 class="patient-exam-name">
-
-        <span>{{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or '' }}</span>
-
-        <code class="font-mono">{{ encounter.patient_number }}</code>
-
-      </h1>
-
-      <div class="patient-exam-meta">
-
-        <span>{{ encounter.gender }} &bull; DOB: {{ encounter.dob }}</span>
-
-        <span>&bull;</span>
-
-        <span class="package-tag">{{ encounter.package_name or 'Standard Medical Package' }}</span>
-
-        <span>&bull;</span>
-
-        <span>{{ encounter.agency_name or 'Direct' }} ({{ encounter.destination_country or 'Domestic' }})</span>
-
-      </div>
-
-    </div>
-
-  </div>
-
-  <div class="patient-exam-actions">
-
-    <a href="{{ url_for('physician.queue') }}" class="btn btn-secondary btn-sm"
-
-      style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
-
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-
-      </svg>
-
-      <span>Back to Physician Queue</span>
-
-    </a>
-
-  </div>
-
-</div>
-
-
-
-<!-- Flagged Anomaly Summary Header -->
-
-{% if flagged_anomalies %}
-
-<div style="background-color: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: var(--space-5);">
-
-  <div style="display: flex; align-items: center; gap: 0.5rem; color: #991b1b; font-weight: 700; margin-bottom: 0.35rem;">
-
-    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-
-      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-
-    </svg>
-
-    <span>Diagnostic Anomaly Warning ({{ flagged_anomalies|length }} Station Flags Identified)</span>
-
-  </div>
-
-  <p style="font-size: 0.8125rem; color: #b91c1c; margin-bottom: 0.5rem;">The following stations contain parameters requiring medical review or specialist clearance:</p>
-
-  <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.8125rem; color: #7f1d1d; display: flex; flex-direction: column; gap: 0.2rem;">
-
-    {% for a in flagged_anomalies %}
-
-    <li><strong>Station {{ a.station }}:</strong> Marked for Medical Review</li>
-
-    {% endfor %}
-
-  </ul>
-
-</div>
-
-{% else %}
-
-<div style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: var(--radius-md); padding: 0.85rem 1.25rem; margin-bottom: var(--space-5); display: flex; align-items: center; gap: 0.6rem; color: #065f46; font-size: 0.8125rem;">
-
-  <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: #059669; flex-shrink: 0;">
-
-    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-
-  </svg>
-
-  <span><strong>All Station Examinations Normal:</strong> All recorded clinical station examinations are within standard configured reference boundaries.</span>
-
-</div>
-
-{% endif %}
-
-
-
-<div class="review-grid">
-
-  <!-- LEFT COLUMN: Consolidated 9 Station Results -->
-
-  <div>
-
-    <!-- Station 1: Laboratory -->
-
-    <div class="station-card">
-
-      <div class="station-card-title">
-
-        <div class="station-title-group">
-
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5A3.375 3.375 0 0010.125 2.25H4.5A2.25 2.25 0 002.25 4.5v15A2.25 2.25 0 004.5 21.75h11.25a2.25 2.25 0 002.25-2.25v-5.25z" />
-
-          </svg>
-
-          <span>Station 1: Laboratory Examination (Form 007)</span>
-
-        </div>
-
-        {% if station_results.get('LAB') %}
-
-        {% if station_results['LAB']['status'] in ['Within Range', 'Completed', 'Passed'] %}
-
-        <span class="badge badge-completed">Normal</span>
-
+{% set vitals = station_results.get('VITALS') %}
+{% set xray = station_results.get('XRAY') %}
+{% set optical = station_results.get('OPTICAL') %}
+{% set ecg = station_results.get('ECG') %}
+{% set audio = station_results.get('AUDIO') %}
+{% set dental = station_results.get('DENTAL') %}
+{% set pe = station_results.get('PHYSICIAN') %}
+{% set psych = station_results.get('PSYCH') %}
+{% set lab = station_results.get('LAB') %}
+{% set lab_data = lab.data if lab else {} %}
+{% set can_reveal_sensitive = current_user and current_user.role_name in ['Physician', 'Administrator'] %}
+{% set is_female = (encounter.gender or '')|lower == 'female' %}
+
+{# Evaluate Form 007 Reference Ranges & Abnormal Flags in Jinja #}
+{% set sex_key = 'Female' if is_female else 'Male' %}
+{% set lab_specs = [
+  ('Hematology / CBC', 'Hemoglobin', lab_data.get('Hemoglobin'), 120.0 if is_female else 140.0, 160.0 if is_female else 180.0, 'g/dL'),
+  ('Hematology / CBC', 'Hematocrit', lab_data.get('Hematocrit'), 36.0 if is_female else 40.0, 47.0 if is_female else 54.0, '%'),
+  ('Hematology / CBC', 'Erythrocyte Count', lab_data.get('Erythrocyte count'), 4.0 if is_female else 4.5, 5.5 if is_female else 6.0, '10^12/L'),
+  ('Hematology / CBC', 'Leucocyte Count', lab_data.get('Leucocyte count'), 4.5, 11.0, '10^9/L'),
+  ('Hematology / CBC', 'Platelet Count', lab_data.get('Platelet count'), 150.0, 400.0, '10^9/L'),
+  ('Differential Count', 'Neutrophils', lab_data.get('Neutrophils'), 0.51, 0.67, 'ratio'),
+  ('Differential Count', 'Lymphocytes', lab_data.get('Lymphocytes'), 0.21, 0.35, 'ratio'),
+  ('Differential Count', 'Eosinophils', lab_data.get('Eosinophils'), 0.00, 0.07, 'ratio'),
+  ('Blood Chemistry', 'FBS', lab_data.get('FBS'), 4.20, 6.40, 'mmol/L'),
+  ('Blood Chemistry', 'BUN', lab_data.get('BUN'), 1.66, 8.30, 'mmol/L'),
+  ('Blood Chemistry', 'Creatinine', lab_data.get('CREATININE'), 62.0, 124.0, 'umol/L'),
+  ('Blood Chemistry', 'SGOT (AST)', lab_data.get('SGOT (AST)'), 0.0, 32.0 if is_female else 42.0, 'U/L'),
+  ('Blood Chemistry', 'SGPT (ALT)', lab_data.get('SGPT (ALT)'), 0.0, 32.0 if is_female else 42.0, 'U/L'),
+  ('Blood Chemistry', 'Cholesterol', lab_data.get('Cholesterol'), 3.62, 5.20, 'mmol/L'),
+  ('Blood Chemistry', 'Triglycerides', lab_data.get('Triglyceride'), 0.40, 1.86, 'mmol/L'),
+  ('Blood Chemistry', 'Uric Acid', lab_data.get('Uric Acid'), 143.0, 417.0, 'umol/L')
+] %}
+
+{% set ns = namespace(numeric_flags=[], qual_flags=[]) %}
+{% for grp, label, raw_val, rmin, rmax, unit in lab_specs %}
+  {% if raw_val is not none and (raw_val|string)|trim != '' %}
+    {% set num_val = raw_val|float(-999999.0) %}
+    {% if num_val != -999999.0 %}
+      {% if num_val < rmin %}
+        {% set _ = ns.numeric_flags.append({'group': grp, 'label': label, 'value': raw_val, 'min': rmin, 'max': rmax, 'unit': unit, 'flag': 'LOW'}) %}
+      {% elif num_val > rmax %}
+        {% set _ = ns.numeric_flags.append({'group': grp, 'label': label, 'value': raw_val, 'min': rmin, 'max': rmax, 'unit': unit, 'flag': 'HIGH'}) %}
+      {% endif %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
+
+{% set qual_checks = [
+  ('Serology', 'VDRL / RPR', lab_data.get('serology_vdrl'), false),
+  ('Serology (Confidential)', 'HBsAg', lab_data.get('serology_hbsag'), true),
+  ('Serology (Confidential)', 'HIV Antibody', lab_data.get('serology_hiv'), true),
+  ('Hepatitis Panel (Confidential)', 'HBe-Ag', lab_data.get('hep_hbeag_result'), true),
+  ('Hepatitis Panel (Confidential)', 'Anti-HBc IgM', lab_data.get('hep_ahbc_result'), true),
+  ('Pregnancy Test', 'hCG Result', lab_data.get('pregnancy_result'), false),
+  ('Drug Screen', 'Cannabinoids (THC)', lab_data.get('drug_thc'), false),
+  ('Drug Screen', 'Methamphetamine (MET)', lab_data.get('drug_met'), false),
+  ('Alcohol Screen', 'Alcohol Remarks', lab_data.get('alcohol_remarks'), false)
+] %}
+{% for grp, label, qval, is_sensitive in qual_checks %}
+  {% if qval %}
+    {% set qnorm = (qval|string)|lower|trim %}
+    {% if 'reactive' in qnorm and 'non' not in qnorm %}
+      {% set _ = ns.qual_flags.append({'group': grp, 'label': label, 'value': qval, 'sensitive': is_sensitive}) %}
+    {% elif qnorm in ['positive', 'detected', 'abnormal', 'impaired'] or ('positive' in qnorm and 'non' not in qnorm) %}
+      {% set _ = ns.qual_flags.append({'group': grp, 'label': label, 'value': qval, 'sensitive': is_sensitive}) %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
+
+{# Portfolio Header #}
+<div class="portfolio-header-card">
+  <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+    <div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <h1 class="h4 fw-bold mb-0" style="color: var(--ihsc-navy, #1e3a8a);">
+          {{ encounter.last_name }}, {{ encounter.first_name }} {{ encounter.middle_name or '' }}
+        </h1>
+        <span class="portfolio-uid-badge tabular-nums">{{ encounter.patient_number }}</span>
+        {% if encounter.workflow_status in ['Released', 'Ready for Release'] %}
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-cleared">{{ encounter.workflow_status }}</span>
+        {% elif encounter.workflow_status == 'For Medical Review' %}
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-out-of-range">{{ encounter.workflow_status }}</span>
+        {% elif encounter.workflow_status in ['Returned for Correction', 'Pending Re-Test', 'Medical Hold'] %}
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-retest">{{ encounter.workflow_status }}</span>
+        {% elif encounter.workflow_status in ['Awaiting Review', 'Awaiting Result Review', 'Pending Review'] %}
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Awaiting Review</span>
         {% else %}
-
-        <span class="badge badge-pending">Review</span>
-
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-in-progress">{{ encounter.workflow_status }}</span>
         {% endif %}
 
-        {% else %}
-
-        <span class="badge badge-notstarted">Pending</span>
-
-        {% endif %}
-
-      </div>
-
-      {% if station_results.get('LAB') %}
-
-      {% set lab = station_results['LAB']['data'] %}
-
-      <div class="data-list">
-
-        <div class="data-item"><span class="data-label">Hemoglobin:</span> <span class="data-value">{{ lab.get('Hemoglobin', '-') }} g/dL</span></div>
-
-        <div class="data-item"><span class="data-label">Hematocrit:</span> <span class="data-value">{{ lab.get('Hematocrit', '-') }} %</span></div>
-
-        <div class="data-item"><span class="data-label">FBS:</span> <span class="data-value">{{ lab.get('FBS', '-') }} mmol/L</span></div>
-
-        <div class="data-item"><span class="data-label">VDRL / RPR:</span> <span class="data-value">{{ lab.get('serology_vdrl', '-') }}</span></div>
-
-        <div class="data-item"><span class="data-label">HBsAg:</span> <span class="data-value">{{ lab.get('serology_hbsag', '-') }}</span></div>
-
-        <div class="data-item"><span class="data-label">Blood Type:</span> <span class="data-value">{{ lab.get('blood_type', 'O Positive') }}</span></div>
-
-        {% if lab.get('pregnancy_result') %}
-
-        <div class="data-item"><span class="data-label">Pregnancy Test:</span> <span class="data-value" style="color: #be185d; font-weight: 700;">{{ lab.get('pregnancy_result') }}</span></div>
-
-        {% endif %}
-
-      </div>
-
-      <div style="margin-top: 0.75rem; text-align: right;">
-
-        <a href="{{ url_for('station.print_lab_form', encounter_id=encounter.encounter_id) }}" target="_blank"
-
-          style="font-size: 0.75rem; font-weight: 600; color: var(--primary-600); text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem;">
-
-          <span>View Printable Form 007</span>
-
-          <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-
-          </svg>
-
-        </a>
-
-      </div>
-
-      {% else %}
-
-      <p style="font-size: 0.8125rem; color: var(--slate-400); margin: 0;">No laboratory data recorded.</p>
-
-      {% endif %}
-
-    </div>
-
-
-
-    <!-- Station 2: X-Ray -->
-
-    <div class="station-card">
-
-      <div class="station-card-title">
-
-        <div class="station-title-group">
-
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3m15.364 6.364l-12.728-12.728m0 12.728L18.364 5.636" />
-
-          </svg>
-
-          <span>Station 2: Chest X-Ray</span>
-
-        </div>
-
-        {% if station_results.get('XRAY') %}
-
-        <span class="badge badge-completed">{{ 'Normal' if station_results['XRAY']['status'] == 'Within Range' else station_results['XRAY']['status'] }}</span>
-
-        {% else %}<span class="badge badge-notstarted">Pending</span>{% endif %}
-
-      </div>
-
-      {% if station_results.get('XRAY') %}
-
-      {% set xr = station_results['XRAY']['data'] %}
-
-      <div style="font-size: 0.8125rem; color: var(--slate-700);">
-
-        <p style="margin: 0 0 0.35rem 0;"><strong>Film No:</strong> <code class="font-mono" style="background: var(--slate-100); padding: 0.15rem 0.4rem; border-radius: var(--radius-xs); font-weight: 600;">{{ xr.get('film_no', '-') }}</code></p>
-
-        <p style="margin: 0;"><strong>Findings:</strong> {{ xr.get('findings', '-') }}</p>
-
-      </div>
-
-      {% else %}
-
-      <p style="font-size: 0.8125rem; color: var(--slate-400); margin: 0;">No X-Ray findings recorded.</p>
-
-      {% endif %}
-
-    </div>
-
-
-
-    <!-- Station 3: Optical -->
-
-    <div class="station-card">
-
-      <div class="station-card-title">
-
-        <div class="station-title-group">
-
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-
-          </svg>
-
-          <span>Station 3: Optical & Visual Acuity</span>
-
-        </div>
-
-        {% if station_results.get('OPTICAL') %}
-
-        <span class="badge badge-completed">{{ 'Normal' if station_results['OPTICAL']['status'] == 'Within Range' else station_results['OPTICAL']['status'] }}</span>
-
-        {% else %}<span class="badge badge-notstarted">Pending</span>{% endif %}
-
-      </div>
-
-      {% if station_results.get('OPTICAL') %}
-
-      {% set opt = station_results['OPTICAL']['data'] %}
-
-      <div class="data-list">
-
-        <div class="data-item"><span class="data-label">Uncorrected OD/OS:</span> <span class="data-value">{{ opt.get('uncorrected_far_od') }} / {{ opt.get('uncorrected_far_os') }}</span></div>
-
-        <div class="data-item"><span class="data-label">Corrected OD/OS:</span> <span class="data-value">{{ opt.get('corrected_far_od') }} / {{ opt.get('corrected_far_os') }}</span></div>
-
-        <div class="data-item" style="grid-column: span 2;"><span class="data-label">Ishihara Result:</span> <span class="data-value">{{ opt.get('ishihara_result') }}</span></div>
-
-      </div>
-
-      {% else %}
-
-      <p style="font-size: 0.8125rem; color: var(--slate-400); margin: 0;">No optical examination recorded.</p>
-
-      {% endif %}
-
-    </div>
-
-
-
-    <!-- Station 4: Vital Signs -->
-
-    <div class="station-card">
-
-      <div class="station-card-title">
-
-        <div class="station-title-group">
-
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-
-          </svg>
-
-          <span>Station 4: Vital Signs & Anthropometrics</span>
-
-        </div>
-
-        {% if station_results.get('VITALS') %}
-
-        <span class="badge badge-completed">{{ 'Normal' if station_results['VITALS']['status'] == 'Within Range' else station_results['VITALS']['status'] }}</span>
-
-        {% else %}<span class="badge badge-notstarted">Pending</span>{% endif %}
-
-      </div>
-
-      {% if station_results.get('VITALS') %}
-
-      {% set vit = station_results['VITALS']['data'] %}
-
-      <div class="data-list">
-
-        <div class="data-item"><span class="data-label">Height / Weight:</span> <span class="data-value">{{ vit.get('height_cm') }} cm / {{ vit.get('weight_kg') }} kg</span></div>
-
-        <div class="data-item"><span class="data-label">BMI:</span> <span class="data-value">{{ vit.get('bmi') }}</span></div>
-
-        <div class="data-item"><span class="data-label">Blood Pressure:</span> <span class="data-value" style="font-weight: 700; color: var(--primary-700);">{{ vit.get('bp_systolic') }}/{{ vit.get('bp_diastolic') }} mmHg</span></div>
-
-        <div class="data-item"><span class="data-label">Pulse Rate:</span> <span class="data-value">{{ vit.get('pulse_rate') }} bpm</span></div>
-
-      </div>
-
-      {% else %}
-
-      <p style="font-size: 0.8125rem; color: var(--slate-400); margin: 0;">No vital signs recorded.</p>
-
-      {% endif %}
-
-    </div>
-
-
-
-    <!-- Station 5: ECG -->
-
-    <div class="station-card">
-
-      <div class="station-card-title">
-
-        <div class="station-title-group">
-
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a.5.5 0 00.71 0L21.75 8" />
-
-          </svg>
-
-          <span>Station 5: ECG Examination</span>
-
-        </div>
-
-        {% if station_results.get('ECG') %}
-
-        <span class="badge badge-completed">{{ 'Normal' if station_results['ECG']['status'] == 'Within Range' else station_results['ECG']['status'] }}</span>
-
-        {% else %}<span class="badge badge-notstarted">Pending</span>{% endif %}
-
-      </div>
-
-      {% if station_results.get('ECG') %}
-
-      {% set ecg = station_results['ECG']['data'] %}
-
-      <p style="font-size: 0.8125rem; color: var(--slate-700); margin: 0;"><strong>Impression:</strong> {{ ecg.get('impression', '-') }} (Rate: {{ ecg.get('rate') }} bpm)</p>
-
-      {% else %}
-
-      <p style="font-size: 0.8125rem; color: var(--slate-400); margin: 0;">No ECG findings recorded.</p>
-
-      {% endif %}
-
-    </div>
-
-
-
-    <!-- Station 6: Audiometry -->
-
-    <div class="station-card">
-
-      <div class="station-card-title">
-
-        <div class="station-title-group">
-
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-
-          </svg>
-
-          <span>Station 6: Audiometry</span>
-
-        </div>
-
-        {% if station_results.get('AUDIO') %}
-
-        <span class="badge badge-completed">{{ 'Normal' if station_results['AUDIO']['status'] == 'Within Range' else station_results['AUDIO']['status'] }}</span>
-
-        {% else %}<span class="badge badge-notstarted">Pending</span>{% endif %}
-
-      </div>
-
-      {% if station_results.get('AUDIO') %}
-
-      {% set aud = station_results['AUDIO']['data'] %}
-
-      <div class="data-list">
-
-        <div class="data-item"><span class="data-label">Right Ear:</span> <span class="data-value">{{ aud.get('right_ear') }}</span></div>
-
-        <div class="data-item"><span class="data-label">Left Ear:</span> <span class="data-value">{{ aud.get('left_ear') }}</span></div>
-
-      </div>
-
-      {% else %}
-
-      <p style="font-size: 0.8125rem; color: var(--slate-400); margin: 0;">No audiometry recorded.</p>
-
-      {% endif %}
-
-    </div>
-
-
-
-    <!-- Station 7: Dental -->
-
-    <div class="station-card">
-
-      <div class="station-card-title">
-
-        <div class="station-title-group">
-
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-
-          </svg>
-
-          <span>Station 7: Dental Examination</span>
-
-        </div>
-
-        {% if station_results.get('DENTAL') %}
-
-        <span class="badge badge-completed">{{ 'Normal' if station_results['DENTAL']['status'] == 'Within Range' else station_results['DENTAL']['status'] }}</span>
-
-        {% else %}<span class="badge badge-notstarted">Pending</span>{% endif %}
-
-      </div>
-
-      {% if station_results.get('DENTAL') %}
-
-      {% set den = station_results['DENTAL']['data'] %}
-
-      <p style="font-size: 0.8125rem; color: var(--slate-700); margin: 0;"><strong>Notes:</strong> {{ den.get('dental_notes', '-') }}</p>
-
-      {% else %}
-
-      <p style="font-size: 0.8125rem; color: var(--slate-400); margin: 0;">No dental notes recorded.</p>
-
-      {% endif %}
-
-    </div>
-
-
-
-    <!-- Station 8: Physical Exam -->
-
-    <div class="station-card">
-
-      <div class="station-card-title">
-
-        <div class="station-title-group">
-
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-
-          </svg>
-
-          <span>Station 8: Physical Examination</span>
-
-        </div>
-
-        {% if station_results.get('PHYSICIAN') %}
-
-        <span class="badge badge-completed">{{ 'Normal' if station_results['PHYSICIAN']['status'] == 'Within Range' else station_results['PHYSICIAN']['status'] }}</span>
-
-        {% else %}<span class="badge badge-notstarted">Pending</span>{% endif %}
-
-      </div>
-
-      {% if station_results.get('PHYSICIAN') %}
-
-      {% set phy = station_results['PHYSICIAN']['data'] %}
-
-      <p style="font-size: 0.8125rem; color: var(--slate-700); margin: 0;"><strong>Findings:</strong> {{ phy.get('physical_findings', '-') }}</p>
-
-      {% else %}
-
-      <p style="font-size: 0.8125rem; color: var(--slate-400); margin: 0;">No physical examination recorded.</p>
-
-      {% endif %}
-
-    </div>
-
-
-
-    <!-- Station 9: Psychology -->
-
-    <div class="station-card">
-
-      <div class="station-card-title">
-
-        <div class="station-title-group">
-
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-
-          </svg>
-
-          <span>Station 9: Psychological Evaluation</span>
-
-        </div>
-
-        {% if station_results.get('PSYCH') %}
-
-        <span class="badge badge-completed">{{ 'Normal' if station_results['PSYCH']['status'] == 'Within Range' else station_results['PSYCH']['status'] }}</span>
-
-        {% else %}<span class="badge badge-notstarted">Pending</span>{% endif %}
-
-      </div>
-
-      {% if station_results.get('PSYCH') %}
-
-      {% set psy = station_results['PSYCH']['data'] %}
-
-      <p style="font-size: 0.8125rem; color: var(--slate-700); margin: 0;"><strong>Remarks:</strong> {{ psy.get('psych_remarks', '-') }}</p>
-
-      {% else %}
-
-      <p style="font-size: 0.8125rem; color: var(--slate-400); margin: 0;">No psychological remarks recorded.</p>
-
-      {% endif %}
-
-    </div>
-
-  </div>
-
-
-
-  <!-- RIGHT COLUMN: Physician Assessment & Sign-Off Form -->
-
-  <div>
-
-    <div class="physician-decision-card">
-
-      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: var(--space-4); color: var(--slate-900);">
-
-        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-
-        </svg>
-
-        <h3 style="font-size: 1rem; font-weight: 700; margin: 0;">Physician Final Verdict & Sign-off</h3>
-
-      </div>
-
-
-
-      <form action="{{ url_for('physician.review_patient', encounter_id=encounter.encounter_id) }}" method="POST">
-
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-        <div style="margin-bottom: var(--space-4);">
-
-          <label for="fit_status" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
-
-            Fit Status Assessment *
-
-          </label>
-
-          <select id="fit_status" name="fit_status" class="form-control" style="font-weight: 700;" required>
-
-            <option value="">-- Select Final Verdict --</option>
-
-            <option value="Fit for Employment" {% if existing_review and existing_review.fit_status=='Fit for Employment' %}selected{% endif %}>
-
-              Fit for Employment (Clearance Granted)
-
-            </option>
-
-            <option value="Unfit" {% if existing_review and existing_review.fit_status=='Unfit' %}selected{% endif %}>
-
-              Unfit for Employment (Medical Disqualification)
-
-            </option>
-
-            <option value="Pending Clearance" {% if existing_review and existing_review.fit_status=='Pending Clearance' %}selected{% endif %}>
-
-              Pending Specialist Clearance (Further Diagnostics)
-
-            </option>
-
-          </select>
-
-        </div>
-
-
-
-        <div style="margin-bottom: var(--space-4);">
-
-          <label for="medical_remarks" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
-
-            Physician Clinical Remarks & Recommendations *
-
-          </label>
-
-          <textarea id="medical_remarks" name="medical_remarks" class="form-control" rows="5" required
-
-            placeholder="Enter clinical remarks, diagnosis notes, or fitness restrictions...">{% if existing_review %}{{ existing_review.medical_remarks }}{% endif %}</textarea>
-
-        </div>
-
-
-
-        <div style="background-color: var(--primary-50); border: 1px solid var(--primary-200); border-radius: var(--radius-md); padding: 0.85rem; font-size: 0.775rem; color: var(--primary-900); display: flex; gap: 0.5rem; align-items: flex-start; margin-bottom: var(--space-4);">
-
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="flex-shrink: 0; color: var(--primary-700);">
-
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-
-          </svg>
-
-          <span>Submitting locks all 9 station results and automatically advances the patient status to <strong>Ready for Release</strong>.</span>
-
-        </div>
-
-
-
-        <!-- Doctor E-Signature Pad (Flowchart: Doctor approves and e-signs) -->
-
-        <div style="margin-bottom: var(--space-4);">
-
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-
-            <label class="form-label" style="font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin: 0;">
-
-              Attending Physician E-Signature *
-
-            </label>
-
-            <button type="button" class="btn btn-secondary btn-sm" onclick="clearSignaturePad()" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">Clear Signature</button>
-
-          </div>
-
-          <div style="border: 1.5px dashed var(--primary-300); border-radius: var(--radius-md); background: #ffffff; text-align: center; position: relative;">
-
-            <canvas id="physicianSigCanvas" width="380" height="120" style="touch-action: none; cursor: crosshair; max-width: 100%; display: block; margin: 0 auto;"></canvas>
-
-            <div id="sigPlaceholder" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; color: var(--slate-400); font-size: 0.8rem;">
-
-              Draw digital signature here
-
-            </div>
-
-          </div>
-
-          <input type="hidden" name="signature_data" id="signatureDataInput" value="{{ existing_review.signature_data if existing_review else '' }}">
-
-          {% if existing_review and existing_review.signature_data %}
-
-          <div style="margin-top: 0.35rem; font-size: 0.75rem; color: #16a34a; font-weight: 600;">
-
-            ? Existing digital signature on file (sign again above to replace).
-
-          </div>
-
+        {% if existing_review %}
+          {% if existing_review.fit_status == 'Fit for Employment' %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-cleared">Signed Off: Fit</span>
+          {% elif existing_review.fit_status == 'Unfit' %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-unfit">Signed Off: Unfit</span>
+          {% else %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-retest">{{ existing_review.fit_status }}</span>
           {% endif %}
-
-        </div>
-
-
-
-        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-
-          <button type="submit" onclick="prepareSignatureSubmission()" class="btn btn-primary btn-block btn-lg" style="width: 100%; display: flex; justify-content: center; align-items: center; gap: 0.5rem; padding: 0.8rem 1.25rem; font-weight: 600;">
-
-            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-
-            </svg>
-
-            <span>Approve & E-Sign Examination</span>
-
-          </button>
-
-
-
-          <button type="button" onclick="openReturnModal()" class="btn btn-secondary btn-block" style="width: 100%; display: flex; justify-content: center; align-items: center; gap: 0.5rem; padding: 0.65rem 1rem; color: #b45309; border-color: #fde68a; background: #fffbeb;">
-
-            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-
-            </svg>
-
-            <span>Return for Follow-up / Correction</span>
-
-          </button>
-
-        </div>
-
-      </form>
-
+        {% endif %}
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-3 small" style="color: var(--ihsc-muted, #64748b);">
+        <span><strong style="color: var(--ihsc-text, #0f172a);">{{ encounter.gender }}</strong> &bull; DOB: <span class="tabular-nums">{{ encounter.dob }}</span></span>
+        <span>&bull;</span>
+        <span>Agency: <strong style="color: var(--ihsc-text, #0f172a);">{{ encounter.agency_name or 'Direct / Walk-in' }}</strong> ({{ encounter.destination_country or 'Domestic' }})</span>
+        <span>&bull;</span>
+        <span>Package: <strong style="color: var(--ihsc-navy, #1e3a8a);">{{ encounter.package_name or 'Standard Medical Package' }}</strong></span>
+        <span>&bull;</span>
+        <span>Registered: <span class="tabular-nums">{{ (encounter.registered_at|string)[:16] if encounter.registered_at else '—' }}</span></span>
+      </div>
     </div>
 
+    <div class="d-flex align-items-center gap-2">
+      <a href="{{ url_for('physician.queue') }}" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+        </svg>
+        <span>Back to Queue</span>
+      </a>
+    </div>
   </div>
 
+  {% if not prereqs_complete %}
+  <div class="mt-3 p-2 px-3 rounded d-flex flex-wrap align-items-center gap-2 badge-warning" role="status">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+    </svg>
+    <span class="small fw-semibold">
+      Sign-off prerequisites incomplete. Pending diagnostic stations:
+      <strong class="tabular-nums">{{ missing_stations | join(', ') }}</strong>
+    </span>
+  </div>
+  {% endif %}
 </div>
 
+{# 50/50 Split-Screen Portfolio #}
+<div class="portfolio-split-grid">
+  {# LEFT PANE: Demographics, Vitals & Ancillary Stations #}
+  <div class="portfolio-pane">
+    {# 1. Patient Demographics #}
+    <section class="clinical-card" aria-labelledby="card-demographics">
+      <div class="clinical-card-header">
+        <h2 class="clinical-card-title" id="card-demographics">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Patient Demographics &amp; Maritime Credentials</span>
+        </h2>
+        <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">Identity Verified</span>
+      </div>
+      <div class="clinical-card-body">
+        <div class="demo-grid">
+          <div>
+            <div class="demo-field-label">Passport No.</div>
+            <div class="demo-field-value tabular-nums">{{ encounter.passport_number or '—' }}</div>
+          </div>
+          <div>
+            <div class="demo-field-label">Seaman's Book</div>
+            <div class="demo-field-value tabular-nums">{{ encounter.seamans_book_no or '—' }}</div>
+          </div>
+          <div>
+            <div class="demo-field-label">Flag State</div>
+            <div class="demo-field-value">{{ encounter.flag_state or '—' }}</div>
+          </div>
+          <div>
+            <div class="demo-field-label">Rank / Occupation</div>
+            <div class="demo-field-value">{{ encounter.seafarer_rank or encounter.occupation or '—' }}</div>
+          </div>
+          <div>
+            <div class="demo-field-label">Employer / Principal</div>
+            <div class="demo-field-value">{{ encounter.employer or encounter.agency_name or '—' }}</div>
+          </div>
+          <div>
+            <div class="demo-field-label">Civil Status / Nationality</div>
+            <div class="demo-field-value">{{ encounter.civil_status or '—' }} / {{ encounter.nationality or '—' }}</div>
+          </div>
+          <div>
+            <div class="demo-field-label">Contact Number</div>
+            <div class="demo-field-value tabular-nums">{{ encounter.contact_number or '—' }}</div>
+          </div>
+          <div>
+            <div class="demo-field-label">Email Address</div>
+            <div class="demo-field-value">{{ encounter.email_address or '—' }}</div>
+          </div>
+          <div>
+            <div class="demo-field-label">Birthplace</div>
+            <div class="demo-field-value">{{ encounter.place_of_birth or '—' }}</div>
+          </div>
+        </div>
+        {% if encounter.permanent_address %}
+        <div class="mt-2 pt-2 border-top">
+          <div class="demo-field-label">Permanent Address</div>
+          <div class="demo-field-value">{{ encounter.permanent_address }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    {# 2. Vital Signs & Anthropometrics #}
+    <section class="clinical-card" aria-labelledby="card-vitals">
+      <div class="clinical-card-header">
+        <h2 class="clinical-card-title" id="card-vitals">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+          <span>Vital Signs &amp; Anthropometrics</span>
+        </h2>
+        <div class="d-flex align-items-center gap-2">
+          {% if vitals %}
+            {% if vitals.status == 'For Medical Review' %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-out-of-range">For Medical Review</span>
+            {% else %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-cleared">{{ vitals.status }}</span>
+            {% endif %}
+          {% else %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Pending</span>
+          {% endif %}
+          <button type="button" class="retest-station-link" onclick="openRetestForStation('VITALS')">Re-Test</button>
+        </div>
+      </div>
+      <div class="clinical-card-body">
+        {% if vitals %}
+          {% set vd = vitals.data %}
+          {% set sys = vd.get('bp_systolic', '')|int(0) %}
+          {% set dia = vd.get('bp_diastolic', '')|int(0) %}
+          {% set bp_high = sys >= 140 or dia >= 90 %}
+          {% set bmi_f = vd.get('bmi', '')|float(0.0) %}
+          {% set bmi_flag = bmi_f > 0 and (bmi_f < 18.5 or bmi_f >= 30.0) %}
+          {% set hr = vd.get('pulse_rate', '')|int(0) %}
+          {% set hr_flag = hr > 0 and (hr < 50 or hr > 100) %}
+          <div class="vitals-strip">
+            <div class="vital-tile">
+              <div class="vital-label">Height</div>
+              <div class="vital-reading tabular-nums">{{ vd.get('height_cm', '—') }} <span class="small fw-normal text-muted">cm</span></div>
+            </div>
+            <div class="vital-tile">
+              <div class="vital-label">Weight</div>
+              <div class="vital-reading tabular-nums">{{ vd.get('weight_kg', '—') }} <span class="small fw-normal text-muted">kg</span></div>
+            </div>
+            <div class="vital-tile {% if bmi_flag %}is-abnormal{% endif %}">
+              <div class="vital-label">BMI {% if bmi_flag %}<span class="badge rounded-pill px-1 badge-high ms-1">FLAG</span>{% endif %}</div>
+              <div class="vital-reading tabular-nums">{{ vd.get('bmi', '—') }} <span class="small fw-normal text-muted">kg/m²</span></div>
+            </div>
+            <div class="vital-tile {% if bp_high %}is-abnormal{% endif %}">
+              <div class="vital-label">Blood Pressure {% if bp_high %}<span class="badge rounded-pill px-1 badge-high ms-1">HIGH</span>{% endif %}</div>
+              <div class="vital-reading tabular-nums">{{ vd.get('bp_systolic', '—') }}/{{ vd.get('bp_diastolic', '—') }} <span class="small fw-normal text-muted">mmHg</span></div>
+            </div>
+            <div class="vital-tile {% if hr_flag %}is-abnormal{% endif %}">
+              <div class="vital-label">Pulse Rate {% if hr_flag %}<span class="badge rounded-pill px-1 badge-high ms-1">FLAG</span>{% endif %}</div>
+              <div class="vital-reading tabular-nums">{{ vd.get('pulse_rate', '—') }} <span class="small fw-normal text-muted">bpm</span></div>
+            </div>
+            <div class="vital-tile">
+              <div class="vital-label">Respiratory Rate</div>
+              <div class="vital-reading tabular-nums">{{ vd.get('resp_rate', '—') }} <span class="small fw-normal text-muted">/min</span></div>
+            </div>
+          </div>
+          <div class="station-meta-foot">
+            <span>Recorded by: <strong>{{ vitals.recorded_by or 'Staff' }}</strong></span>
+            <span class="tabular-nums">{{ (vitals.recorded_at|string)[:16] if vitals.recorded_at else '—' }}</span>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">Vital signs and anthropometrics have not been encoded yet.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {# 3. Ancillary Station Findings (XRAY, OPTICAL, ECG, AUDIO, DENTAL, PHYSICIAN, PSYCH) #}
+    {# Physical Examination #}
+    <section class="clinical-card" aria-labelledby="card-pe">
+      <div class="clinical-card-header">
+        <h2 class="clinical-card-title" id="card-pe">
+          <span>Physical Examination (PE)</span>
+        </h2>
+        <div class="d-flex align-items-center gap-2">
+          {% if pe %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small {% if pe.status == 'For Medical Review' %}badge-out-of-range{% else %}badge-cleared{% endif %}">{{ pe.status }}</span>
+          {% else %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Pending</span>
+          {% endif %}
+          <button type="button" class="retest-station-link" onclick="openRetestForStation('PHYSICIAN')">Re-Test</button>
+        </div>
+      </div>
+      <div class="clinical-card-body">
+        {% if pe %}
+          {% set pd = pe.data %}
+          {% set sys_items = [
+            ('Skin', pd.get('sys_skin')), ('Eyes', pd.get('sys_eyes')), ('Ears', pd.get('sys_ears')),
+            ('Nose', pd.get('sys_nose')), ('Throat', pd.get('sys_throat')), ('Lungs', pd.get('sys_lungs')),
+            ('Heart', pd.get('sys_heart')), ('Breast', pd.get('sys_breast')), ('Abdomen', pd.get('sys_abdomen')),
+            ('Back', pd.get('sys_back')), ('Rectum', pd.get('sys_rectum')), ('Genitourinary', pd.get('sys_gu')),
+            ('Extremities', pd.get('sys_extremities')), ('Reflexes', pd.get('sys_reflexes'))
+          ] %}
+          <div class="pe-systems-list">
+            {% for sys_label, sys_val in sys_items %}
+              <span class="pe-sys-chip {% if sys_val == 'Normal' %}is-normal{% elif sys_val %}is-abnormal{% endif %}">
+                {{ sys_label }}: {{ sys_val or 'Unchecked' }}
+              </span>
+            {% endfor %}
+          </div>
+          <div class="demo-field-label">Physical Exam Clinical Findings</div>
+          <div class="ancillary-note-box">{{ pd.get('physical_findings') or 'No remarkable physical exam findings recorded.' }}</div>
+          <div class="station-meta-foot">
+            <span>Examiner: <strong>{{ pe.recorded_by or 'Physician' }}</strong></span>
+            <span class="tabular-nums">{{ (pe.recorded_at|string)[:16] if pe.recorded_at else '—' }}</span>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">Physical examination findings not yet submitted.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {# Chest X-Ray #}
+    <section class="clinical-card" aria-labelledby="card-xray">
+      <div class="clinical-card-header">
+        <h2 class="clinical-card-title" id="card-xray"><span>Radiology (Chest X-Ray)</span></h2>
+        <div class="d-flex align-items-center gap-2">
+          {% if xray %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small {% if xray.status == 'For Medical Review' %}badge-out-of-range{% else %}badge-cleared{% endif %}">{{ xray.status }}</span>
+          {% else %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Pending</span>
+          {% endif %}
+          <button type="button" class="retest-station-link" onclick="openRetestForStation('XRAY')">Re-Test</button>
+        </div>
+      </div>
+      <div class="clinical-card-body">
+        {% if xray %}
+          {% set xd = xray.data %}
+          <div class="ancillary-kv-grid mb-2">
+            <div>
+              <div class="demo-field-label">Film No.</div>
+              <div class="demo-field-value tabular-nums">{{ xd.get('film_no') or '—' }}</div>
+            </div>
+            <div>
+              <div class="demo-field-label">Examination</div>
+              <div class="demo-field-value">{{ xd.get('examination') or 'CHEST PA VIEW' }}</div>
+            </div>
+          </div>
+          <div class="demo-field-label">Radiological Findings &amp; Impression</div>
+          <div class="ancillary-note-box">{{ xd.get('findings') or '—' }}{% if xd.get('impression') %}
+Impression: {{ xd.get('impression') }}{% endif %}</div>
+          <div class="station-meta-foot">
+            <span>Recorded by: <strong>{{ xray.recorded_by or 'X-Ray Staff' }}</strong></span>
+            <span class="tabular-nums">{{ (xray.recorded_at|string)[:16] if xray.recorded_at else '—' }}</span>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">Chest X-Ray results pending.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {# Optical / Visual Acuity & Ishihara #}
+    <section class="clinical-card" aria-labelledby="card-optical">
+      <div class="clinical-card-header">
+        <h2 class="clinical-card-title" id="card-optical"><span>Optical &amp; Color Vision</span></h2>
+        <div class="d-flex align-items-center gap-2">
+          {% if optical %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small {% if optical.status == 'For Medical Review' %}badge-out-of-range{% else %}badge-cleared{% endif %}">{{ optical.status }}</span>
+          {% else %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Pending</span>
+          {% endif %}
+          <button type="button" class="retest-station-link" onclick="openRetestForStation('OPTICAL')">Re-Test</button>
+        </div>
+      </div>
+      <div class="clinical-card-body">
+        {% if optical %}
+          {% set od = optical.data %}
+          <div class="demo-grid">
+            <div>
+              <div class="demo-field-label">Uncorrected (OD / OS)</div>
+              <div class="demo-field-value tabular-nums">{{ od.get('uncorrected_far_od') or '—' }} / {{ od.get('uncorrected_far_os') or '—' }}</div>
+            </div>
+            <div>
+              <div class="demo-field-label">Corrected (OD / OS)</div>
+              <div class="demo-field-value tabular-nums">{{ od.get('corrected_far_od') or '—' }} / {{ od.get('corrected_far_os') or '—' }}</div>
+            </div>
+            <div>
+              <div class="demo-field-label">Ishihara Color Plate</div>
+              <div class="demo-field-value">
+                {% set ish = od.get('ishihara_result', '') %}
+                {% if ish and ('deficien' in ish|lower or 'abnormal' in ish|lower or 'fail' in ish|lower) %}
+                  <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-out-of-range">{{ ish }}</span>
+                {% else %}
+                  {{ ish or '—' }}
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="station-meta-foot">
+            <span>Recorded by: <strong>{{ optical.recorded_by or 'Optical Staff' }}</strong></span>
+            <span class="tabular-nums">{{ (optical.recorded_at|string)[:16] if optical.recorded_at else '—' }}</span>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">Optical &amp; color vision test pending.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {# ECG & Audiometry Side-by-Side Subcards #}
+    <section class="clinical-card" aria-labelledby="card-ecg">
+      <div class="clinical-card-header">
+        <h2 class="clinical-card-title" id="card-ecg"><span>Electrocardiogram (ECG)</span></h2>
+        <div class="d-flex align-items-center gap-2">
+          {% if ecg %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small {% if ecg.status == 'For Medical Review' %}badge-out-of-range{% else %}badge-cleared{% endif %}">{{ ecg.status }}</span>
+          {% else %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Pending</span>
+          {% endif %}
+          <button type="button" class="retest-station-link" onclick="openRetestForStation('ECG')">Re-Test</button>
+        </div>
+      </div>
+      <div class="clinical-card-body">
+        {% if ecg %}
+          {% set ed = ecg.data %}
+          <div class="ancillary-kv-grid mb-2">
+            <div>
+              <div class="demo-field-label">Rhythm</div>
+              <div class="demo-field-value">{{ ed.get('rhythm') or 'Normal Sinus Rhythm' }}</div>
+            </div>
+            <div>
+              <div class="demo-field-label">Ventricular Rate</div>
+              <div class="demo-field-value tabular-nums">{{ ed.get('rate') or '—' }} bpm</div>
+            </div>
+          </div>
+          <div class="demo-field-label">ECG Impression</div>
+          <div class="ancillary-note-box">{{ ed.get('impression') or '—' }}</div>
+          <div class="station-meta-foot">
+            <span>Recorded by: <strong>{{ ecg.recorded_by or 'ECG Staff' }}</strong></span>
+            <span class="tabular-nums">{{ (ecg.recorded_at|string)[:16] if ecg.recorded_at else '—' }}</span>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">ECG recording pending.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {# Audiometry #}
+    <section class="clinical-card" aria-labelledby="card-audio">
+      <div class="clinical-card-header">
+        <h2 class="clinical-card-title" id="card-audio"><span>Audiometry (Hearing Thresholds)</span></h2>
+        <div class="d-flex align-items-center gap-2">
+          {% if audio %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small {% if audio.status == 'For Medical Review' %}badge-out-of-range{% else %}badge-cleared{% endif %}">{{ audio.status }}</span>
+          {% else %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Pending</span>
+          {% endif %}
+          <button type="button" class="retest-station-link" onclick="openRetestForStation('AUDIO')">Re-Test</button>
+        </div>
+      </div>
+      <div class="clinical-card-body">
+        {% if audio %}
+          {% set ad = audio.data %}
+          <div class="demo-grid mb-2">
+            <div>
+              <div class="demo-field-label">Right Ear (AD)</div>
+              <div class="demo-field-value">{{ ad.get('right_ear') or '—' }}</div>
+            </div>
+            <div>
+              <div class="demo-field-label">Left Ear (AS)</div>
+              <div class="demo-field-value">{{ ad.get('left_ear') or '—' }}</div>
+            </div>
+            <div>
+              <div class="demo-field-label">Speech Clarity</div>
+              <div class="demo-field-value">{{ ad.get('speech_clarity') or '—' }}</div>
+            </div>
+          </div>
+          {% if ad.get('air_r_500') or ad.get('air_l_500') %}
+          <div class="table-responsive mb-2">
+            <table class="table table-compact table-bordered mb-0 text-center small tabular-nums">
+              <thead>
+                <tr style="background:#f8fafc;">
+                  <th class="py-1 px-2 text-start">Ear (dB HL)</th>
+                  <th class="py-1 px-1">250</th><th class="py-1 px-1">500</th><th class="py-1 px-1">1k</th><th class="py-1 px-1">2k</th>
+                  <th class="py-1 px-1">3k</th><th class="py-1 px-1">4k</th><th class="py-1 px-1">6k</th><th class="py-1 px-1">8k</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="py-1 px-2 text-start fw-semibold">Right</td>
+                  {% for hz in ['250','500','1000','2000','3000','4000','6000','8000'] %}
+                  {% set db = ad.get('air_r_' ~ hz, '') %}
+                  <td class="py-1 px-1 {% if db and db|int(0) > 25 %}text-danger fw-bold{% endif %}">{{ db or '—' }}</td>
+                  {% endfor %}
+                </tr>
+                <tr>
+                  <td class="py-1 px-2 text-start fw-semibold">Left</td>
+                  {% for hz in ['250','500','1000','2000','3000','4000','6000','8000'] %}
+                  {% set db = ad.get('air_l_' ~ hz, '') %}
+                  <td class="py-1 px-1 {% if db and db|int(0) > 25 %}text-danger fw-bold{% endif %}">{{ db or '—' }}</td>
+                  {% endfor %}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          {% endif %}
+          {% if ad.get('audio_remarks') %}
+          <div class="ancillary-note-box">{{ ad.get('audio_remarks') }}</div>
+          {% endif %}
+          <div class="station-meta-foot">
+            <span>Recorded by: <strong>{{ audio.recorded_by or 'Audiometry Staff' }}</strong></span>
+            <span class="tabular-nums">{{ (audio.recorded_at|string)[:16] if audio.recorded_at else '—' }}</span>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">Audiometry thresholds pending.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {# Dental & Psychology #}
+    <section class="clinical-card" aria-labelledby="card-dental-psych">
+      <div class="clinical-card-header">
+        <h2 class="clinical-card-title" id="card-dental-psych"><span>Dental &amp; Psychological Evaluation</span></h2>
+        <div class="d-flex align-items-center gap-1">
+          <button type="button" class="retest-station-link" onclick="openRetestForStation('DENTAL')">Re-Test Dental</button>
+          <button type="button" class="retest-station-link" onclick="openRetestForStation('PSYCH')">Re-Test Psych</button>
+        </div>
+      </div>
+      <div class="clinical-card-body">
+        <div class="mb-3">
+          <div class="d-flex align-items-center justify-content-between mb-1">
+            <span class="demo-field-label mb-0">Dental Examination</span>
+            {% if dental %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small {% if dental.status == 'For Medical Review' %}badge-out-of-range{% else %}badge-cleared{% endif %}">{{ dental.status }}</span>
+            {% else %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Pending</span>
+            {% endif %}
+          </div>
+          {% if dental %}
+            {% set dd = dental.data %}
+            <div class="small mb-1">Oral Hygiene: <strong>{{ dd.get('oral_hygiene') or '—' }}</strong></div>
+            <div class="ancillary-note-box">{{ dd.get('dental_notes') or 'No dental notes recorded.' }}</div>
+          {% else %}
+            <div class="small text-muted">Dental exam pending.</div>
+          {% endif %}
+        </div>
+
+        <div class="pt-2 border-top">
+          <div class="d-flex align-items-center justify-content-between mb-1">
+            <span class="demo-field-label mb-0">Psychological Evaluation</span>
+            {% if psych %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small {% if psych.status == 'For Medical Review' %}badge-out-of-range{% else %}badge-cleared{% endif %}">{{ psych.status }}</span>
+            {% else %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Pending</span>
+            {% endif %}
+          </div>
+          {% if psych %}
+            {% set psd = psych.data %}
+            <div class="ancillary-kv-grid mb-1">
+              <div class="small">IQ Level: <strong>{{ psd.get('iq_level') or '—' }}</strong></div>
+              <div class="small">Emotional Stability: <strong>{{ psd.get('emotional_stability') or '—' }}</strong></div>
+            </div>
+            <div class="ancillary-note-box">{{ psd.get('psych_remarks') or 'No psychological remarks recorded.' }}</div>
+          {% else %}
+            <div class="small text-muted">Psychological assessment pending.</div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  {# RIGHT PANE: Consolidated Lab Results (Form 007) with Abnormal Flags PINNED AT THE TOP #}
+  <div class="portfolio-pane">
+    {# PINNED AT TOP: Abnormal Flags & Out-of-Range Findings #}
+    {% set has_any_flag = (flagged_anomalies|length > 0) or (ns.numeric_flags|length > 0) or (ns.qual_flags|length > 0) %}
+    <section class="anomaly-alert-card {% if not has_any_flag %}is-clear{% endif %}" aria-labelledby="pinned-anomaly-heading">
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+        <h2 class="h6 fw-bold mb-0 d-flex align-items-center gap-2" id="pinned-anomaly-heading"
+            style="color: {% if has_any_flag %}#dc2626{% else %}#166534{% endif %};">
+          {% if has_any_flag %}
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+          </svg>
+          <span>Pinned Abnormal &amp; Out-of-Range Findings</span>
+          {% else %}
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          <span>No Out-of-Range Clinical Flags Detected</span>
+          {% endif %}
+        </h2>
+        {% if has_any_flag %}
+        <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-out-of-range tabular-nums">
+          {{ ns.numeric_flags|length + ns.qual_flags|length + flagged_anomalies|length }} Flag{{ '' if (ns.numeric_flags|length + ns.qual_flags|length + flagged_anomalies|length) == 1 else 's' }}
+        </span>
+        {% else %}
+        <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-cleared">All Clear</span>
+        {% endif %}
+      </div>
+
+      {% if has_any_flag %}
+        <div class="d-flex flex-column gap-2">
+          {% for nf in ns.numeric_flags %}
+          <div class="anomaly-item-row">
+            <div>
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-high me-1">{{ nf.flag }}</span>
+              <strong>{{ nf.label }}</strong>
+              <span class="text-muted small">({{ nf.group }})</span>
+            </div>
+            <div class="tabular-nums">
+              <strong style="color: #dc2626;">{{ nf.value }} {{ nf.unit }}</strong>
+              <span class="text-muted small ms-1">[Ref: {{ nf.min }}–{{ nf.max }}]</span>
+            </div>
+          </div>
+          {% endfor %}
+
+          {% for qf in ns.qual_flags %}
+          <div class="anomaly-item-row">
+            <div>
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-out-of-range me-1">ABNORMAL</span>
+              <strong>{{ qf.label }}</strong>
+            </div>
+            <div>
+              {% if qf.sensitive %}
+                {% if can_reveal_sensitive %}
+                  <span class="sensitive-masked-pill sensitive-field-value" data-sensitive-value="{{ qf.value }}" data-masked-label="•••••••• (RBAC Masked)">•••••••• (RBAC Masked)</span>
+                {% else %}
+                  <span class="sensitive-masked-pill">Confidential (Restricted)</span>
+                {% endif %}
+              {% else %}
+                <strong style="color: #dc2626;">{{ qf.value }}</strong>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+
+          {% for fa in flagged_anomalies %}
+          <div class="anomaly-item-row">
+            <div>
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-out-of-range me-1">STATION FLAG</span>
+              <strong>{{ fa.station }}</strong>
+            </div>
+            <div class="small" style="color: #991b1b;">
+              Flagged <em>For Medical Review</em> by encoding staff
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small mb-0" style="color: #166534;">
+          Evaluated Form 007 numeric assays and ancillary station statuses fall within expected baseline reference intervals.
+        </p>
+      {% endif %}
+    </section>
+
+    {# Consolidated Form 007 Lab Results Card #}
+    <section class="clinical-card" aria-labelledby="card-lab-form007">
+      <div class="clinical-card-header">
+        <div>
+          <h2 class="clinical-card-title" id="card-lab-form007">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>
+            </svg>
+            <span>Consolidated Laboratory Report (Form 007)</span>
+          </h2>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          {% if lab %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small {% if lab.status == 'For Medical Review' %}badge-out-of-range{% else %}badge-cleared{% endif %}">{{ lab.status }}</span>
+          {% else %}
+            <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Pending</span>
+          {% endif %}
+          <a href="{{ url_for('station.print_lab_form', encounter_id=encounter.encounter_id) }}" target="_blank"
+             class="btn btn-sm btn-outline-secondary py-1 px-2 d-inline-flex align-items-center gap-1" style="font-size: 0.75rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>
+            </svg>
+            <span>Print Form 007</span>
+          </a>
+          <button type="button" class="retest-station-link" onclick="openRetestForStation('LAB')">Re-Test Lab</button>
+        </div>
+      </div>
+
+      {% if lab %}
+      <div class="table-responsive">
+        <table class="lab-review-table mb-0">
+          <thead>
+            <tr>
+              <th>Test / Parameter</th>
+              <th>Result</th>
+              <th>Reference Interval ({{ sex_key }})</th>
+              <th class="text-end">Flag</th>
+            </tr>
+          </thead>
+          <tbody>
+            {# Numeric Hematology & Blood Chemistry Panels #}
+            {% set panel_tracker = namespace(last_group='') %}
+            {% for grp, label, raw_val, rmin, rmax, unit in lab_specs %}
+              {% if grp != panel_tracker.last_group %}
+                {% set panel_tracker.last_group = grp %}
+                <tr><td colspan="4" class="lab-group-header">{{ grp }}</td></tr>
+              {% endif %}
+              {% set num_val = raw_val|float(-999999.0) if (raw_val is not none and (raw_val|string)|trim != '') else -999999.0 %}
+              {% set is_low = num_val != -999999.0 and num_val < rmin %}
+              {% set is_high = num_val != -999999.0 and num_val > rmax %}
+              <tr class="{% if is_low or is_high %}lab-row-abnormal{% endif %}">
+                <td>{{ label }}</td>
+                <td class="tabular-nums fw-semibold">
+                  {% if raw_val is not none and (raw_val|string)|trim != '' %}
+                    {{ raw_val }} <span class="text-muted fw-normal small">{{ unit }}</span>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td class="tabular-nums text-muted">{{ rmin }} – {{ rmax }} {{ unit }}</td>
+                <td class="text-end">
+                  {% if is_high %}
+                    <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-high">HIGH</span>
+                  {% elif is_low %}
+                    <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-out-of-range">LOW</span>
+                  {% elif num_val != -999999.0 %}
+                    <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal">Normal</span>
+                  {% else %}
+                    <span class="text-muted small">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+
+            {# Coagulation / Protime #}
+            {% if lab_data.get('protime_patient') or lab_data.get('protime_inr') %}
+            <tr><td colspan="4" class="lab-group-header">Coagulation &amp; Blood Typing</td></tr>
+            <tr>
+              <td>Blood / Rh Type</td>
+              <td class="fw-semibold" colspan="2">{{ lab_data.get('blood_type') or '—' }}</td>
+              <td class="text-end"><span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">Typed</span></td>
+            </tr>
+            <tr>
+              <td>Protime (PT / % Act / INR / APTT)</td>
+              <td class="tabular-nums fw-semibold" colspan="2">
+                PT {{ lab_data.get('protime_patient', '—') }}s &bull; {{ lab_data.get('protime_activity', '—') }}% &bull; INR {{ lab_data.get('protime_inr', '—') }} &bull; APTT {{ lab_data.get('protime_aptt', '—') }}s
+              </td>
+              <td class="text-end"><span class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal">Recorded</span></td>
+            </tr>
+            {% endif %}
+
+            {# Urinalysis & Fecalysis #}
+            <tr><td colspan="4" class="lab-group-header">Urinalysis &amp; Fecalysis</td></tr>
+            <tr>
+              <td>Urine Physical (Color / Transp / pH / Sp.G)</td>
+              <td class="tabular-nums" colspan="3">
+                {{ lab_data.get('urine_color', '—') }} / {{ lab_data.get('urine_transparency', '—') }} &bull; pH {{ lab_data.get('urine_ph', '—') }} &bull; Sp.Gr {{ lab_data.get('urine_spgravity', '—') }}
+              </td>
+            </tr>
+            <tr>
+              <td>Urine Chemical &amp; Microscopic</td>
+              <td class="tabular-nums" colspan="3">
+                Sugar: <strong>{{ lab_data.get('urine_sugar', '—') }}</strong> &bull;
+                Albumin: <strong>{{ lab_data.get('urine_albumin', '—') }}</strong> &bull;
+                Pus: {{ lab_data.get('urine_pus', '—') }} &bull;
+                RBC: {{ lab_data.get('urine_rbc', '—') }} &bull;
+                Bacteria: {{ lab_data.get('urine_bacteria', '—') }}
+              </td>
+            </tr>
+            <tr>
+              <td>Fecalysis (Consistency / Parasite)</td>
+              <td colspan="2">{{ lab_data.get('stool_consistency', '—') }} &bull; <strong>{{ lab_data.get('stool_result', 'No Ova/Parasite Seen') }}</strong></td>
+              <td class="text-end">
+                {% set st_res = (lab_data.get('stool_result') or '')|lower %}
+                {% if st_res and ('positive' in st_res or 'seen' in st_res and 'no ' not in st_res) %}
+                  <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-out-of-range">Flag</span>
+                {% else %}
+                  <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal">Normal</span>
+                {% endif %}
+              </td>
+            </tr>
+
+            {# Serology, Sensitive HIV / Hepatitis Panel (RBAC Masked) #}
+            <tr>
+              <td colspan="4" class="lab-group-header">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <span>Serology, Hepatitis &amp; Confidential Assays</span>
+                  {% if can_reveal_sensitive %}
+                  <button type="button" id="toggleSensitiveSerologyBtn"
+                          class="btn btn-sm btn-outline-primary py-0 px-2"
+                          style="font-size: 0.7rem; text-transform: none;"
+                          onclick="toggleSensitiveFields(this)">
+                    Reveal HIV / Hepatitis
+                  </button>
+                  {% else %}
+                  <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-locked">RBAC Masked</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>VDRL / RPR (Syphilis)</td>
+              <td class="fw-semibold" colspan="2">{{ lab_data.get('serology_vdrl') or '—' }}</td>
+              <td class="text-end">
+                {% set vdrl = (lab_data.get('serology_vdrl') or '')|lower %}
+                {% if vdrl and 'reactive' in vdrl and 'non' not in vdrl %}
+                  <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-out-of-range">Reactive</span>
+                {% else %}
+                  <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal">Screened</span>
+                {% endif %}
+              </td>
+            </tr>
+
+            {% set sensitive_rows = [
+              ('HIV Antibody (HIV 1 & 2)', lab_data.get('serology_hiv') or 'Not Encoded'),
+              ('HBsAg (Hepatitis B Surface Ag)', lab_data.get('serology_hbsag') or 'Not Encoded'),
+              ('Anti-HBs', lab_data.get('hep_ahbs_result') or 'Not Encoded'),
+              ('HBe-Ag', lab_data.get('hep_hbeag_result') or 'Not Encoded'),
+              ('Anti-HBc IgM', lab_data.get('hep_ahbc_result') or 'Not Encoded')
+            ] %}
+            {% for slabel, sval in sensitive_rows %}
+            <tr>
+              <td>
+                {{ slabel }}
+                <span class="badge rounded-pill px-2 py-0 fw-semibold ms-1 badge-locked" style="font-size: 0.65rem;">CONFIDENTIAL</span>
+              </td>
+              <td colspan="2">
+                {% if can_reveal_sensitive %}
+                  <span class="sensitive-masked-pill sensitive-field-value"
+                        data-sensitive-value="{{ sval }}"
+                        data-masked-label="•••••••• (Click Reveal HIV / Hepatitis)">
+                    •••••••• (Click Reveal HIV / Hepatitis)
+                  </span>
+                {% else %}
+                  <span class="sensitive-masked-pill">Masked (Physician / Admin Only)</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-locked">RBAC Protected</span>
+              </td>
+            </tr>
+            {% endfor %}
+
+            {# Microbiology, Drug & Alcohol Screen, Pregnancy #}
+            <tr><td colspan="4" class="lab-group-header">Toxicology, Microbiology &amp; Special Tests</td></tr>
+            <tr>
+              <td>Drug Screen (THC / Methamphetamine)</td>
+              <td colspan="2">
+                THC: <strong>{{ lab_data.get('drug_thc') or '—' }}</strong> &bull;
+                MET: <strong>{{ lab_data.get('drug_met') or '—' }}</strong>
+              </td>
+              <td class="text-end">
+                {% if 'positive' in ((lab_data.get('drug_thc') or '')|lower) or 'positive' in ((lab_data.get('drug_met') or '')|lower) %}
+                  <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-out-of-range">Positive</span>
+                {% else %}
+                  <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal">Negative</span>
+                {% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td>Alcohol Test (BAC / Remarks)</td>
+              <td class="tabular-nums" colspan="3">{{ lab_data.get('alcohol_bac') or '0.00 % BAC' }} ({{ lab_data.get('alcohol_remarks') or 'Negative' }})</td>
+            </tr>
+            {% if is_female or lab_data.get('pregnancy_result') %}
+            <tr>
+              <td>Pregnancy Test (hCG)</td>
+              <td class="fw-semibold" colspan="2">{{ lab_data.get('pregnancy_result') or 'N/A' }}</td>
+              <td class="text-end">
+                {% if 'positive' in ((lab_data.get('pregnancy_result') or '')|lower) %}
+                  <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Positive</span>
+                {% else %}
+                  <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal">Recorded</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endif %}
+            {% if lab_data.get('micro_findings') or lab_data.get('micro_culture') %}
+            <tr>
+              <td>Microbiology ({{ lab_data.get('micro_specimen', 'Specimen') }})</td>
+              <td colspan="3">
+                Smear: {{ lab_data.get('micro_findings', '—') }} &bull;
+                Culture: {{ lab_data.get('micro_culture', '—') }}
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+      <div class="clinical-card-body pt-2 pb-2">
+        <div class="station-meta-foot mt-0 pt-0 border-0">
+          <span>Medical Technologist: <strong>{{ lab.recorded_by or 'Lab Tech' }}</strong></span>
+          <span class="tabular-nums">{{ (lab.recorded_at|string)[:16] if lab.recorded_at else '—' }}</span>
+        </div>
+      </div>
+      {% else %}
+      <div class="clinical-card-body">
+        <p class="small text-muted mb-0">Laboratory Form 007 results have not been encoded yet.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    {# Prior Physician Remarks Summary if Already Validated #}
+    {% if existing_review %}
+    <section class="clinical-card" aria-labelledby="card-existing-review">
+      <div class="clinical-card-header">
+        <h2 class="clinical-card-title" id="card-existing-review"><span>Current Validation Record</span></h2>
+        <span class="tabular-nums small text-muted">{{ (existing_review.validated_at|string)[:16] if existing_review.validated_at else '' }}</span>
+      </div>
+      <div class="clinical-card-body">
+        <div class="small mb-1">
+          Decision: <strong>{{ existing_review.fit_status }}</strong> &bull;
+          Attestation: <code class="tabular-nums small">{{ existing_review.signature_data or 'AUTHENTICATED_SIGN_OFF' }}</code>
+        </div>
+        <div class="ancillary-note-box">{{ existing_review.medical_remarks or 'No remarks recorded.' }}</div>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+
+{# Sticky Bottom Clinical Decision Action Bar #}
+<div class="physician-sticky-bar" role="region" aria-label="Physician Validation Actions">
+  <div>
+    <div class="small fw-bold" style="color: var(--ihsc-navy, #1e3a8a);">
+      Clinical Decision &amp; Authenticated Sign-Off
+    </div>
+    <div class="small" style="color: var(--ihsc-muted, #64748b);">
+      {% if not prereqs_complete %}
+        <span class="text-warning fw-semibold">Waiting on: {{ missing_stations | join(', ') }}</span>
+      {% elif existing_review %}
+        Last decision: <strong>{{ existing_review.fit_status }}</strong> (<span class="tabular-nums">{{ (existing_review.validated_at|string)[:16] if existing_review.validated_at else 'Updated' }}</span>)
+      {% else %}
+        All required diagnostic stations completed. Ready for physician sign-off.
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <button type="button"
+            class="btn btn-sm btn-unfit-red px-3 py-2"
+            data-bs-toggle="modal"
+            data-bs-target="#markUnfitModal"
+            {% if not prereqs_complete %}disabled title="Complete required stations before marking Unfit"{% endif %}>
+      Mark Unfit
+    </button>
+    <button type="button"
+            class="btn btn-sm btn-retest-purple px-3 py-2"
+            data-bs-toggle="modal"
+            data-bs-target="#orderRetestModal">
+      Order Re-Test
+    </button>
+    <button type="button"
+            class="btn btn-sm btn-ihsc-navy px-4 py-2"
+            data-bs-toggle="modal"
+            data-bs-target="#approveSignOffModal"
+            {% if not prereqs_complete %}disabled title="All required stations must be completed before sign-off"{% endif %}>
+      Approve &amp; Sign-Off
+    </button>
+  </div>
+</div>
+
+{# MODAL 1: Approve & Sign-Off (Authenticated Confirmation — NO signature canvas) #}
+<div class="modal fade" id="approveSignOffModal" tabindex="-1" aria-labelledby="approveSignOffModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header modal-approve-header">
+        <h5 class="modal-title fw-bold" id="approveSignOffModalLabel">Approve &amp; Authenticated Clinical Sign-Off</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ url_for('physician.review_patient', encounter_id=encounter.encounter_id) }}" method="POST">
+        <div class="modal-body">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="signature_data" value="AUTHENTICATED_SIGN_OFF:{{ current_user.full_name or current_user.username }}">
+
+          <div class="p-2 px-3 rounded mb-3 small" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;">
+            Signing off as <strong>{{ current_user.full_name or current_user.username }}</strong> ({{ current_user.role_name }}) for
+            <strong class="tabular-nums">{{ encounter.patient_number }}</strong> — {{ encounter.last_name }}, {{ encounter.first_name }}.
+          </div>
+
+          <div class="mb-3">
+            <label for="approveFitStatus" class="form-label fw-semibold small">Clinical Fitness Determination</label>
+            <select id="approveFitStatus" name="fit_status" class="form-select" required>
+              <option value="Fit for Employment" {% if not existing_review or existing_review.fit_status == 'Fit for Employment' %}selected{% endif %}>
+                Fit for Employment (Cleared)
+              </option>
+              <option value="Pending Clearance" {% if existing_review and existing_review.fit_status == 'Pending Clearance' %}selected{% endif %}>
+                Pending Clearance (Hold for Follow-up)
+              </option>
+            </select>
+          </div>
+
+          <div class="mb-2">
+            <label for="approveMedicalRemarks" class="form-label fw-semibold small">Physician Clinical Remarks</label>
+            <textarea id="approveMedicalRemarks" name="medical_remarks" class="form-control" rows="4" required
+                      placeholder="Enter final evaluation notes, conditions, or clearance confirmation...">{% if existing_review and existing_review.medical_remarks %}{{ existing_review.medical_remarks }}{% endif %}</textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-ihsc-navy px-3">Confirm Authenticated Sign-Off</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{# MODAL 2: Order Re-Test (Pending Re-Test purple styling) #}
+<div class="modal fade" id="orderRetestModal" tabindex="-1" aria-labelledby="orderRetestModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border: 1.5px solid #d8b4fe;">
+      <div class="modal-header modal-retest-header">
+        <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="orderRetestModalLabel">
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-retest">Pending Re-Test</span>
+          <span>Order Diagnostic Re-Test / Correction</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ url_for('physician.return_for_correction', encounter_id=encounter.encounter_id) }}" method="POST">
+        <div class="modal-body">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="p-2 px-3 rounded mb-3 small badge-retest">
+            Returning patient <strong class="tabular-nums">{{ encounter.patient_number }}</strong> unlocks the selected station and flags the workflow as <strong>Pending Re-Test</strong>.
+          </div>
+
+          <div class="mb-3">
+            <label for="retestStationSelect" class="form-label fw-semibold small">Target Station for Re-Test</label>
+            <select id="retestStationSelect" name="station_code" class="form-select" required>
+              <option value="LAB">LAB — Laboratory (Form 007)</option>
+              <option value="XRAY">XRAY — Chest X-Ray / Radiology</option>
+              <option value="OPTICAL">OPTICAL — Optical / Color Vision</option>
+              <option value="VITALS">VITALS — Vital Signs &amp; Anthropometrics</option>
+              <option value="ECG">ECG — Electrocardiogram</option>
+              <option value="AUDIO">AUDIO — Audiometry</option>
+              <option value="DENTAL">DENTAL — Dental Examination</option>
+              <option value="PHYSICIAN">PHYSICIAN — Physical Examination</option>
+              <option value="PSYCH">PSYCH — Psychological Evaluation</option>
+            </select>
+          </div>
+
+          <div class="mb-2">
+            <label for="orderRetestRemarks" class="form-label fw-semibold small">Physician Re-Test Instructions</label>
+            <textarea id="orderRetestRemarks" name="doctor_remarks" class="form-control" rows="4" required
+                      placeholder="Specify the parameter to repeat, specimen issue, or clinical clarification required..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-retest-purple px-3">Dispatch Re-Test Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{# MODAL 3: Mark Unfit (Mandatory Disqualification Reason) #}
+<div class="modal fade" id="markUnfitModal" tabindex="-1" aria-labelledby="markUnfitModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border: 1.5px solid #dc2626;">
+      <div class="modal-header modal-unfit-header">
+        <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="markUnfitModalLabel">
+          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-unfit">UNFIT</span>
+          <span>Mark Patient Unfit for Employment</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ url_for('physician.review_patient', encounter_id=encounter.encounter_id) }}" method="POST">
+        <div class="modal-body">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="fit_status" value="Unfit">
+          <input type="hidden" name="signature_data" value="AUTHENTICATED_SIGN_OFF:{{ current_user.full_name or current_user.username }}">
+
+          <div class="p-2 px-3 rounded mb-3 small badge-unfit">
+            You are issuing a disqualifying <strong>Unfit</strong> decision for
+            <strong class="tabular-nums">{{ encounter.patient_number }}</strong> ({{ encounter.last_name }}, {{ encounter.first_name }}).
+          </div>
+
+          <div class="mb-2">
+            <label for="unfitMedicalRemarks" class="form-label fw-semibold small">Mandatory Disqualification Reason</label>
+            <textarea id="unfitMedicalRemarks" name="medical_remarks" class="form-control" rows="4" required
+                      placeholder="Document the specific clinical findings and disqualifying condition(s)...">{% if existing_review and existing_review.fit_status == 'Unfit' and existing_review.medical_remarks %}{{ existing_review.medical_remarks }}{% endif %}</textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-unfit-red px-3">Confirm Mark Unfit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
-
-
-
-
-<!-- Return Station Modal (Flowchart: Return record for follow-up or correction) -->
-
-<div id="returnStationModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); z-index: 1050; align-items: center; justify-content: center; padding: 1rem;">
-
-  <div style="background: #ffffff; border-radius: var(--radius-lg); max-width: 480px; width: 100%; padding: 1.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);">
-
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-
-      <h3 style="font-size: 1.05rem; font-weight: 700; color: #92400e; margin: 0; display: flex; align-items: center; gap: 0.4rem;">
-
-        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-
-        </svg>
-
-        Return for Station Correction
-
-      </h3>
-
-      <button type="button" onclick="closeReturnModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--slate-400);">&times;</button>
-
-    </div>
-
-
-
-    <form action="{{ url_for('physician.return_for_correction', encounter_id=encounter.encounter_id) }}" method="POST">
-
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-      <div style="margin-bottom: 1rem;">
-
-        <label class="form-label" style="font-weight: 600;">Workstation to Return *</label>
-
-        <select name="station_code" class="form-control" required>
-
-          <option value="">-- Choose Station --</option>
-
-          <option value="LAB">Station 1: Laboratory</option>
-
-          <option value="XRAY">Station 2: X-Ray (Radiology)</option>
-
-          <option value="OPTICAL">Station 3: Optical</option>
-
-          <option value="VITALS">Station 4: Vital Signs</option>
-
-          <option value="ECG">Station 5: ECG</option>
-
-          <option value="AUDIO">Station 6: Audiometry</option>
-
-          <option value="DENTAL">Station 7: Dental</option>
-
-          <option value="PHYSICIAN">Station 8: Physical Examination</option>
-
-          <option value="PSYCH">Station 9: Psychological</option>
-
-        </select>
-
-      </div>
-
-
-
-      <div style="margin-bottom: 1.25rem;">
-
-        <label class="form-label" style="font-weight: 600;">Physician Correction Reason / Instructions *</label>
-
-        <textarea name="doctor_remarks" class="form-control" rows="4" required placeholder="Specify what parameter needs re-testing, correction, or verification..."></textarea>
-
-      </div>
-
-
-
-      <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
-
-        <button type="button" onclick="closeReturnModal()" class="btn btn-secondary">Cancel</button>
-
-        <button type="submit" class="btn btn-primary" style="background-color: #d97706; border-color: #d97706;">Confirm & Send Back to Station</button>
-
-      </div>
-
-    </form>
-
-  </div>
-
-</div>
-
-
-
+{% block extra_js %}
 <script>
+  (function () {
+    let sensitiveRevealed = false;
 
-  let sigCanvas = document.getElementById('physicianSigCanvas');
+    window.toggleSensitiveFields = function (btn) {
+      sensitiveRevealed = !sensitiveRevealed;
+      document.querySelectorAll('.sensitive-field-value').forEach(function (el) {
+        const realVal = el.getAttribute('data-sensitive-value') || 'Not Encoded';
+        const maskedLabel = el.getAttribute('data-masked-label') || '•••••••• (Confidential)';
+        el.textContent = sensitiveRevealed ? realVal : maskedLabel;
+        el.style.borderStyle = sensitiveRevealed ? 'solid' : 'dashed';
+        el.style.color = sensitiveRevealed ? '#0f172a' : '#475569';
+        el.style.background = sensitiveRevealed ? '#eff6ff' : '#f1f5f9';
+      });
+      if (btn) {
+        btn.textContent = sensitiveRevealed ? 'Mask HIV / Hepatitis' : 'Reveal HIV / Hepatitis';
+      }
+    };
 
-  let sigCtx = sigCanvas ? sigCanvas.getContext('2d') : null;
-
-  let isDrawing = false;
-
-  let hasSigned = false;
-
-
-
-  function initSigPad() {
-
-    if (!sigCanvas) return;
-
-    sigCtx.strokeStyle = '#0f172a';
-
-    sigCtx.lineWidth = 2.5;
-
-    sigCtx.lineCap = 'round';
-
-    sigCtx.lineJoin = 'round';
-
-
-
-    function getPos(e) {
-
-      const rect = sigCanvas.getBoundingClientRect();
-
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-      return {
-
-        x: (clientX - rect.left) * (sigCanvas.width / rect.width),
-
-        y: (clientY - rect.top) * (sigCanvas.height / rect.height)
-
-      };
-
+    function showModalById(modalId) {
+      const modalEl = document.getElementById(modalId);
+      if (!modalEl) return;
+      if (window.bootstrap && typeof window.bootstrap.Modal === 'function') {
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        return;
+      }
+      if (typeof window.openModal === 'function') {
+        window.openModal(modalId);
+        return;
+      }
+      modalEl.classList.add('show');
+      modalEl.style.display = 'block';
+      modalEl.removeAttribute('aria-hidden');
+      let backdrop = document.getElementById('ihscReviewModalBackdrop');
+      if (!backdrop) {
+        backdrop = document.createElement('div');
+        backdrop.id = 'ihscReviewModalBackdrop';
+        backdrop.className = 'ihsc-modal-fallback-backdrop';
+        backdrop.addEventListener('click', function () {
+          hideModalById(modalId);
+        });
+        document.body.appendChild(backdrop);
+      }
     }
 
-
-
-    function startDraw(e) {
-
-      isDrawing = true;
-
-      hasSigned = true;
-
-      const placeholder = document.getElementById('sigPlaceholder');
-
-      if (placeholder) placeholder.style.display = 'none';
-
-      const pos = getPos(e);
-
-      sigCtx.beginPath();
-
-      sigCtx.moveTo(pos.x, pos.y);
-
-      if (e.type === 'touchstart') e.preventDefault();
-
+    function hideModalById(modalId) {
+      const modalEl = document.getElementById(modalId);
+      if (!modalEl) return;
+      if (window.bootstrap && typeof window.bootstrap.Modal === 'function') {
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        return;
+      }
+      modalEl.classList.remove('show');
+      modalEl.style.display = 'none';
+      modalEl.setAttribute('aria-hidden', 'true');
+      const backdrop = document.getElementById('ihscReviewModalBackdrop');
+      if (backdrop) backdrop.remove();
     }
 
+    window.openRetestForStation = function (stationCode) {
+      const selectEl = document.getElementById('retestStationSelect');
+      if (selectEl && stationCode) {
+        selectEl.value = stationCode;
+      }
+      showModalById('orderRetestModal');
+    };
 
-
-    function draw(e) {
-
-      if (!isDrawing) return;
-
-      const pos = getPos(e);
-
-      sigCtx.lineTo(pos.x, pos.y);
-
-      sigCtx.stroke();
-
-      if (e.type === 'touchmove') e.preventDefault();
-
-    }
-
-
-
-    function stopDraw() {
-
-      isDrawing = false;
-
-    }
-
-
-
-    sigCanvas.addEventListener('mousedown', startDraw);
-
-    sigCanvas.addEventListener('mousemove', draw);
-
-    sigCanvas.addEventListener('mouseup', stopDraw);
-
-    sigCanvas.addEventListener('mouseleave', stopDraw);
-
-
-
-    sigCanvas.addEventListener('touchstart', startDraw, { passive: false });
-
-    sigCanvas.addEventListener('touchmove', draw, { passive: false });
-
-    sigCanvas.addEventListener('touchend', stopDraw);
-
-  }
-
-
-
-  function clearSignaturePad() {
-
-    if (!sigCanvas) return;
-
-    sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-
-    hasSigned = false;
-
-    document.getElementById('signatureDataInput').value = '';
-
-    const placeholder = document.getElementById('sigPlaceholder');
-
-    if (placeholder) placeholder.style.display = 'block';
-
-  }
-
-
-
-  function prepareSignatureSubmission() {
-
-    if (hasSigned && sigCanvas) {
-
-      document.getElementById('signatureDataInput').value = sigCanvas.toDataURL('image/png');
-
-    }
-
-  }
-
-
-
-  function openReturnModal() {
-
-    const modal = document.getElementById('returnStationModal');
-
-    if (modal) modal.style.display = 'flex';
-
-  }
-
-
-
-  function closeReturnModal() {
-
-    const modal = document.getElementById('returnStationModal');
-
-    if (modal) modal.style.display = 'none';
-
-  }
-
-
-
-  document.addEventListener('DOMContentLoaded', initSigPad);
-
+    document.addEventListener('click', function (e) {
+      const trigger = e.target.closest('[data-bs-toggle="modal"]');
+      if (trigger && (!window.bootstrap || typeof window.bootstrap.Modal !== 'function')) {
+        const target = trigger.getAttribute('data-bs-target');
+        if (target && target.startsWith('#')) {
+          e.preventDefault();
+          showModalById(target.slice(1));
+        }
+      }
+      const dismissBtn = e.target.closest('[data-bs-dismiss="modal"]');
+      if (dismissBtn && (!window.bootstrap || typeof window.bootstrap.Modal !== 'function')) {
+        const modalEl = dismissBtn.closest('.modal');
+        if (modalEl && modalEl.id) {
+          e.preventDefault();
+          hideModalById(modalEl.id);
+        }
+      }
+    });
+  })();
 </script>
-
+{% endblock %}

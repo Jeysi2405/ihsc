@@ -7,7 +7,83 @@
 <span class="breadcrumb-separator" aria-hidden="true">/</span>
 <a href="{{ url_for('station.station_queue', station_code='PSYCH') }}" class="breadcrumb-item">Psychology Queue</a>
 <span class="breadcrumb-separator" aria-hidden="true">/</span>
-<span class="breadcrumb-item breadcrumb-active" aria-current="page">Psychological Evaluation</span>
+<span class="breadcrumb-item breadcrumb-active" aria-current="page">Psychometric Evaluation</span>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .station-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .station-cards-grid { grid-template-columns: 1fr; }
+  }
+  .station-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .station-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1.15rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .station-card-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ihsc-navy, #1e3a8a);
+  }
+  .station-card-body {
+    padding: 1.15rem;
+  }
+  .station-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ihsc-text, #0f172a);
+    margin-bottom: 0.3rem;
+  }
+  .station-notice-box {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 6px;
+    background: #e0f2fe;
+    border: 1px solid #7dd3fc;
+    color: #0369a1;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+  }
+  .badge.station-pill {
+    border-radius: 9999px !important;
+  }
+  .badge.station-pill::before {
+    display: none !important;
+    content: none !important;
+  }
+  .badge-normal { background-color: #dcfce7 !important; color: #166534 !important; border: 1px solid #86efac !important; }
+  .badge-high, .badge-low, .badge-out-of-range { background-color: #fef2f2 !important; color: #dc2626 !important; border: 1.5px solid #dc2626 !important; }
+  .badge-warning { background-color: #fef3c7 !important; color: #b45309 !important; border: 1px solid #fcd34d !important; }
+  .badge-info { background-color: #e0f2fe !important; color: #0369a1 !important; border: 1px solid #7dd3fc !important; }
+  .badge-retest { background-color: #f3e8ff !important; color: #7e22ce !important; border: 1px solid #d8b4fe !important; }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -19,24 +95,22 @@
     <div class="patient-exam-details">
       <h1 class="patient-exam-name">
         <span>{{ encounter.last_name }}, {{ encounter.first_name }}</span>
-        <code class="font-mono">{{ encounter.patient_number }}</code>
+        <code class="font-mono tabular-nums">{{ encounter.patient_number }}</code>
       </h1>
       <div class="patient-exam-meta">
-        <span>{{ encounter.gender }} &bull; DOB: {{ encounter.dob }}</span>
+        <span>{{ encounter.gender }} &bull; DOB: <span class="tabular-nums">{{ encounter.dob }}</span></span>
         <span>&bull;</span>
-        <span class="package-tag">{{ encounter.package_name or 'Standard Medical Package' }}</span>
+        <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info station-pill">{{ encounter.package_name or 'Standard Package' }}</span>
         <span>&bull;</span>
         <span>{{ encounter.agency_name or 'Direct' }} ({{ encounter.destination_country or 'Domestic' }})</span>
       </div>
     </div>
   </div>
-  <div class="patient-exam-actions">
+  <div class="patient-exam-actions" style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
     <a href="{{ url_for('station.print_psych_entry', encounter_id=encounter.encounter_id) }}" target="_blank"
-      class="btn btn-secondary btn-sm"
-      style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
+      class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
       <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round"
-          d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
       </svg>
       <span>Print Form 002 (Intake Copy)</span>
     </a>
@@ -50,97 +124,120 @@
   </div>
 </div>
 
-<form action="{{ url_for('station.psych_entry', encounter_id=encounter.encounter_id) }}" method="POST">
+<form action="{{ url_for('station.psych_entry', encounter_id=encounter.encounter_id) }}"
+      method="POST"
+      data-autosave="true"
+      data-patient-uid="{{ encounter.patient_number }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-  <div class="bento-card" style="margin-bottom: var(--space-4);">
-    <div class="bento-card-header">
-      <div class="bento-card-title">
-        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-        </svg>
-        <span>Psychometric Aptitude & Stability Metrics</span>
+  <div class="station-cards-grid">
+    <!-- Left Card: Psychometric Assessment -->
+    <div class="station-card">
+      <div class="station-card-header">
+        <h2 class="station-card-title">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          <span>Psychometric Assessment</span>
+        </h2>
+        <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info station-pill">Form 002</span>
       </div>
-      <span class="badge badge-info" style="font-size: 0.75rem;">Standard</span>
-    </div>
-    <div class="bento-card-body">
-      <div class="grid-2" style="gap: var(--space-4);">
-        <div>
-          <label for="iq_level" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
-            Intellectual Level (IQ) *
-          </label>
+      <div class="station-card-body">
+        <div style="margin-bottom: 1rem;">
+          <label for="iq_level" class="station-label">Cognitive Function / Intellectual Capacity</label>
           <select id="iq_level" name="iq_level" class="form-control">
-            <option value="Average" {% if result_data.get('iq_level')=='Average' %}selected{% endif %}>Average / Normal (Within Standard Range)</option>
-            <option value="Above Average" {% if result_data.get('iq_level')=='Above Average' %}selected{% endif %}>Above Average (Superior Cognitive Index)</option>
-            <option value="Below Average" {% if result_data.get('iq_level')=='Below Average' %}selected{% endif %}>Below Average (Borderline)</option>
+            <option value="Average" {% if result_data.get('iq_level')=='Average' %}selected{% endif %}>Average / Functional Baseline</option>
+            <option value="Above Average" {% if result_data.get('iq_level')=='Above Average' %}selected{% endif %}>Above Average / High Function</option>
+            <option value="Below Average" {% if result_data.get('iq_level')=='Below Average' %}selected{% endif %}>Below Average / Borderline</option>
           </select>
         </div>
+
         <div>
-          <label for="emotional_stability" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
-            Emotional Stability *
-          </label>
+          <label for="emotional_stability" class="station-label">Emotional &amp; Stress Stability</label>
           <select id="emotional_stability" name="emotional_stability" class="form-control">
-            <option value="Stable" {% if result_data.get('emotional_stability')=='Stable' %}selected{% endif %}>Stable / Normal Occupational Adaptation</option>
-            <option value="Needs Monitoring" {% if result_data.get('emotional_stability')=='Needs Monitoring' %}selected{% endif %}>Needs Monitoring (High Anxiety / Stress Profile)</option>
+            <option value="Stable" {% if result_data.get('emotional_stability')=='Stable' %}selected{% endif %}>Stable &amp; Resilient</option>
+            <option value="Needs Monitoring" {% if result_data.get('emotional_stability')=='Needs Monitoring' %}selected{% endif %}>Needs Further Evaluation / Anxious</option>
           </select>
+        </div>
+
+        <div class="station-notice-box">
+          <svg width="18" height="18" style="flex-shrink: 0; margin-top: 2px;" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span><strong>Workflow Progression Notice:</strong> Submitting this psychological evaluation completes the station intake and automatically transitions the encounter status to <strong>Awaiting Result Review</strong> for final Physician validation.</span>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="bento-card" style="margin-bottom: var(--space-4);">
-    <div class="bento-card-header">
-      <div class="bento-card-title">
-        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--primary-600);">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-        </svg>
-        <span>Clinical Psychological Assessment & Clearance</span>
+    <!-- Right Card: Clinical Notes & Clearance -->
+    <div class="station-card">
+      <div class="station-card-header">
+        <h2 class="station-card-title">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Clinical Notes &amp; Disposition</span>
+        </h2>
+        <span id="stationStatusPill" class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal station-pill">Within Range</span>
       </div>
-    </div>
-    <div class="bento-card-body">
-      <div style="margin-bottom: var(--space-4);">
-        <label for="psych_remarks" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
-          Psychologist Remarks & Assessment Details *
-        </label>
-        <textarea id="psych_remarks" name="psych_remarks" class="form-control" rows="3"
-          required>{{ result_data.get('psych_remarks', 'Patient demonstrates normal cognitive functioning and emotional stability. Fit for employment.') }}</textarea>
-      </div>
+      <div class="station-card-body">
+        <div style="margin-bottom: 1rem;">
+          <label for="psych_remarks" class="station-label">Psychological Impression &amp; Clinical Notes *</label>
+          <textarea id="psych_remarks" name="psych_remarks" class="form-control" rows="5"
+            required>{{ result_data.get('psych_remarks', 'Patient demonstrates normal cognitive functioning and emotional stability. Fit for employment.') }}</textarea>
+        </div>
 
-      <div style="margin-bottom: var(--space-4);">
-        <label for="overall_status" class="form-label" style="display: block; font-size: 0.8125rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.35rem;">
-          Psychological Evaluation Clearance *
-        </label>
-        <select id="overall_status" name="overall_status" class="form-control" style="font-weight: 700;">
-          <option value="Within Range" {% if result_data.get('overall_status')=='Within Range' %}selected{% endif %}>
-            Within Normal Limits (Psychologically Cleared)
-          </option>
-          <option value="For Medical Review" {% if result_data.get('overall_status')=='For Medical Review' %}selected{% endif %}>
-            For Medical Review (Inconclusive / Emotional Disturbance)
-          </option>
-        </select>
-      </div>
-
-      <div style="background-color: var(--primary-50); border: 1px solid var(--primary-200); padding: 0.85rem 1rem; border-radius: var(--radius-md); font-size: 0.8125rem; color: var(--primary-800); display: flex; align-items: flex-start; gap: 0.6rem;">
-        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="flex-shrink: 0; color: var(--primary-600);">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span><strong>Workflow Progression Notice:</strong> Submitting this psychological evaluation completes the station intake and automatically transitions the encounter status to <strong>Awaiting Result Review</strong> for final Physician validation.</span>
+        <div>
+          <label for="overall_status" class="station-label">Psychometric Clearance Disposition</label>
+          <select id="overall_status" name="overall_status" class="form-control" style="font-weight: 700;">
+            <option value="Within Range" {% if result_data.get('overall_status')=='Within Range' %}selected{% endif %}>
+              Psychologically Fit (Recommended)
+            </option>
+            <option value="For Medical Review" {% if result_data.get('overall_status')=='For Medical Review' %}selected{% endif %}>
+              For Further Psychiatric Review
+            </option>
+          </select>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="sticky-exam-footer">
-    <div class="sticky-exam-footer-inner">
-      <a href="{{ url_for('station.station_queue', station_code='PSYCH') }}" class="btn btn-secondary">
-        Cancel & Back
+    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+      <a href="{{ url_for('station.station_queue', station_code='PSYCH') }}" class="btn btn-secondary" style="text-decoration: none;">
+        Cancel &amp; Return
       </a>
-      <button type="submit" class="btn btn-primary btn-lg" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600;">
-        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-        </svg>
-        <span>Complete Psychological Exam & Send to Physician</span>
-      </button>
+      <span class="small" style="color: var(--ihsc-muted, #64748b);">Session draft auto-save enabled</span>
     </div>
+    <button type="submit" class="btn btn-primary btn-lg"
+      style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.75rem; font-weight: 700;">
+      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span>Save Psych Eval &amp; Complete Station</span>
+    </button>
   </div>
 </form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function syncClearancePill() {
+    var sel = document.getElementById('overall_status');
+    var pill = document.getElementById('stationStatusPill');
+    if (!sel || !pill) return;
+    if (sel.value === 'For Medical Review') {
+      pill.className = 'badge rounded-pill px-2 py-1 fw-semibold small badge-retest station-pill';
+      pill.textContent = 'For Medical Review';
+    } else {
+      pill.className = 'badge rounded-pill px-2 py-1 fw-semibold small badge-normal station-pill';
+      pill.textContent = 'Within Range';
+    }
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    syncClearancePill();
+    var sel = document.getElementById('overall_status');
+    if (sel) sel.addEventListener('change', syncClearancePill);
+  });
+</script>
 {% endblock %}

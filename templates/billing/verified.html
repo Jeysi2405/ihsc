@@ -1,25 +1,39 @@
 {% extends "base.html" %}
 
-{% block title %}Verified Patients & Examination Slips - IHS Clinic System{% endblock %}
+{% block title %}Verified Patients &amp; Examination Slips - IHS Clinic System{% endblock %}
+
+{% block breadcrumbs %}
+<span class="breadcrumb-item">Workstation</span>
+<span class="breadcrumb-separator" aria-hidden="true">/</span>
+<a href="{{ url_for('billing.dashboard') }}" class="breadcrumb-item">Billing &amp; Payments</a>
+<span class="breadcrumb-separator" aria-hidden="true">/</span>
+<span class="breadcrumb-item breadcrumb-active" aria-current="page">Verified Patients</span>
+{% endblock %}
 
 {% block extra_css %}
 <style>
+  .verified-table-scroll {
+    max-height: 68vh;
+    overflow: auto;
+  }
 
-  .verified-search-box {
-    position: relative;
-    max-width: 420px;
-    width: 100%;
+  .queue-card .table-compact thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--ihsc-bg, #f8fafc) !important;
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.72rem !important;
+    color: var(--ihsc-muted, #64748b) !important;
   }
-  .verified-search-box input {
-    width: 100%;
-    padding-left: 2.25rem;
+
+  .queue-card .table-compact tbody td {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.85rem !important;
   }
-  .verified-search-box svg {
-    position: absolute;
-    left: 0.75rem;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--slate-400);
+
+  .queue-card .table-compact tbody tr:hover {
+    background-color: #f1f5f9 !important;
   }
 
   .slip-btn {
@@ -27,163 +41,180 @@
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
-    padding: 0 0.65rem;
+    padding: 0.3rem 0.65rem;
     font-size: 0.78rem;
     font-weight: 600;
     border-radius: 6px;
     text-decoration: none;
-    border: 1px solid var(--border-color);
-    background-color: var(--bg-surface, #ffffff);
-    color: var(--slate-700);
-    white-space: nowrap !important;
-    height: 32px;
-    flex-shrink: 0 !important;
-    line-height: 1;
-    box-sizing: border-box;
-    transition: all var(--transition-fast);
+    border: 1px solid var(--border-color, #e2e8f0);
+    background-color: var(--ihsc-surface, #ffffff);
+    color: var(--ihsc-text, #0f172a);
+    white-space: nowrap;
+    line-height: 1.2;
+    transition: all 0.15s ease;
   }
+
   .slip-btn .slip-icon {
-    font-size: 16px !important;
-    width: 16px;
-    height: 16px;
-    line-height: 1;
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
   }
+
   .slip-btn:hover {
-    background-color: var(--primary-50);
-    border-color: var(--primary-300);
-    color: var(--primary-700);
+    background-color: #f0f9ff;
+    border-color: #7dd3fc;
+    color: var(--ihsc-blue, #0284c7);
   }
+
   .slip-btn-primary {
-    background-color: var(--primary-600) !important;
-    border-color: var(--primary-600) !important;
+    background-color: var(--ihsc-navy, #1e3a8a) !important;
+    border-color: var(--ihsc-navy, #1e3a8a) !important;
     color: #ffffff !important;
   }
-  .slip-btn-primary .slip-icon {
-    color: #ffffff !important;
-  }
+
   .slip-btn-primary:hover {
-    background-color: var(--primary-700) !important;
-    border-color: var(--primary-700) !important;
+    background-color: #172554 !important;
+    border-color: #172554 !important;
+    color: #ffffff !important;
   }
+
   .slip-btn-lab {
-    color: #2563eb !important;
-    border-color: #bfdbfe !important;
-    background-color: #eff6ff !important;
+    color: #0369a1 !important;
+    border-color: #bae6fd !important;
+    background-color: #e0f2fe !important;
   }
-  .slip-btn-lab .slip-icon {
-    color: #2563eb !important;
-  }
+
   .slip-btn-lab:hover {
-    background-color: #dbeafe !important;
-    border-color: #93c5fd !important;
+    background-color: #bae6fd !important;
   }
+
   .slip-btn-psych {
-    color: #7c3aed !important;
-    border-color: #ddd6fe !important;
-    background-color: #f5f3ff !important;
+    color: #7e22ce !important;
+    border-color: #d8b4fe !important;
+    background-color: #f3e8ff !important;
   }
-  .slip-btn-psych .slip-icon {
-    color: #7c3aed !important;
-  }
+
   .slip-btn-psych:hover {
-    background-color: #ede9fe !important;
-    border-color: #c4b5fd !important;
+    background-color: #e9d5ff !important;
   }
+
   .slip-btn-receipt {
-    color: #16a34a !important;
+    color: #166534 !important;
     border-color: #86efac !important;
-    background-color: #f0fdf4 !important;
-  }
-  .slip-btn-receipt .slip-icon {
-    color: #16a34a !important;
-  }
-  .slip-btn-receipt:hover {
     background-color: #dcfce7 !important;
-    border-color: #4ade80 !important;
+  }
+
+  .slip-btn-receipt:hover {
+    background-color: #bbf7d0 !important;
   }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="workspace-layout">
-
   <!-- Top Page Header -->
   <header class="workspace-header">
-    <div>
-      <h1 class="workspace-title">Verified Patients & Routing Slips</h1>
+    <div class="workspace-title-group">
+      <h1 class="workspace-title">Verified Patients &amp; Routing Slips</h1>
+    </div>
+    <div class="workspace-actions">
+      <a href="{{ url_for('billing.dashboard') }}" class="btn btn-secondary btn-sm">
+        <i data-lucide="credit-card" style="width: 15px; height: 15px;"></i>
+        <span>Billing &amp; Cashier</span>
+      </a>
+      <a href="{{ url_for('billing.intake') }}" class="btn btn-secondary btn-sm">
+        <i data-lucide="user-plus" style="width: 15px; height: 15px;"></i>
+        <span>Patient Intake</span>
+      </a>
     </div>
   </header>
 
   <!-- Verified Patients Card -->
-  <div class="card" style="padding: 0; margin-top: 1.5rem; overflow: hidden;">
-    <div class="card-header" style="padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--border-color); flex-wrap: wrap;">
-      <div style="display: flex; align-items: center; gap: 0.75rem;">
-        <h2 class="card-title" style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--slate-900);">Verified Patients Registry</h2>
-        <span class="queue-count-pill">{{ encounters|length }} Patients</span>
+  <div class="card queue-card" style="padding: 0; overflow: hidden;">
+    <div class="queue-card-header">
+      <div class="queue-title-wrap">
+        <h2 class="queue-title">Verified Patients Registry</h2>
+        <span class="queue-count-pill tabular-nums">{{ encounters|length }} {% if encounters|length == 1 %}Patient{% else %}Patients{% endif %}</span>
       </div>
+    </div>
 
-      <form method="GET" action="{{ url_for('billing.verified') }}" class="verified-search-box" style="display: flex; align-items: center; max-width: 340px; width: 100%; margin: 0; position: relative;">
-        <i data-lucide="search" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--slate-400); pointer-events: none;"></i>
-        <input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm" placeholder="Search by name, ID, agency..." style="width: 100%; padding: 0.42rem 0.8rem 0.42rem 2.25rem; font-size: 0.8125rem; border: 1.5px solid var(--border-color); border-radius: var(--radius-sm); outline: none;">
+    <div class="search-toolbar">
+      <form method="GET" action="{{ url_for('billing.verified') }}" class="d-flex align-items-center gap-2 w-100">
+        <div class="input-icon-wrapper" style="flex: 1; position: relative;">
+          <input type="text" name="q" value="{{ search_q }}" class="form-control"
+            placeholder="Search by name, patient ID, agency..." onkeyup="filterLiveQueueRows(this.value)">
+          <i data-lucide="search" class="input-icon" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--ihsc-muted, #64748b); pointer-events: none;"></i>
+        </div>
+        {% if search_q %}
+        <a href="{{ url_for('billing.verified') }}" class="btn btn-secondary btn-sm">Reset</a>
+        {% endif %}
       </form>
     </div>
 
     {% if encounters %}
-    <div class="records-table-wrap" style="overflow-x: auto;">
-      <table class="clean-records-table">
+    <div class="table-wrapper verified-table-scroll">
+      <table class="table table-compact">
         <thead>
           <tr>
-            <th>Patient ID</th>
-            <th>Patient Name</th>
-            <th>Agency / Employer</th>
-            <th>Package</th>
-            <th>Payment</th>
-            <th>Status</th>
-            <th style="text-align: right;">Download Slips & Forms</th>
+            <th class="py-2 px-3">Patient ID</th>
+            <th class="py-2 px-3">Patient Name</th>
+            <th class="py-2 px-3">Agency / Employer</th>
+            <th class="py-2 px-3">Package</th>
+            <th class="py-2 px-3">Payment</th>
+            <th class="py-2 px-3">Status</th>
+            <th class="py-2 px-3" style="text-align: right;">Download Slips &amp; Forms</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="queueTableBody">
           {% for e in encounters %}
-          <tr>
-            <td>
-              <code class="font-mono code-chip">{{ e.patient_number }}</code>
+          <tr data-encounter-id="{{ e.encounter_id }}">
+            <td class="py-2 px-3">
+              <code class="font-mono tabular-nums fw-bold" style="color: var(--ihsc-navy, #1e3a8a); background: transparent; padding: 0; border: none; white-space: nowrap;">
+                {{ e.patient_number }}
+              </code>
             </td>
-            <td><strong>{{ e.last_name }}, {{ e.first_name }}</strong></td>
-            <td>{{ e.agency_name }}</td>
-            <td><span class="package-tag">{{ e.package_name }}</span></td>
-            <td>
+            <td class="py-2 px-3">
+              <strong style="color: var(--ihsc-text, #0f172a);">{{ e.last_name }}, {{ e.first_name }}</strong>
+              {% if e.registered_at %}
+              <div class="small tabular-nums" style="color: var(--ihsc-muted, #64748b); font-size: 0.74rem;">{{ e.registered_at }}</div>
+              {% endif %}
+            </td>
+            <td class="py-2 px-3">{{ e.agency_name }}</td>
+            <td class="py-2 px-3"><span class="package-tag">{{ e.package_name }}</span></td>
+            <td class="py-2 px-3">
               {% if e.payment_status in ['Paid', 'Cleared'] %}
-              <span style="color: #16a34a; font-weight: 600; font-size: 0.875rem;">Paid</span>
+              <span class="badge badge-paid rounded-pill px-2 py-1 fw-semibold small">Paid</span>
               {% elif e.payment_status == 'Billed to Company' %}
-              <span style="color: #2563eb; font-weight: 600; font-size: 0.875rem;">Billed</span>
+              <span class="badge badge-cleared rounded-pill px-2 py-1 fw-semibold small">Billed to Company</span>
               {% else %}
-              <span class="status-unpaid">Unpaid</span>
+              <span class="badge badge-pending-payment rounded-pill px-2 py-1 fw-semibold small">Pending Payment</span>
+              {% endif %}
+              {% if e.receipt_no %}
+              <div class="small tabular-nums mt-1" style="color: var(--ihsc-muted, #64748b); font-size: 0.73rem;">{{ e.receipt_no }}</div>
               {% endif %}
             </td>
-            <td>
-              {% if e.workflow_status in ['In Progress', 'Sample Submitted', 'Pending Result'] %}
-              <span class="badge badge-inprogress">Ongoing</span>
-              {% elif e.workflow_status in ['Awaiting Result Review', 'Awaiting Review'] %}
-              <span class="badge badge-pending">Review</span>
-              {% elif e.workflow_status == 'Ready for Release' %}
-              <span class="badge badge-releasing">Releasing</span>
-              {% elif e.workflow_status == 'Released' %}
-              <span class="badge badge-released">Released</span>
+            <td class="py-2 px-3">
+              {% if e.workflow_status in ['Completed', 'Ready for Release', 'Released'] %}
+              <span class="badge badge-normal rounded-pill px-2 py-1 fw-semibold small">{{ e.workflow_status }}</span>
+              {% elif e.workflow_status in ['Awaiting Result Review', 'Awaiting Review', 'For Medical Review'] %}
+              <span class="badge badge-retest rounded-pill px-2 py-1 fw-semibold small">For Review</span>
+              {% elif e.workflow_status == 'Medical Hold' %}
+              <span class="badge badge-unfit rounded-pill px-2 py-1 fw-semibold small">Medical Hold</span>
+              {% elif e.workflow_status in ['In Progress', 'Sample Submitted', 'Pending Result'] %}
+              <span class="badge badge-in-progress rounded-pill px-2 py-1 fw-semibold small">Ongoing</span>
               {% else %}
-              <span class="badge badge-registered">{{ e.workflow_status }}</span>
+              <span class="badge badge-info rounded-pill px-2 py-1 fw-semibold small">{{ e.workflow_status }}</span>
               {% endif %}
             </td>
-            <td style="text-align: right;">
-              <div style="display: inline-flex; align-items: center; gap: 0.45rem; justify-content: flex-end; flex-wrap: wrap;">
-                
+            <td class="py-2 px-3" style="text-align: right;">
+              <div class="d-inline-flex align-items-center justify-content-end gap-1 flex-wrap">
                 <!-- Routing Slip with QR -->
                 <a href="{{ url_for('billing.print_clearance', encounter_id=e.encounter_id) }}" target="_blank" class="slip-btn slip-btn-primary" title="Print Official Routing Clearance Slip">
                   <i data-lucide="printer" class="slip-icon"></i>
                   <span>Routing Slip</span>
                 </a>
 
-                <!-- Lab Request Form 007 -->
+                <!-- Lab Request Form 003 / 007 -->
                 <a href="{{ url_for('billing.print_lab_request', encounter_id=e.encounter_id) }}" target="_blank" class="slip-btn slip-btn-lab" title="Download Official Lab Request Slip">
                   <i data-lucide="microscope" class="slip-icon"></i>
                   <span>Lab Form</span>
@@ -195,14 +226,13 @@
                   <span>Psych Form</span>
                 </a>
 
-                <!-- Official Receipt (if paid) -->
-                {% if e.payment_status in ['Paid', 'Cleared'] %}
+                <!-- Official Receipt (if paid / billed) -->
+                {% if e.payment_status in ['Paid', 'Cleared', 'Billed to Company'] or e.receipt_no %}
                 <a href="{{ url_for('billing.receipt', encounter_id=e.encounter_id) }}" target="_blank" class="slip-btn slip-btn-receipt" title="View Official Receipt">
                   <i data-lucide="receipt-text" class="slip-icon"></i>
                   <span>Receipt</span>
                 </a>
                 {% endif %}
-
               </div>
             </td>
           </tr>
@@ -211,12 +241,14 @@
       </table>
     </div>
     {% else %}
-    <div class="empty-state" style="padding: 3rem 1.5rem; text-align: center;">
-      <p style="font-weight: 700; font-size: 1.1rem; color: var(--slate-800); margin-bottom: 0.35rem;">No Verified Patients Yet</p>
-      <p style="color: var(--slate-500); font-size: 0.875rem;">Candidates will appear here immediately once their intake registration is verified.</p>
+    <div class="queue-empty-box">
+      <div class="queue-empty-icon-wrap">
+        <i data-lucide="badge-check" style="width: 28px; height: 28px; color: var(--ihsc-blue, #0284c7);"></i>
+      </div>
+      <h3 class="queue-empty-title">No Verified Patients Yet</h3>
+      <p class="queue-empty-desc">Candidates will appear here immediately once their intake registration is verified.</p>
     </div>
     {% endif %}
   </div>
-
 </div>
 {% endblock %}

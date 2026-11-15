@@ -1,936 +1,296 @@
 {% extends "base.html" %}
 
-
-
 {% block title %}Medical Records - International Health Screening Corporation{% endblock %}
 
-
-
-{% block extra_css %}
-
-<style>
-
-  .records-stack {
-
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 1.65rem;
-
-    padding-bottom: 2.5rem;
-
-  }
-
-
-
-  /* 1. Header Bar */
-
-  .records-header-bar {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: space-between;
-
-    flex-wrap: wrap;
-
-    gap: 1rem;
-
-    padding-bottom: 1.25rem;
-
-    border-bottom: 1px solid var(--border-color);
-
-  }
-
-
-
-  .records-header-left {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 1rem;
-
-  }
-
-
-
-  .records-title {
-
-    font-size: 1.65rem;
-
-    font-weight: 800;
-
-    color: var(--slate-900);
-
-    letter-spacing: -0.03em;
-
-    line-height: 1.2;
-
-  }
-
-
-
-  .records-subtitle {
-
-    font-size: 0.88rem;
-
-    color: var(--slate-500);
-
-    margin-top: 0.15rem;
-
-  }
-
-
-
-  /* 2. Main Table Card */
-
-  .records-card {
-
-    background-color: var(--bg-surface);
-
-    border: 1px solid var(--border-color);
-
-    border-radius: var(--radius-md);
-
-    overflow: hidden;
-
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-
-  }
-
-
-
-  .records-toolbar {
-
-    padding: 1.15rem 1.5rem;
-
-    border-bottom: 1px solid var(--border-color);
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: space-between;
-
-    flex-wrap: wrap;
-
-    gap: 1rem;
-
-    background-color: var(--bg-surface);
-
-  }
-
-
-
-  .records-toolbar-left {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 0.75rem;
-
-  }
-
-
-
-  .records-count-badge {
-
-    font-size: 0.76rem;
-
-    font-weight: 700;
-
-    padding: 0.2rem 0.6rem;
-
-    border-radius: var(--radius-xs);
-
-    background-color: var(--slate-100);
-
-    color: var(--slate-700);
-
-    border: 1px solid var(--border-color);
-
-    font-family: var(--font-mono);
-
-  }
-
-
-
-  .records-search-form {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 0.5rem;
-
-  }
-
-
-
-  .records-search-input {
-
-    padding: 0.5rem 0.9rem;
-
-    font-size: 0.84rem;
-
-    border: 1px solid var(--border-color);
-
-    border-radius: var(--radius-md);
-
-    background-color: var(--slate-50);
-
-    color: var(--slate-900);
-
-    width: 290px;
-
-    transition: border-color 0.15s ease, background-color 0.15s ease;
-
-  }
-
-
-
-  .records-search-input:focus {
-
-    outline: none;
-
-    background-color: var(--bg-surface);
-
-    border-color: var(--primary-600);
-
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
-
-  }
-
-
-
-  [data-theme="dark"] .records-search-input:focus {
-
-    border-color: var(--primary-600);
-
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
-
-  }
-
-
-
-  /* 3. Clean Modern Table */
-
-  .records-table-wrap {
-
-    overflow-x: auto;
-
-  }
-
-
-
-  .clean-records-table {
-
-    width: 100%;
-
-    border-collapse: collapse;
-
-    font-size: 0.88rem;
-
-    text-align: left;
-
-  }
-
-
-
-  .clean-records-table thead th {
-
-    background-color: var(--slate-50);
-
-    color: var(--slate-500);
-
-    font-size: 0.72rem;
-
-    font-weight: 700;
-
-    text-transform: uppercase;
-
-    letter-spacing: 0.04em;
-
-    padding: 0.6rem 1rem;
-
-    border-bottom: 1px solid var(--border-color);
-
-    white-space: nowrap;
-
-  }
-
-
-
-  .clean-records-table tbody tr {
-
-    border-bottom: 1px solid var(--border-color);
-
-    transition: background-color 0.12s ease;
-
-  }
-
-
-
-  .clean-records-table tbody tr:hover {
-
-    background-color: var(--slate-50);
-
-  }
-
-
-
-  .clean-records-table tbody td {
-
-    padding: 0.65rem 1rem;
-
-    color: var(--slate-700);
-
-    vertical-align: middle;
-
-  }
-
-
-
-  .patient-name-cell {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 0.65rem;
-
-  }
-
-
-
-  .patient-avatar-mini {
-
-    width: 28px;
-
-    height: 28px;
-
-    border-radius: var(--radius-xs);
-
-    background-color: var(--slate-100);
-
-    color: var(--slate-700);
-
-    border: 1px solid var(--border-color);
-
-    font-size: 0.75rem;
-
-    font-weight: 700;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    flex-shrink: 0;
-
-  }
-
-
-
-  .patient-name-text {
-
-    font-weight: 600;
-
-    color: var(--slate-900);
-
-  }
-
-
-
-  .code-chip {
-
-    background-color: transparent !important;
-
-    background: transparent !important;
-
-    padding: 0 !important;
-
-    border: none !important;
-
-    font-weight: 600;
-
-  }
-
-
-
-  /* Badges */
-
-  .badge-fit {
-
-    background-color: var(--success-50);
-
-    color: var(--success-600);
-
-    border: 1px solid var(--success-100);
-
-  }
-
-
-
-  .badge-unfit {
-
-    background-color: #fef2f2;
-
-    color: #dc2626;
-
-    border: 1px solid #fee2e2;
-
-  }
-
-
-
-  .badge-released {
-
-    background-color: transparent !important;
-
-    background: transparent !important;
-
-    color: var(--success-600);
-
-    border: none !important;
-
-    padding: 0 !important;
-
-    font-weight: 600;
-
-  }
-
-
-
-  .badge-pending-release {
-
-    background-color: transparent !important;
-
-    background: transparent !important;
-
-    color: var(--info-600);
-
-    border: none !important;
-
-    padding: 0 !important;
-
-    font-weight: 600;
-
-  }
-
-
-
-  .badge-released::before,
-
-  .badge-pending-release::before {
-
-    display: none !important;
-
-    content: none !important;
-
-  }
-
-
-
-  /* Action Buttons */
-
-  .btn-action-cert {
-
-    display: inline-flex;
-
-    align-items: center;
-
-    gap: 0.45rem;
-
-    padding: 0.42rem 0.85rem;
-
-    border-radius: var(--radius-md);
-
-    font-size: 0.78rem;
-
-    font-weight: 600;
-
-    text-decoration: none;
-
-    transition: all 0.12s ease;
-
-  }
-
-
-
-  .btn-cert-view {
-
-    background-color: var(--primary-600);
-
-    color: #ffffff;
-
-    border: 1px solid var(--primary-600);
-
-    box-shadow: var(--shadow-xs);
-
-  }
-
-
-
-  .btn-cert-view:hover {
-
-    background-color: var(--primary-700);
-
-    border-color: var(--primary-700);
-
-    transform: translateY(-1px);
-
-    box-shadow: var(--shadow-sm);
-
-  }
-
-
-
-  [data-theme="dark"] .btn-cert-view {
-
-    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
-
-    border-color: var(--primary-600);
-
-    color: #ffffff;
-
-  }
-
-
-
-  .btn-cert-view svg,
-
-  .btn-cert-view .material-icon {
-
-    color: #ffffff !important;
-
-    fill: #ffffff !important;
-
-    stroke: #ffffff !important;
-
-  }
-
-
-
-  .btn-cert-release {
-
-    background-color: var(--success-600);
-
-    color: #ffffff;
-
-    border: 1px solid var(--success-600);
-
-  }
-
-
-
-  .btn-cert-release:hover {
-
-    background-color: #15803d;
-
-    border-color: #15803d;
-
-  }
-
-
-
-  /* Empty State */
-
-  .records-empty-state {
-
-    text-align: center;
-
-    padding: 3.5rem 1.5rem;
-
-    display: flex;
-
-    flex-direction: column;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 0.4rem;
-
-    color: var(--slate-500);
-
-  }
-
-
-
-  .records-empty-icon {
-
-    width: auto;
-
-    height: auto;
-
-    padding: 0;
-
-    border-radius: 0;
-
-    background-color: transparent !important;
-
-    border: none !important;
-
-    box-shadow: none !important;
-
-    color: var(--slate-400);
-
-    display: inline-flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    margin-bottom: 0.5rem;
-
-  }
-
-
-
-  .empty-title {
-
-    font-size: 1.02rem;
-
-    font-weight: 700;
-
-    color: var(--slate-800);
-
-  }
-
-
-
-  .empty-desc {
-
-    font-size: 0.85rem;
-
-    color: var(--slate-500);
-
-    max-width: 400px;
-
-    line-height: 1.45;
-
-  }
-
-
-
-  @media (max-width: 768px) {
-
-    .records-toolbar {
-
-      flex-direction: column;
-
-      align-items: stretch;
-
-    }
-
-    .records-search-form {
-
-      flex-direction: column;
-
-      align-items: stretch;
-
-    }
-
-    .records-search-input {
-
-      width: 100%;
-
-    }
-
-  }
-
-</style>
-
+{% block breadcrumbs %}
+<span class="breadcrumb-item">Workstation</span>
+<span class="breadcrumb-separator" aria-hidden="true">/</span>
+<span class="breadcrumb-item breadcrumb-active" aria-current="page">Medical Records</span>
 {% endblock %}
 
+{% block extra_css %}
+<style>
+  .records-table-scroll {
+    max-height: 68vh;
+    overflow: auto;
+  }
 
+  .queue-card .table-compact thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--ihsc-bg, #f8fafc) !important;
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.72rem !important;
+    color: var(--ihsc-muted, #64748b) !important;
+  }
+
+  .queue-card .table-compact tbody td {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.85rem !important;
+  }
+
+  .queue-card .table-compact tbody tr:hover {
+    background-color: #f1f5f9 !important;
+  }
+
+  .dispatch-radio-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    cursor: pointer;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    background: var(--ihsc-surface, #ffffff);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .dispatch-radio-card:hover {
+    border-color: var(--ihsc-blue, #0284c7);
+    background-color: #f0f9ff;
+  }
+</style>
+{% endblock %}
 
 {% block content %}
-
 <div class="workspace-layout">
-
-
-
-  <!-- 1. Sleek Workspace Header Bar (Uniform with Admin Dashboard) -->
-
+  <!-- 1. Workspace Header -->
   <div class="workspace-header">
-
     <div class="workspace-title-group">
-
       <h1 class="workspace-title">Medical Records Station</h1>
-
-      <p class="workspace-subtitle">Certificate clearance verification, certificate issuance, and release management</p>
-
     </div>
-
-    
-
   </div>
 
-
-
-  <!-- 2. Main Records Card & Queue Table (Compact Layout) -->
-
-  <div class="card" style="padding: 0; overflow: hidden;">
-
-    <div class="card-header" style="padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--border-color); flex-wrap: wrap;">
-
-      <h2 class="card-title" style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--slate-900);">Clearance Certificates Queue</h2>
-
-      <div class="records-search-form" style="display: flex; align-items: center; max-width: 340px; width: 100%; margin: 0;">
-
-        <input type="text" id="recordsSearchLiveInput" value="{{ search_q or '' }}" class="records-search-input"
-
-          placeholder="Search by ID, name, or agency..." aria-label="Search records"
-
-          onkeyup="filterRecordsTable(this.value)"
-
-          style="width: 100%; padding: 0.42rem 0.8rem; font-size: 0.8125rem; border: 1.5px solid var(--border-color); border-radius: var(--radius-sm); outline: none;">
-
+  <!-- 2. Clearance Certificates Queue Card -->
+  <div class="card queue-card" style="padding: 0; overflow: hidden;">
+    <div class="queue-card-header">
+      <div class="queue-title-wrap">
+        <h2 class="queue-title">Clearance Certificates Queue</h2>
+        <span class="queue-count-pill tabular-nums">{{ encounters|length }} {% if encounters|length == 1 %}Record{% else %}Records{% endif %}</span>
       </div>
-
     </div>
 
-
+    <div class="search-toolbar">
+      <form action="{{ url_for('records.queue') }}" method="GET" class="d-flex align-items-center gap-2 w-100">
+        <div class="input-icon-wrapper" style="flex: 1; position: relative;">
+          <input type="text" name="q" id="recordsSearchLiveInput" value="{{ search_q or '' }}" class="form-control"
+            placeholder="Search by Patient ID, name, or agency..." aria-label="Search records"
+            onkeyup="filterLiveQueueRows(this.value)">
+          <i data-lucide="search" class="input-icon" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--ihsc-muted, #64748b); pointer-events: none;"></i>
+        </div>
+        {% if search_q %}
+        <a href="{{ url_for('records.queue') }}" class="btn btn-secondary btn-sm">Clear</a>
+        {% endif %}
+      </form>
+    </div>
 
     {% if encounters %}
-
-    <div class="records-table-wrap">
-
-      <table class="clean-records-table">
-
+    <div class="table-wrapper records-table-scroll" id="queueTableWrapper">
+      <table class="table table-compact">
         <thead>
-
           <tr>
-
-            <th>Patient ID</th>
-
-            <th>Patient Full Name</th>
-
-            <th>Agency / Destination</th>
-
-            <th>Physician Verdict</th>
-
-            <th>Release Status</th>
-
-            <th>Issuance Channel</th>
-
-            <th style="text-align: right;">Action</th>
-
+            <th class="py-2 px-3">Patient ID</th>
+            <th class="py-2 px-3">Patient Full Name</th>
+            <th class="py-2 px-3">Agency / Destination</th>
+            <th class="py-2 px-3">Physician Verdict</th>
+            <th class="py-2 px-3">Release Status</th>
+            <th class="py-2 px-3">Issuance Channel</th>
+            <th class="py-2 px-3" style="text-align: right;">Action</th>
           </tr>
-
         </thead>
-
-        <tbody>
-
+        <tbody id="queueTableBody">
           {% for e in encounters %}
-
-          <tr>
-
-            <td>
-
-              <code class="font-mono code-chip">{{ e.patient_number }}</code>
-
+          <tr data-encounter-id="{{ e.encounter_id }}">
+            <td class="py-2 px-3">
+              <code class="font-mono tabular-nums fw-bold" style="color: var(--ihsc-navy, #1e3a8a); background: transparent; padding: 0; border: none; white-space: nowrap;">
+                {{ e.patient_number }}
+              </code>
             </td>
-
-            <td>
-
-              <div class="patient-name-cell">
-
-                <span class="patient-name-text">{{ e.first_name }} {{ e.last_name }}</span>
-
-              </div>
-
+            <td class="py-2 px-3">
+              <strong style="color: var(--ihsc-text, #0f172a);">{{ e.last_name }}, {{ e.first_name }}</strong>
+              {% if e.registered_at %}
+              <div class="small tabular-nums" style="color: var(--ihsc-muted, #64748b); font-size: 0.74rem;">{{ e.registered_at }}</div>
+              {% endif %}
             </td>
-
-            <td><strong>{{ e.agency_name or 'Direct Walk-In' }}</strong></td>
-
-            <td>
-
-              {% if e.physician_verdict or e.fit_assessment %}
-
-                {% if 'Unfit' in (e.physician_verdict or e.fit_assessment) %}
-
-                <span class="badge badge-unfit">Unfit</span>
-
+            <td class="py-2 px-3">
+              <span class="fw-semibold" style="color: var(--ihsc-text, #0f172a);">{{ e.agency_name or 'Direct Walk-In' }}</span>
+            </td>
+            <td class="py-2 px-3">
+              {% set verdict = e.physician_verdict or e.fit_assessment %}
+              {% if verdict %}
+                {% if 'Unfit' in verdict %}
+                <span class="badge badge-unfit rounded-pill px-2 py-1 fw-semibold small">Unfit</span>
+                {% elif 'Pending' in verdict %}
+                <span class="badge badge-retest rounded-pill px-2 py-1 fw-semibold small">{{ verdict }}</span>
                 {% else %}
-
-                <span class="badge badge-fit">Fit</span>
-
+                <span class="badge badge-normal rounded-pill px-2 py-1 fw-semibold small">{{ verdict }}</span>
                 {% endif %}
-
               {% else %}
-
-              <span class="text-muted-mono">Pending Evaluation</span>
-
+              <span class="badge badge-in-progress rounded-pill px-2 py-1 fw-semibold small">Pending Evaluation</span>
               {% endif %}
-
             </td>
-
-            <td>
-
+            <td class="py-2 px-3">
               {% if e.workflow_status == 'Released' %}
-
-              <span id="status-badge-{{ e.encounter_id }}" class="badge badge-released">Released</span>
-
-              {% else %}
-
-              <span id="status-badge-{{ e.encounter_id }}" class="badge badge-pending-release">Releasing</span>
-
+              <span id="status-badge-{{ e.encounter_id }}" class="badge badge-cleared rounded-pill px-2 py-1 fw-semibold small">Released</span>
+              {% if e.release_date %}
+              <div class="small tabular-nums mt-1" style="color: var(--ihsc-muted, #64748b); font-size: 0.73rem;">{{ e.release_date }}</div>
               {% endif %}
-
+              {% elif e.workflow_status == 'Ready for Release' %}
+              <span id="status-badge-{{ e.encounter_id }}" class="badge badge-in-progress rounded-pill px-2 py-1 fw-semibold small">Ready for Release</span>
+              {% elif e.workflow_status in ['For Medical Review', 'Awaiting Result Review', 'Awaiting Review'] %}
+              <span id="status-badge-{{ e.encounter_id }}" class="badge badge-retest rounded-pill px-2 py-1 fw-semibold small">{{ e.workflow_status }}</span>
+              {% elif e.workflow_status == 'Medical Hold' %}
+              <span id="status-badge-{{ e.encounter_id }}" class="badge badge-unfit rounded-pill px-2 py-1 fw-semibold small">Medical Hold</span>
+              {% else %}
+              <span id="status-badge-{{ e.encounter_id }}" class="badge badge-pending-station rounded-pill px-2 py-1 fw-semibold small">{{ e.workflow_status }}</span>
+              {% endif %}
             </td>
-
-            <td>
-
+            <td class="py-2 px-3">
               <div style="line-height: 1.35;">
-
-                <span class="patient-name-text" style="font-size: 0.82rem;">{{ e.agency_name or 'Agency Liaison' }}</span>
-
-                <span class="text-muted-mono" style="display: block; font-size: 0.75rem;">In-Person Official Dispatch</span>
-
+                {% if e.workflow_status == 'Released' %}
+                <span class="fw-semibold small" style="color: var(--ihsc-text, #0f172a);">{{ e.dispatch_channel or 'Personal Release' }}</span>
+                <div class="small" style="color: var(--ihsc-muted, #64748b); font-size: 0.74rem;">{{ e.release_to or e.company_email or 'Released' }}</div>
+                {% else %}
+                <span class="fw-semibold small" style="color: var(--ihsc-text, #0f172a);">{{ e.agency_name or 'Agency Liaison' }}</span>
+                <div class="small" style="color: var(--ihsc-muted, #64748b); font-size: 0.74rem;">Awaiting Dispatch</div>
+                {% endif %}
               </div>
-
             </td>
-
-            <td style="text-align: right;">
-
-              <div style="display: inline-flex; align-items: center; gap: 0.4rem;">
-
+            <td class="py-2 px-3" style="text-align: right;">
+              <div class="d-inline-flex align-items-center justify-content-end gap-2 flex-wrap">
                 <a href="{{ url_for('records.print_certificate', encounter_id=e.encounter_id) }}" target="_blank"
-
-                  class="btn-action-cert btn-cert-view" title="View / Print Certificate"><span>Certificate</span></a>
-
-
+                  class="btn btn-primary btn-sm" title="View / Print Certificate">
+                  <i data-lucide="printer" style="width: 14px; height: 14px;"></i>
+                  <span>Certificate</span>
+                </a>
 
                 {% if e.workflow_status != 'Released' and e.physician_verdict %}
-
-                <button type="button" class="btn-action-cert btn-cert-release" style="cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 0.35rem;" 
-                  onclick="openReleaseModal('{{ e.encounter_id }}', '{{ e.first_name }} {{ e.last_name }}', '{{ e.patient_number }}', '{{ e.agency_name or 'Direct Walk-In' }}', '{{ e.agency_email or '' }}')"
+                <button type="button" class="btn btn-secondary btn-sm fw-semibold"
+                  style="color: #166534; border-color: #86efac; background-color: #dcfce7;"
+                  data-release-url="{{ url_for('records.release_encounter', encounter_id=e.encounter_id) }}"
+                  data-encounter-id="{{ e.encounter_id }}"
+                  data-patient-name="{{ e.first_name }} {{ e.last_name }}"
+                  data-patient-number="{{ e.patient_number }}"
+                  data-agency-name="{{ e.agency_name or 'Direct Walk-In' }}"
+                  data-agency-email="{{ e.agency_email or '' }}"
+                  onclick="openReleaseModal(this)"
                   title="Formally Release Medical Clearance">
-                  <i data-lucide="check" style="font-size: 15px;"></i>
+                  <i data-lucide="check" style="width: 14px; height: 14px;"></i>
                   <span>Release</span>
                 </button>
-
                 {% endif %}
-
               </div>
-
             </td>
-
           </tr>
-
           {% endfor %}
-
         </tbody>
-
       </table>
-
     </div>
-
     {% else %}
-
-    <div class="records-empty-state">
-
-      <div class="records-empty-icon">
-        <i data-lucide="clipboard-check" style="font-size: 36px; color: var(--slate-400);"></i>
+    <div id="queueEmptyState" class="queue-empty-box">
+      <div class="queue-empty-icon-wrap">
+        <i data-lucide="clipboard-check" style="width: 28px; height: 28px; color: var(--ihsc-muted, #64748b);"></i>
       </div>
-
-      <p class="empty-title">No Medical Clearance Records Found</p>
-
-      <p class="empty-desc">Completed patient evaluations ready for certification will automatically appear here.</p>
-
+      <h3 class="queue-empty-title">No Medical Clearance Records Found</h3>
+      <p class="queue-empty-desc">Completed patient evaluations ready for certification will automatically appear here.</p>
     </div>
-
     {% endif %}
-
   </div>
+</div>
 
-
-
-  <!-- Release & Dispatch Modal -->
-  <div id="releaseDispatchModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); z-index: 1050; align-items: center; justify-content: center; padding: 1rem;">
-    <div style="background: #ffffff; border-radius: var(--radius-lg); max-width: 520px; width: 100%; padding: 1.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--slate-900); margin: 0; display: flex; align-items: center; gap: 0.45rem;">
-          <i data-lucide="badge-check" style="font-size: 20px; color: var(--primary-600);"></i>
-          Release & Dispatch Medical Clearance
-        </h3>
-        <button type="button" onclick="closeReleaseModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--slate-400);">&times;</button>
-      </div>
-
-      <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 1.25rem;">
-        <div style="font-size: 0.9rem; font-weight: 700; color: var(--slate-900);" id="modalPatientName">-</div>
-        <div style="font-size: 0.78rem; color: var(--slate-500);">
-          Patient ID: <code class="font-mono" id="modalPatientNumber" style="color: var(--primary-600); font-weight: 700;">-</code> &bull; 
-          Agency: <strong id="modalAgencyName">-</strong>
-        </div>
+<!-- Release & Dispatch Modal -->
+<div class="modal fade" id="releaseDispatchModal" tabindex="-1" aria-labelledby="releaseDispatchModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0);">
+      <div class="modal-header" style="border-bottom: 1px solid var(--border-color, #e2e8f0);">
+        <h5 class="modal-title fw-bold d-flex align-items-center gap-2 mb-0" id="releaseDispatchModalLabel" style="color: var(--ihsc-navy, #1e3a8a);">
+          <i data-lucide="badge-check" style="width: 18px; height: 18px;"></i>
+          <span>Release &amp; Dispatch Medical Clearance</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="closeReleaseModal()"></button>
       </div>
 
       <form id="releaseForm" method="POST" action="">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="modal-body">
+          <div class="p-3 mb-3" style="background: var(--ihsc-bg, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 8px;">
+            <div class="fw-bold" style="color: var(--ihsc-text, #0f172a);" id="modalPatientName">-</div>
+            <div class="small" style="color: var(--ihsc-muted, #64748b);">
+              Patient ID: <code class="font-mono tabular-nums fw-bold" id="modalPatientNumber" style="color: var(--ihsc-navy, #1e3a8a); background: transparent; padding: 0; border: none;">-</code> &bull;
+              Agency: <strong id="modalAgencyName" style="color: var(--ihsc-text, #0f172a);">-</strong>
+            </div>
+          </div>
 
-        <div style="margin-bottom: 1.25rem;">
-          <label class="form-label" style="font-weight: 700; margin-bottom: 0.5rem; display: block;">Dispatch Method *</label>
-          <div style="display: flex; flex-direction: column; gap: 0.65rem;">
-            <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
-              <input type="radio" name="dispatch_channel" value="Email to Company" id="radioEmailCompany" checked onchange="toggleDispatchFields(this.value)">
-              <div>
-                <strong style="display: block; font-size: 0.88rem; color: var(--primary-700);">Email Signed Results to Authorized Company</strong>
-                <small style="color: var(--slate-500); font-size: 0.76rem;">Send electronic clearance package directly to the referring recruitment agency / corporate liaison.</small>
-              </div>
-            </label>
-            <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
-              <input type="radio" name="dispatch_channel" value="Personal Release" id="radioPersonal" onchange="toggleDispatchFields(this.value)">
-              <div>
-                <strong style="display: block; font-size: 0.88rem; color: var(--slate-800);">Prepare Result for Personal Release to Patient</strong>
-                <small style="color: var(--slate-500); font-size: 0.76rem;">Patient personally receives original hardcopy certificate and acknowledges receipt.</small>
-              </div>
-            </label>
+          <div class="mb-3">
+            <label class="form-label fw-bold mb-2">Dispatch Method *</label>
+            <div class="d-flex flex-column gap-2">
+              <label class="dispatch-radio-card">
+                <input type="radio" name="dispatch_channel" value="Email to Company" id="radioEmailCompany" checked onchange="toggleDispatchFields(this.value)" style="margin-top: 0.2rem;">
+                <div>
+                  <strong style="display: block; font-size: 0.88rem; color: var(--ihsc-navy, #1e3a8a);">Email Signed Results to Authorized Company</strong>
+                  <span class="small" style="color: var(--ihsc-muted, #64748b);">Send electronic clearance package directly to the referring recruitment agency / corporate liaison.</span>
+                </div>
+              </label>
+              <label class="dispatch-radio-card">
+                <input type="radio" name="dispatch_channel" value="Personal Release" id="radioPersonal" onchange="toggleDispatchFields(this.value)" style="margin-top: 0.2rem;">
+                <div>
+                  <strong style="display: block; font-size: 0.88rem; color: var(--ihsc-text, #0f172a);">Prepare Result for Personal Release to Patient</strong>
+                  <span class="small" style="color: var(--ihsc-muted, #64748b);">Patient personally receives original hardcopy certificate and acknowledges receipt.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div id="emailCompanyGroup" class="mb-3">
+            <label for="modalCompanyEmail" class="form-label fw-semibold">Authorized Corporate Email *</label>
+            <input type="email" name="company_email" id="modalCompanyEmail" class="form-control" placeholder="agency.crewing@company.com">
+          </div>
+
+          <div id="personalReceivedGroup" class="mb-3">
+            <label for="modalReceivedBy" class="form-label fw-semibold">Recipient Name *</label>
+            <input type="text" name="received_by" id="modalReceivedBy" class="form-control" placeholder="Full name of receiver">
+          </div>
+
+          <div class="mb-0">
+            <label for="modalAckNotes" class="form-label fw-semibold">Release &amp; Dispatch Notes</label>
+            <input type="text" id="modalAckNotes" name="acknowledgement_notes" class="form-control" placeholder="e.g. Dispatched via corporate liaison email / ID verified">
           </div>
         </div>
 
-        <div id="emailCompanyGroup" style="margin-bottom: 1rem;">
-          <label class="form-label" style="font-weight: 600;">Authorized Corporate Email *</label>
-          <input type="email" name="company_email" id="modalCompanyEmail" class="form-control" placeholder="agency.crewing@company.com">
-        </div>
-
-        <div id="personalReceivedGroup" style="margin-bottom: 1rem;">
-          <label class="form-label" style="font-weight: 600;">Recipient Name *</label>
-          <input type="text" name="received_by" id="modalReceivedBy" class="form-control" placeholder="Full name of receiver">
-        </div>
-
-        <div style="margin-bottom: 1.25rem;">
-          <label class="form-label" style="font-weight: 600;">Release & Dispatch Notes</label>
-          <input type="text" name="acknowledgement_notes" class="form-control" placeholder="e.g. Dispatched via corporate liaison email / ID verified">
-        </div>
-
-        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
-          <button type="button" onclick="closeReleaseModal()" class="btn btn-secondary">Cancel</button>
-          <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem;">
-            <i data-lucide="check" style="font-size: 16px;"></i>
-            <span>Confirm & Record Release</span>
+        <div class="modal-footer" style="border-top: 1px solid var(--border-color, #e2e8f0);">
+          <button type="button" onclick="closeReleaseModal()" data-bs-dismiss="modal" class="btn btn-secondary btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">
+            <i data-lucide="check" style="width: 15px; height: 15px;"></i>
+            <span>Confirm &amp; Record Release</span>
           </button>
         </div>
       </form>
     </div>
   </div>
-
 </div>
-
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  function openReleaseModal(encId, patientName, patientNumber, agencyName, agencyEmail) {
-    document.getElementById('releaseForm').action = '/records/release/' + encId;
+  function openReleaseModal(triggerOrId, patientNameArg, patientNumberArg, agencyNameArg, agencyEmailArg) {
+    let encId = triggerOrId;
+    let releaseUrl = '';
+    let patientName = patientNameArg || '';
+    let patientNumber = patientNumberArg || '';
+    let agencyName = agencyNameArg || 'Direct Walk-In';
+    let agencyEmail = agencyEmailArg || '';
+
+    if (triggerOrId && typeof triggerOrId === 'object' && triggerOrId.dataset) {
+      encId = triggerOrId.dataset.encounterId || '';
+      releaseUrl = triggerOrId.dataset.releaseUrl || '';
+      patientName = triggerOrId.dataset.patientName || '';
+      patientNumber = triggerOrId.dataset.patientNumber || '';
+      agencyName = triggerOrId.dataset.agencyName || 'Direct Walk-In';
+      agencyEmail = triggerOrId.dataset.agencyEmail || '';
+    }
+
+    document.getElementById('releaseForm').action = releaseUrl || ('/records/release/' + encodeURIComponent(encId));
     document.getElementById('modalPatientName').textContent = patientName;
     document.getElementById('modalPatientNumber').textContent = patientNumber;
     document.getElementById('modalAgencyName').textContent = agencyName;
@@ -946,11 +306,44 @@
       toggleDispatchFields('Personal Release');
     }
 
-    document.getElementById('releaseDispatchModal').style.display = 'flex';
+    const modalEl = document.getElementById('releaseDispatchModal');
+    if (!modalEl) return;
+    if (window.bootstrap && window.bootstrap.Modal) {
+      try {
+        const inst = typeof window.bootstrap.Modal.getOrCreateInstance === 'function'
+          ? window.bootstrap.Modal.getOrCreateInstance(modalEl)
+          : (typeof window.bootstrap.Modal.getInstance === 'function' && window.bootstrap.Modal.getInstance(modalEl)) || new window.bootstrap.Modal(modalEl);
+        if (inst && typeof inst.show === 'function') {
+          inst.show();
+          return;
+        }
+      } catch (_) {}
+    }
+    modalEl.classList.add('show');
+    modalEl.style.display = 'flex';
+    modalEl.style.alignItems = 'center';
+    modalEl.style.justifyContent = 'center';
+    modalEl.style.background = 'rgba(15, 23, 42, 0.55)';
+    modalEl.removeAttribute('aria-hidden');
   }
 
   function closeReleaseModal() {
-    document.getElementById('releaseDispatchModal').style.display = 'none';
+    const modalEl = document.getElementById('releaseDispatchModal');
+    if (!modalEl) return;
+    if (window.bootstrap && window.bootstrap.Modal) {
+      try {
+        const inst = typeof window.bootstrap.Modal.getOrCreateInstance === 'function'
+          ? window.bootstrap.Modal.getOrCreateInstance(modalEl)
+          : (typeof window.bootstrap.Modal.getInstance === 'function' && window.bootstrap.Modal.getInstance(modalEl));
+        if (inst && typeof inst.hide === 'function') {
+          inst.hide();
+          return;
+        }
+      } catch (_) {}
+    }
+    modalEl.classList.remove('show');
+    modalEl.style.display = 'none';
+    modalEl.setAttribute('aria-hidden', 'true');
   }
 
   function toggleDispatchFields(channel) {
@@ -965,16 +358,9 @@
     }
   }
 
-  function markAsReleased(btn, badgeId) {
-    btn.className = "btn-action-cert btn-cert-view";
-    btn.title = "View Released Certificate";
-    btn.removeAttribute("onclick");
-    btn.innerHTML = `<span>Certificate</span>`;
-
-    const badge = document.getElementById(badgeId);
-    if (badge) {
-      badge.className = "badge badge-released";
-      badge.textContent = "Released";
+  function filterRecordsTable(query) {
+    if (typeof window.filterLiveQueueRows === 'function') {
+      window.filterLiveQueueRows(query);
     }
   }
 </script>

@@ -1,181 +1,417 @@
 {% extends "base.html" %}
-
-{% block title %}Physician Medical Review & Decision Queue - IHS Clinic System{% endblock %}
+{% block title %}Physician Review Queue - IHSC Clinic{% endblock %}
 
 {% block breadcrumbs %}
-<span class="breadcrumb-item">Physician Portal</span>
-<span class="breadcrumb-separator" aria-hidden="true">/</span>
-<span class="breadcrumb-item breadcrumb-active" aria-current="page">Medical Review</span>
+<span class="crumb-sep">/</span>
+<span class="crumb-current">Physician Queue</span>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .h4 {
+    font-size: 1.35rem;
+    line-height: 1.25;
+  }
+
+  .physician-queue-card {
+    background: var(--ihsc-surface, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .physician-queue-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    background: var(--ihsc-surface, #ffffff);
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .physician-search-form {
+    display: flex;
+    flex: 1 1 320px;
+    max-width: 560px;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .physician-search-input-wrap {
+    position: relative;
+    flex: 1;
+  }
+
+  .physician-search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ihsc-muted, #64748b);
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .physician-search-input {
+    width: 100%;
+    padding: 0.45rem 0.75rem 0.45rem 2.25rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    color: var(--ihsc-text, #0f172a);
+    background: var(--ihsc-bg, #f8fafc);
+  }
+
+  .physician-search-input:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: var(--ihsc-blue, #0284c7);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+  }
+
+  .queue-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .queue-chip-btn {
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--ihsc-muted, #64748b);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .queue-chip-btn:hover {
+    background: #f1f5f9;
+    color: var(--ihsc-text, #0f172a);
+  }
+
+  .queue-chip-btn.active {
+    background: var(--ihsc-navy, #1e3a8a);
+    border-color: var(--ihsc-navy, #1e3a8a);
+    color: #ffffff;
+  }
+
+  .physician-table-scroll {
+    overflow-x: auto;
+    max-height: calc(100vh - 250px);
+    overflow-y: auto;
+  }
+
+  .table-physician-worklist {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+    font-size: 0.875rem;
+  }
+
+  .table-physician-worklist thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #f8fafc;
+    color: var(--ihsc-muted, #64748b);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+  }
+
+  .table-physician-worklist tbody td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--ihsc-text, #0f172a);
+    vertical-align: middle;
+  }
+
+  .table-physician-worklist tbody tr:hover {
+    background: #f1f5f9;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .uid-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    color: var(--ihsc-navy, #1e3a8a);
+    background: #eff6ff;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    border: 1px solid #dbeafe;
+  }
+
+  .package-chip {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* Semantic Status Pill Fallbacks */
+  .badge-cleared,
+  .badge-normal {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+
+  .badge-unfit,
+  .badge-high,
+  .badge-out-of-range {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1.5px solid #dc2626;
+  }
+
+  .badge-warning,
+  .badge-locked {
+    background-color: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+  }
+
+  .badge-in-progress,
+  .badge-info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+  }
+
+  .badge-retest,
+  .badge-pending-retest {
+    background-color: #f3e8ff;
+    color: #7e22ce;
+    border: 1px solid #d8b4fe;
+  }
+
+  .badge-neutral {
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+  }
+
+  .btn-ihsc-primary {
+    background: var(--ihsc-blue, #0284c7);
+    border: 1px solid var(--ihsc-blue, #0284c7);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .btn-ihsc-primary:hover {
+    background: #0369a1;
+    border-color: #0369a1;
+    color: #ffffff;
+  }
+
+  .btn-ihsc-navy {
+    background: var(--ihsc-navy, #1e3a8a);
+    border: 1px solid var(--ihsc-navy, #1e3a8a);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .btn-ihsc-navy:hover {
+    background: #1e40af;
+    border-color: #1e40af;
+    color: #ffffff;
+  }
+</style>
 {% endblock %}
 
 {% block content %}
-<div class="workspace-layout">
-  <!-- 1. Sleek Workspace Header Bar (Uniform with Admin Dashboard) -->
-  <div class="workspace-header">
-    <div class="workspace-title-group">
-      <h1 class="workspace-title">Physician Medical Review Queue</h1>
-      <p class="workspace-subtitle">Comprehensive fitness assessment, clinical validation, and certification decisions</p>
-    </div>
-    <div class="workspace-actions">
-      
-    </div>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="h4 fw-bold mb-1" style="color: var(--ihsc-navy, #1e3a8a);">Physician Medical Review Queue</h1>
+    <p class="small mb-0" style="color: var(--ihsc-muted, #64748b);">
+      Review consolidated diagnostics, verify abnormal flags, and issue final medical fitness sign-offs.
+    </p>
   </div>
-
-  <!-- 2. KPI Metric Strip -->
-  <section class="kpi-metric-strip-3" aria-label="Review Queue Metrics" style="margin-bottom: 1.5rem;">
-    <div class="kpi-metric-card">
-      <div class="kpi-meta">
-        <span class="kpi-title">In Review Queue</span>
-        <div class="kpi-sub">Patients pending clinical assessment</div>
-      </div>
-      <div class="kpi-number" style="color: {% if encounters|length > 0 %}#d97706{% else %}var(--slate-900){% endif %};">
-        {{ encounters|length }}
-      </div>
-    </div>
-
-    <div class="kpi-metric-card">
-      <div class="kpi-meta">
-        <span class="kpi-title">Station Priority</span>
-        <div class="kpi-sub">Physician final determination desk</div>
-      </div>
-      <div class="kpi-number" style="color: var(--primary-600); font-size: 1.65rem;">
-        09
-      </div>
-    </div>
-
-    <div class="kpi-metric-card">
-      <div class="kpi-meta">
-        <span class="kpi-title">Validation Engine</span>
-        <div class="kpi-sub">Direct digital certification sign-off</div>
-      </div>
-      <div class="kpi-number" style="color: #059669; font-size: 1.35rem;">
-        Active
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. Review Queue Table Card -->
-  <div class="queue-card card" style="padding: 0; overflow: hidden;">
-    <div class="queue-card-header">
-      <div class="queue-title-wrap">
-        <h2 class="queue-title">Pending Physician Review</h2>
-        <span class="queue-count-pill">{{ encounters|length }} Records</span>
-      </div>
-    </div>
-
-    <!-- Search Toolbar -->
-    <div class="search-toolbar">
-      <form action="{{ url_for('physician.queue') }}" method="GET" style="display: flex; gap: 0.5rem; flex: 1; align-items: center;">
-        <div class="input-icon-wrapper" style="flex: 1; position: relative;">
-          <input type="text" name="q" value="{{ search_q or '' }}" class="form-control"
-            placeholder="Search review queue by Patient ID or Name..." style="padding-left: 2.35rem; border: 1.5px solid var(--border-color) !important; outline: none !important;" onkeyup="filterLiveQueueRows(this.value)">
-          <svg class="input-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-            style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--slate-400);">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        </div>
-
-        
-
-        {% if search_q %}
-        <a href="{{ url_for('physician.queue') }}" class="btn btn-secondary" title="Clear Search">Clear</a>
-        {% endif %}
-      </form>
-    </div>
-
-    {% if encounters %}
-    <div class="table-wrapper">
-      <table class="table">
-        <thead>
-          <tr>
-            <th style="width: 12%;">Patient ID</th>
-            <th style="width: 18%;">Patient Name</th>
-            <th style="width: 13%;">Gender / DOB</th>
-            <th style="width: 16%;">Agency / Destination</th>
-            <th style="width: 15%;">Package</th>
-            <th style="width: 12%;">Workflow Status</th>
-            <th style="width: 12%;">Fit Assessment</th>
-            <th style="width: 8%; text-align: center;">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for e in encounters %}
-          <tr>
-            <td>
-              <code class="font-mono code-chip"
-                style="font-weight: 700; color: var(--primary-600); background: transparent; padding: 0; border: none;">{{ e.patient_number }}</code>
-            </td>
-            <td><strong>{{ e.last_name }}, {{ e.first_name }}</strong></td>
-            <td>{{ e.gender }} <span style="color: var(--slate-400);">&bull;</span> {{ e.dob }}</td>
-            <td>{{ e.agency_name or 'N/A' }}</td>
-            <td><span class="package-tag">{{ e.package_name or 'N/A' }}</span></td>
-            <td>
-              {% if e.workflow_status == 'Released' %}
-              <span class="badge badge-completed">Released</span>
-              {% elif e.workflow_status in ['Awaiting Review', 'Awaiting Result Review', 'Pending Review'] %}
-              <span class="badge badge-pending">Review</span>
-              {% elif e.workflow_status in ['In Progress', 'Sample Submitted', 'Pending Result'] %}
-              <span class="badge badge-in-progress">Ongoing</span>
-              {% else %}
-              <span class="badge badge-in-progress">{{ e.workflow_status }}</span>
-              {% endif %}
-            </td>
-            <td>
-              {% if e.fit_assessment and e.fit_assessment != 'Unvalidated' %}
-              {% if 'Unfit' in e.fit_assessment %}
-              <span class="badge badge-unfit">Unfit</span>
-              {% elif 'Fit' in e.fit_assessment %}
-              <span class="badge badge-completed">Fit</span>
-              {% else %}
-              <span class="badge badge-pending">Review</span>
-              {% endif %}
-              {% else %}
-              <span style="color: var(--slate-400); font-size: 0.75rem; font-weight: 500;">Unvalidated</span>
-              {% endif %}
-            </td>
-            <td class="action-cell">
-              <div class="action-btn-group" style="justify-content: center;">
-                {% if e.workflow_status == 'Released' %}
-                <a href="{{ url_for('physician.review_patient', encounter_id=e.encounter_id) }}"
-                  class="btn btn-secondary btn-icon-only" title="View Decision">
-                  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                  </svg>
-                </a>
-                {% else %}
-                <a href="{{ url_for('physician.review_patient', encounter_id=e.encounter_id) }}"
-                  class="btn btn-primary btn-icon-only" title="Review & Sign Decision" style="background-color: var(--primary-600); border-color: var(--primary-600);">
-                  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
-                </a>
-                {% endif %}
-              </div>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-    <div class="queue-empty-box" style="margin: 0 1.5rem 1.5rem 1.5rem;">
-      <div class="queue-empty-icon-wrap">
-        <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-      </div>
-      <h3 class="queue-empty-title">No Pending Medical Reviews</h3>
-      <p class="queue-empty-desc">
-        There are currently no patient records awaiting physician clinical evaluation or certification sign-off.
-      </p>
-      
-    </div>
-    {% endif %}
+  <div class="d-flex align-items-center gap-2">
+    <span class="rounded-pill px-3 py-1 fw-semibold small badge-info tabular-nums queue-count-pill">
+      {{ encounters|length }} Patient{{ '' if encounters|length == 1 else 's' }} in Queue
+    </span>
   </div>
 </div>
+
+<div class="physician-queue-card">
+  <div class="physician-queue-toolbar">
+    <form action="{{ url_for('physician.queue') }}" method="GET" class="physician-search-form">
+      <div class="physician-search-input-wrap">
+        <span class="physician-search-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </span>
+        <input
+          type="text"
+          id="physicianQueueSearchInput"
+          name="q"
+          value="{{ search_q or '' }}"
+          class="physician-search-input"
+          placeholder="Filter by Patient UID, Name, or Agency..."
+          onkeyup="filterLiveQueueRows(this.value)"
+          autocomplete="off"
+        >
+      </div>
+      <button type="submit" class="btn btn-sm btn-ihsc-primary px-3 py-2">Search</button>
+      {% if search_q %}
+      <a href="{{ url_for('physician.queue') }}" class="btn btn-sm btn-outline-secondary px-3 py-2">Clear</a>
+      {% endif %}
+    </form>
+
+    <div class="queue-filter-chips" role="group" aria-label="Filter queue by workflow status">
+      <button type="button" class="queue-chip-btn active" onclick="filterByWorkflowGroup('all', this)">All</button>
+      <button type="button" class="queue-chip-btn" onclick="filterByWorkflowGroup('review', this)">Awaiting Review</button>
+      <button type="button" class="queue-chip-btn" onclick="filterByWorkflowGroup('retest', this)">Re-Test</button>
+      <button type="button" class="queue-chip-btn" onclick="filterByWorkflowGroup('released', this)">Released</button>
+    </div>
+  </div>
+
+  <div class="physician-table-scroll" id="queueTableWrapper">
+    <table class="table table-compact table-physician-worklist align-middle mb-0" id="physicianQueueTable">
+      <thead>
+        <tr>
+          <th class="py-2 px-3">Patient UID</th>
+          <th class="py-2 px-3">Patient Name</th>
+          <th class="py-2 px-3">Sex / DOB</th>
+          <th class="py-2 px-3">Registered</th>
+          <th class="py-2 px-3">Agency / Package</th>
+          <th class="py-2 px-3">Workflow Status</th>
+          <th class="py-2 px-3">Fitness Decision</th>
+          <th class="py-2 px-3 text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody id="queueTableBody">
+        {% for e in encounters %}
+        {% set wf = e.workflow_status or 'In Progress' %}
+        {% set fit_val = e.fit_status if e.fit_status is defined and e.fit_status else (e.fit_assessment if e.fit_assessment is defined else '') %}
+        {% set wf_group = 'released' if wf in ['Released', 'Ready for Release'] else ('retest' if wf in ['Returned for Correction', 'Pending Re-Test', 'Medical Hold'] else ('review' if wf in ['Awaiting Review', 'Awaiting Result Review', 'Pending Review', 'For Medical Review'] else 'ongoing')) %}
+        <tr data-workflow-group="{{ wf_group }}">
+          <td class="py-2 px-3 text-nowrap">
+            <code class="uid-code tabular-nums">{{ e.patient_number }}</code>
+          </td>
+          <td class="py-2 px-3">
+            <div class="fw-semibold" style="color: var(--ihsc-text, #0f172a);">{{ e.last_name }}, {{ e.first_name }}</div>
+          </td>
+          <td class="py-2 px-3 text-nowrap">
+            <span class="small fw-medium">{{ e.gender }}</span>
+            <span class="text-muted mx-1">&bull;</span>
+            <span class="tabular-nums small" style="color: var(--ihsc-muted, #64748b);">{{ e.dob }}</span>
+          </td>
+          <td class="py-2 px-3 text-nowrap">
+            <span class="tabular-nums small" style="color: var(--ihsc-muted, #64748b);" title="{{ e.registered_at or '' }}">
+              {{ (e.registered_at|string)[:16] if e.registered_at else '—' }}
+            </span>
+          </td>
+          <td class="py-2 px-3">
+            <div class="small fw-medium" style="color: var(--ihsc-text, #0f172a);">{{ e.agency_name or 'Direct / Walk-in' }}</div>
+            <span class="package-chip mt-1">{{ e.package_name or 'Standard Package' }}</span>
+          </td>
+          <td class="py-2 px-3 text-nowrap">
+            {% if wf in ['Released', 'Ready for Release'] %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-cleared">{{ wf }}</span>
+            {% elif wf == 'For Medical Review' %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-out-of-range">{{ wf }}</span>
+            {% elif wf in ['Awaiting Review', 'Awaiting Result Review', 'Pending Review'] %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Awaiting Review</span>
+            {% elif wf in ['Returned for Correction', 'Pending Re-Test', 'Medical Hold'] %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-retest">{{ wf }}</span>
+            {% elif wf == 'Not Started' %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Not Started</span>
+            {% else %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-in-progress">{{ wf }}</span>
+            {% endif %}
+          </td>
+          <td class="py-2 px-3 text-nowrap">
+            {% if fit_val == 'Fit for Employment' %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-cleared">Fit for Employment</span>
+            {% elif fit_val == 'Unfit' %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-unfit">Unfit</span>
+            {% elif fit_val == 'Pending Clearance' %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-retest">Pending Clearance</span>
+            {% else %}
+              <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-neutral">Unvalidated</span>
+            {% endif %}
+          </td>
+          <td class="py-2 px-3 text-end text-nowrap">
+            <a href="{{ url_for('physician.review_patient', encounter_id=e.encounter_id) }}"
+               class="btn btn-sm {% if fit_val and fit_val != 'Unvalidated' %}btn-outline-primary{% else %}btn-ihsc-primary{% endif %} d-inline-flex align-items-center gap-1 px-2 py-1">
+              <span>{% if fit_val and fit_val != 'Unvalidated' %}Update Review{% else %}Open Portfolio{% endif %}</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr id="queueEmptyRow">
+          <td colspan="8" class="text-center py-5" style="color: var(--ihsc-muted, #64748b);">
+            <div class="fw-semibold mb-1" style="color: var(--ihsc-text, #0f172a);">No patients in the physician review queue</div>
+            <div class="small">Completed clinic stations and pending clinical sign-offs will appear here automatically.</div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    let activeWorkflowFilter = 'all';
+
+    function applyQueueFilters() {
+      const input = document.getElementById('physicianQueueSearchInput');
+      const query = (input ? input.value : '').trim().toLowerCase();
+      const rows = document.querySelectorAll('#physicianQueueTable tbody tr');
+      rows.forEach(function (row) {
+        if (row.id === 'queueEmptyRow') return;
+        const rowGroup = row.getAttribute('data-workflow-group') || 'ongoing';
+        const matchesGroup = activeWorkflowFilter === 'all' || rowGroup === activeWorkflowFilter;
+        const matchesText = !query || (row.textContent || '').toLowerCase().indexOf(query) !== -1;
+        row.style.display = (matchesGroup && matchesText) ? '' : 'none';
+      });
+    }
+
+    window.filterLiveQueueRows = function (val) {
+      const input = document.getElementById('physicianQueueSearchInput');
+      if (input && typeof val === 'string' && input.value !== val) {
+        input.value = val;
+      }
+      applyQueueFilters();
+    };
+
+    window.filterByWorkflowGroup = function (group, btn) {
+      activeWorkflowFilter = group || 'all';
+      document.querySelectorAll('.queue-chip-btn').forEach(function (chip) {
+        chip.classList.remove('active');
+      });
+      if (btn) btn.classList.add('active');
+      applyQueueFilters();
+    };
+  })();
+</script>
 {% endblock %}

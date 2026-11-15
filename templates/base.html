@@ -10,7 +10,7 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="theme-color" content="#0F52BA">
+  <meta name="theme-color" content="#1e3a8a">
 
   <meta name="csrf-token" content="{{ csrf_token() }}">
 
@@ -30,18 +30,9 @@
 
   <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
 
-
-
-
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@latest"></script>
-
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.9">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/clinic-theme.css') }}?v=1.0">
 
   {% block extra_css %}{% endblock %}
 
@@ -254,7 +245,7 @@
 
         <a href="{{ get_role_landing_url(current_user.role_name) if current_user else url_for('dashboard') }}" class="sidebar-brand-link" aria-label="Go to Home">
 
-          <img src="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}" alt="IHSC Logo" class="sidebar-brand-logo">
+          <img src="{{ url_for('static', filename='images/ihsc_logo_white.png') }}" alt="IHSC Logo" class="sidebar-brand-logo">
 
           <div class="brand-text-group">
 
@@ -689,15 +680,49 @@
 
         <div class="top-header-right">
 
-          <!-- Live Time & Date in Upper Right Header (Text only, no box outline) -->
+          <div class="top-search-wrapper" role="search">
 
-          <div class="header-clock-strip">
+            <i data-lucide="search" class="top-search-icon" aria-hidden="true"></i>
 
-            <span class="header-clock-time" id="topLiveTime">--:--:--</span>
+            <input type="search" id="globalPatientSearch" class="top-search-input" placeholder="Search patient, ID, agency..." autocomplete="off" aria-label="Quick patient search">
+
+            <kbd class="top-search-kbd" aria-hidden="true">Ctrl+K</kbd>
+
+          </div>
+
+
+
+          <div class="stream-status-indicator" title="Live workstation stream status">
+
+            <span id="liveStreamStatusDot" class="stream-status-dot status-connected" data-state="connected" title="Real-time stream connected" aria-label="Real-time stream connected"></span>
+
+            <span id="liveStreamStatusLabel">Live</span>
+
+          </div>
+
+
+
+          {% if current_user %}
+
+          <span class="header-role-badge badge-info rounded-pill px-2 py-1 fw-semibold small" title="Active Role">
+
+            {{ current_user.role_name }}
+
+          </span>
+
+          {% endif %}
+
+
+
+          <!-- Live Time & Date in Upper Right Header (Tabular Numerals) -->
+
+          <div class="header-clock-strip tabular-nums">
+
+            <span class="header-clock-time tabular-nums" id="topLiveTime">--:--:--</span>
 
             <span class="header-clock-sep" aria-hidden="true">&bull;</span>
 
-            <span class="header-clock-date" id="topLiveDate">---</span>
+            <span class="header-clock-date tabular-nums" id="topLiveDate">---</span>
 
           </div>
 
@@ -735,7 +760,7 @@
 
 
 
-  <script src="{{ url_for('static', filename='js/main.js') }}?v=2.4"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=3.0"></script>
 
   <script>
 
@@ -768,7 +793,9 @@
 
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
       updateClock();
 
       setInterval(updateClock, 1000);

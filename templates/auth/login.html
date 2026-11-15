@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0F52BA">
+  <meta name="theme-color" content="#1e3a8a">
   <title>Login - Staff Portal</title>
 
   <!-- Website Tab Favicon: Enhanced Round IHSC Logo -->
@@ -14,14 +14,8 @@
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/ihsc_favicon_circle.png') }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
 
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.9">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/clinic-theme.css') }}?v=1.0">
 
   <!-- Enforce Light Mode (Zero FOUC) -->
   <script>
@@ -30,10 +24,10 @@
 
   <style>
     /* ==========================================================================
-       Default System Typography & Centered Staff Portal Design
+       Local Inter Typography & Centered Clinical Staff Portal Design
        ========================================================================== */
     body, button, input, select, textarea, .auth-body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
     }
 
     .auth-body {
@@ -118,14 +112,14 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--color-accent, #3b82f6);
+      color: var(--ihsc-blue, #0284c7);
       margin-bottom: 0.35rem;
     }
 
     .auth-title {
       font-size: 1.65rem;
       font-weight: 800;
-      color: var(--color-dark-blue, #0a1128);
+      color: var(--ihsc-navy, #1e3a8a);
       letter-spacing: -0.03em;
       margin: 0;
       line-height: 1.2;
@@ -281,15 +275,15 @@
       color: var(--color-accent, #3b82f6);
     }
 
-    /* Submit Button: Solid accent normally, Outline + Blue text on hover */
+    /* Submit Button: Solid IHSC Navy normally, Outline + Navy text on hover */
     .btn-flat-submit {
       width: 100%;
       margin-top: 1rem;
       padding: 0.85rem 1.5rem;
-      background-color: var(--color-accent, #2563eb);
+      background-color: var(--ihsc-navy, #1e3a8a);
       color: #ffffff;
-      border: 1.5px solid var(--color-accent, #2563eb) !important;
-      border-radius: 10px !important;
+      border: 1.5px solid var(--ihsc-navy, #1e3a8a) !important;
+      border-radius: 8px !important;
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
@@ -299,22 +293,21 @@
       gap: 0.5rem;
       transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
       letter-spacing: -0.01em;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.22);
     }
 
     .btn-flat-submit:hover {
-      background-color: transparent !important;
-      color: var(--color-accent, #2563eb) !important;
-      border: 1.5px solid var(--color-accent, #2563eb) !important;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2);
+      background-color: #172554 !important;
+      color: #ffffff !important;
+      border: 1.5px solid #172554 !important;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
       transform: translateY(-1px);
     }
 
     .btn-flat-submit:hover span,
     .btn-flat-submit:hover svg,
     .btn-flat-submit:hover .material-icon {
-      color: var(--color-accent, #2563eb) !important;
-      fill: var(--color-accent, #2563eb) !important;
+      color: #ffffff !important;
     }
 
     .btn-flat-submit:active {
@@ -575,7 +568,7 @@
     }
     .auth-portal-label .lucide {
       font-size: 15px;
-      color: #0F52BA;
+      color: var(--ihsc-navy, #1e3a8a);
     }
     .auth-portal-actions {
       display: grid;
@@ -589,24 +582,24 @@
       gap: 0.4rem;
       min-height: 40px;
       padding: 0.5rem 0.75rem;
-      background-color: #f8fafc;
-      border: 1px solid var(--border-color, #e2e8f0);
+      background-color: var(--ihsc-bg, #f8fafc);
+      border: 1px solid var(--ihsc-border, #e2e8f0);
       border-radius: 8px;
       font-size: 0.8rem;
       font-weight: 600;
-      color: var(--slate-700, #334155);
+      color: var(--ihsc-text, #0f172a);
       text-decoration: none;
       text-align: center;
       transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     .auth-portal-link .lucide {
       font-size: 17px;
-      color: #2563eb;
+      color: var(--ihsc-blue, #0284c7);
     }
     .auth-portal-link:hover {
-      background-color: #eff6ff;
-      border-color: #bfdbfe;
-      color: #0F52BA;
+      background-color: #e0f2fe;
+      border-color: #7dd3fc;
+      color: var(--ihsc-navy, #1e3a8a);
     }
     @media (max-width: 380px) {
       .auth-portal-actions {
@@ -798,7 +791,7 @@
     </div>
   </div>
 
-  <script src="{{ url_for('static', filename='js/main.js') }}?v=2.4"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=3.0"></script>
   <script>
     function togglePasswordVisibility() {
       const passwordInput = document.getElementById('password');
@@ -908,7 +901,7 @@
       loginForm.submit();
     });
   </script>
-<script>document.addEventListener("DOMContentLoaded", () => { if (window.lucide) lucide.createIcons(); });</script>
+<script>document.addEventListener("DOMContentLoaded", () => { if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons(); });</script>
 </body>
 
 </html>
