@@ -150,7 +150,6 @@
                   <a href="{{ url_for('station.enter_exam', station_code=station.station_code or station.code, encounter_id=e.encounter_id) }}"
                     class="btn btn-primary btn-compact" title="Enter Examination">
                     <span>Enter</span>
-                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
                   </a>
                   {% endif %}
                 {% endif %}
@@ -163,12 +162,9 @@
     </div>
 
     <div id="queueEmptyState" class="queue-empty-box" style="{% if encounters %}display: none;{% endif %}">
-      <div class="queue-empty-icon-wrap">
-        <i data-lucide="inbox" style="width: 28px; height: 28px; color: var(--ihsc-muted, #64748b);"></i>
-      </div>
       <h3 class="queue-empty-title">No Pending Patients in Queue</h3>
       <p class="queue-empty-desc">
-        There are currently no patients waiting for {{ station.station_name or station.name or station.station_code }} examination. New arrivals will sync in real-time.
+        New arrivals appear automatically.
       </p>
     </div>
   </div>

@@ -32,7 +32,6 @@
   .portfolio-header-card {
     background: var(--ihsc-surface, #ffffff);
     border: 1px solid #e2e8f0;
-    border-left: 4px solid var(--ihsc-navy, #1e3a8a);
     border-radius: 8px;
     padding: 1rem 1.25rem;
     margin-bottom: 1rem;
@@ -46,7 +45,7 @@
     color: var(--ihsc-navy, #1e3a8a);
     background: #eff6ff;
     border: 1px solid #bfdbfe;
-    padding: 0.2rem 0.6rem;
+    padding: 0.25rem 0.5rem;
     border-radius: 6px;
   }
 
@@ -204,7 +203,7 @@
   .pe-sys-chip {
     font-size: 0.6875rem;
     font-weight: 600;
-    padding: 0.15rem 0.45rem;
+    padding: 0.125rem 0.5rem;
     border-radius: 4px;
     background: #f1f5f9;
     border: 1px solid #cbd5e1;
@@ -231,7 +230,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    padding: 0.45rem 0.75rem;
+    padding: 0.5rem 0.75rem;
     border-top: 1px solid #e2e8f0;
     border-bottom: 1px solid #e2e8f0;
   }
@@ -257,7 +256,7 @@
   }
 
   .lab-review-table tbody td {
-    padding: 0.45rem 0.75rem;
+    padding: 0.5rem 0.75rem;
     border-bottom: 1px solid #f1f5f9;
     color: var(--ihsc-text, #0f172a);
     vertical-align: middle;
@@ -296,7 +295,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.4rem 0.625rem;
+    padding: 0.375rem 0.625rem;
     background: #ffffff;
     border: 1px solid #fecaca;
     border-radius: 6px;
@@ -306,8 +305,8 @@
   .sensitive-masked-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.15rem 0.5rem;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
     border-radius: 4px;
     background: #f1f5f9;
     border: 1px dashed #94a3b8;
@@ -426,7 +425,7 @@
     color: #7e22ce;
     font-size: 0.6875rem;
     font-weight: 600;
-    padding: 0.15rem 0.45rem;
+    padding: 0.125rem 0.5rem;
     border-radius: 999px;
     cursor: pointer;
   }
@@ -577,11 +576,8 @@
       </div>
       <div class="d-flex flex-wrap align-items-center gap-3 small" style="color: var(--ihsc-muted, #64748b);">
         <span><strong style="color: var(--ihsc-text, #0f172a);">{{ encounter.gender }}</strong> &bull; DOB: <span class="tabular-nums">{{ encounter.dob }}</span></span>
-        <span>&bull;</span>
         <span>Agency: <strong style="color: var(--ihsc-text, #0f172a);">{{ encounter.agency_name or 'Direct / Walk-in' }}</strong> ({{ encounter.destination_country or 'Domestic' }})</span>
-        <span>&bull;</span>
         <span>Package: <strong style="color: var(--ihsc-navy, #1e3a8a);">{{ encounter.package_name or 'Standard Medical Package' }}</strong></span>
-        <span>&bull;</span>
         <span>Registered: <span class="tabular-nums">{{ (encounter.registered_at|string)[:16] if encounter.registered_at else '—' }}</span></span>
       </div>
     </div>
@@ -617,12 +613,8 @@
     <section class="clinical-card" aria-labelledby="card-demographics">
       <div class="clinical-card-header">
         <h2 class="clinical-card-title" id="card-demographics">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-          </svg>
           <span>Patient Demographics &amp; Maritime Credentials</span>
         </h2>
-        <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">Identity Verified</span>
       </div>
       <div class="clinical-card-body">
         <div class="demo-grid">
@@ -676,9 +668,6 @@
     <section class="clinical-card" aria-labelledby="card-vitals">
       <div class="clinical-card-header">
         <h2 class="clinical-card-title" id="card-vitals">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-          </svg>
           <span>Vital Signs &amp; Anthropometrics</span>
         </h2>
         <div class="d-flex align-items-center gap-2">
@@ -1087,7 +1076,7 @@ Impression: {{ xd.get('impression') }}{% endif %}</div>
             <div>
               {% if qf.sensitive %}
                 {% if can_reveal_sensitive %}
-                  <span class="sensitive-masked-pill sensitive-field-value" data-sensitive-value="{{ qf.value }}" data-masked-label="•••••••• (RBAC Masked)">•••••••• (RBAC Masked)</span>
+                  <span class="sensitive-masked-pill sensitive-field-value" data-sensitive-value="{{ qf.value }}" data-masked-label="•••••••• (Confidential)">•••••••• (Confidential)</span>
                 {% else %}
                   <span class="sensitive-masked-pill">Confidential (Restricted)</span>
                 {% endif %}
@@ -1122,9 +1111,6 @@ Impression: {{ xd.get('impression') }}{% endif %}</div>
       <div class="clinical-card-header">
         <div>
           <h2 class="clinical-card-title" id="card-lab-form007">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>
-            </svg>
             <span>Consolidated Laboratory Report (Form 007)</span>
           </h2>
         </div>
@@ -1197,14 +1183,14 @@ Impression: {{ xd.get('impression') }}{% endif %}</div>
             <tr>
               <td>Blood / Rh Type</td>
               <td class="fw-semibold" colspan="2">{{ lab_data.get('blood_type') or '—' }}</td>
-              <td class="text-end"><span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">Typed</span></td>
+              <td class="text-end"><span class="text-muted small">—</span></td>
             </tr>
             <tr>
               <td>Protime (PT / % Act / INR / APTT)</td>
               <td class="tabular-nums fw-semibold" colspan="2">
                 PT {{ lab_data.get('protime_patient', '—') }}s &bull; {{ lab_data.get('protime_activity', '—') }}% &bull; INR {{ lab_data.get('protime_inr', '—') }} &bull; APTT {{ lab_data.get('protime_aptt', '—') }}s
               </td>
-              <td class="text-end"><span class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal">Recorded</span></td>
+              <td class="text-end"><span class="text-muted small">—</span></td>
             </tr>
             {% endif %}
 
@@ -1252,7 +1238,7 @@ Impression: {{ xd.get('impression') }}{% endif %}</div>
                     Reveal HIV / Hepatitis
                   </button>
                   {% else %}
-                  <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-locked">RBAC Masked</span>
+                  <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-locked">Restricted</span>
                   {% endif %}
                 </div>
               </td>
@@ -1287,15 +1273,15 @@ Impression: {{ xd.get('impression') }}{% endif %}</div>
                 {% if can_reveal_sensitive %}
                   <span class="sensitive-masked-pill sensitive-field-value"
                         data-sensitive-value="{{ sval }}"
-                        data-masked-label="•••••••• (Click Reveal HIV / Hepatitis)">
-                    •••••••• (Click Reveal HIV / Hepatitis)
+                        data-masked-label="•••••••• (Confidential)">
+                    •••••••• (Confidential)
                   </span>
                 {% else %}
                   <span class="sensitive-masked-pill">Masked (Physician / Admin Only)</span>
                 {% endif %}
               </td>
               <td class="text-end">
-                <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-locked">RBAC Protected</span>
+                <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-locked">Restricted</span>
               </td>
             </tr>
             {% endfor %}
@@ -1433,7 +1419,7 @@ Impression: {{ xd.get('impression') }}{% endif %}</div>
 
           <div class="p-2 px-3 rounded mb-3 small" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;">
             Signing off as <strong>{{ current_user.full_name or current_user.username }}</strong> ({{ current_user.role_name }}) for
-            <strong class="tabular-nums">{{ encounter.patient_number }}</strong> — {{ encounter.last_name }}, {{ encounter.first_name }}.
+            <strong class="tabular-nums">{{ encounter.patient_number }}</strong> ({{ encounter.last_name }}, {{ encounter.first_name }}).
           </div>
 
           <div class="mb-3">
@@ -1468,8 +1454,7 @@ Impression: {{ xd.get('impression') }}{% endif %}</div>
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content" style="border: 1.5px solid #d8b4fe;">
       <div class="modal-header modal-retest-header">
-        <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="orderRetestModalLabel">
-          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-retest">Pending Re-Test</span>
+        <h5 class="modal-title fw-bold" id="orderRetestModalLabel">
           <span>Order Diagnostic Re-Test / Correction</span>
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -1485,15 +1470,15 @@ Impression: {{ xd.get('impression') }}{% endif %}</div>
           <div class="mb-3">
             <label for="retestStationSelect" class="form-label fw-semibold small">Target Station for Re-Test</label>
             <select id="retestStationSelect" name="station_code" class="form-select" required>
-              <option value="LAB">LAB — Laboratory (Form 007)</option>
-              <option value="XRAY">XRAY — Chest X-Ray / Radiology</option>
-              <option value="OPTICAL">OPTICAL — Optical / Color Vision</option>
-              <option value="VITALS">VITALS — Vital Signs &amp; Anthropometrics</option>
-              <option value="ECG">ECG — Electrocardiogram</option>
-              <option value="AUDIO">AUDIO — Audiometry</option>
-              <option value="DENTAL">DENTAL — Dental Examination</option>
-              <option value="PHYSICIAN">PHYSICIAN — Physical Examination</option>
-              <option value="PSYCH">PSYCH — Psychological Evaluation</option>
+              <option value="LAB">LAB: Laboratory (Form 007)</option>
+              <option value="XRAY">XRAY: Chest X-Ray / Radiology</option>
+              <option value="OPTICAL">OPTICAL: Optical / Color Vision</option>
+              <option value="VITALS">VITALS: Vital Signs &amp; Anthropometrics</option>
+              <option value="ECG">ECG: Electrocardiogram</option>
+              <option value="AUDIO">AUDIO: Audiometry</option>
+              <option value="DENTAL">DENTAL: Dental Examination</option>
+              <option value="PHYSICIAN">PHYSICIAN: Physical Examination</option>
+              <option value="PSYCH">PSYCH: Psychological Evaluation</option>
             </select>
           </div>
 
@@ -1517,8 +1502,7 @@ Impression: {{ xd.get('impression') }}{% endif %}</div>
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content" style="border: 1.5px solid #dc2626;">
       <div class="modal-header modal-unfit-header">
-        <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="markUnfitModalLabel">
-          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-unfit">UNFIT</span>
+        <h5 class="modal-title fw-bold" id="markUnfitModalLabel">
           <span>Mark Patient Unfit for Employment</span>
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

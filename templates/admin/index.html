@@ -50,10 +50,10 @@
   .admin-tab-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.5rem;
     padding: 0.625rem 1rem;
     border: none;
-    border-bottom: 2.5px solid transparent;
+    border-bottom: 2px solid transparent;
     background: transparent;
     color: var(--ihsc-muted, #64748b);
     font-size: 0.875rem;
@@ -129,7 +129,7 @@
 
   .admin-search-input {
     width: 100%;
-    padding: 0.4rem 0.75rem 0.4rem 2.2rem;
+    padding: 0.5rem 0.75rem 0.5rem 2.25rem;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 0.8125rem;
@@ -244,10 +244,7 @@
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
   <div>
-    <h1 class="h4 fw-bold mb-1" style="color: var(--ihsc-navy, #1e3a8a);">System Administration &amp; Master Directories</h1>
-    <p class="small mb-0" style="color: var(--ihsc-muted, #64748b);">
-      Manage clinical staff RBAC accounts, partner recruitment agencies, and diagnostic package fees.
-    </p>
+    <h1 class="h4 fw-bold mb-0" style="color: var(--ihsc-navy, #1e3a8a);">System Administration &amp; Master Directories</h1>
   </div>
   <div class="d-flex flex-wrap align-items-center gap-2">
     <a href="{{ url_for('admin.reference_ranges') }}" class="btn btn-sm btn-outline-primary">Reference Ranges</a>
@@ -404,7 +401,7 @@
         </div>
         <div class="mb-2">
           <label for="agencyContact" class="form-label small fw-semibold mb-1">Contact Person</label>
-          <input type="text" id="agencyContact" name="contact_person" class="form-control form-control-sm" placeholder="Coordinator Name">
+          <input type="text" id="agencyContact" name="contact_person" class="form-control form-control-sm">
         </div>
         <div class="mb-2">
           <label for="agencyEmail" class="form-label small fw-semibold mb-1">Official Email</label>

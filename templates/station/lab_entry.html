@@ -46,7 +46,7 @@
     background: var(--ihsc-bg, #f8fafc);
     border: 1px solid #e2e8f0;
     border-radius: 8px;
-    padding: 0.65rem 1rem;
+    padding: 0.75rem 1rem;
     margin-bottom: 1rem;
   }
 
@@ -61,7 +61,7 @@
   .lab-sheet-card-header {
     background: #f8fafc;
     border-bottom: 1px solid #e2e8f0;
-    padding: 0.55rem 0.9rem;
+    padding: 0.5rem 1rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -93,7 +93,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    padding: 0.45rem 0.75rem;
+    padding: 0.5rem 0.75rem;
     border-bottom: 1px solid #e2e8f0;
     text-align: left;
   }
@@ -108,7 +108,7 @@
   }
 
   .lab-sheet-table tbody td {
-    padding: 0.4rem 0.75rem;
+    padding: 0.375rem 0.75rem;
     vertical-align: middle;
   }
 
@@ -136,7 +136,7 @@
 
   .lab-input-control {
     width: 100%;
-    padding: 0.34rem 0.6rem;
+    padding: 0.375rem 0.625rem;
     font-size: 0.8125rem;
     border-radius: 6px;
     border: 1px solid #cbd5e1;
@@ -169,7 +169,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 9999px !important;
-    padding: 0.18rem 0.55rem !important;
+    padding: 0.125rem 0.5rem !important;
     font-size: 0.7rem !important;
     font-weight: 600 !important;
     line-height: 1.2 !important;
@@ -261,7 +261,7 @@
   }
 
   .sensitive-toggle-btn {
-    padding: 0.28rem 0.55rem;
+    padding: 0.25rem 0.5rem;
     font-size: 0.72rem;
     font-weight: 600;
     border-radius: 6px;
@@ -278,7 +278,7 @@
   }
 
   .sensitive-locked-tag {
-    padding: 0.2rem 0.45rem;
+    padding: 0.25rem 0.5rem;
     font-size: 0.68rem;
     font-weight: 600;
     border-radius: 6px;
@@ -390,13 +390,13 @@
     font-size: 0.7rem;
     font-weight: 700;
     text-transform: uppercase;
-    padding: 0.45rem 0.75rem;
+    padding: 0.5rem 0.75rem;
     border-bottom: 1px solid #e2e8f0;
     text-align: left;
   }
 
   .precommit-table tbody td {
-    padding: 0.42rem 0.75rem;
+    padding: 0.375rem 0.75rem;
     border-bottom: 1px solid #f1f5f9;
     vertical-align: middle;
   }
@@ -428,7 +428,7 @@
   }
 
   .precommit-footer {
-    padding: 0.65rem 1rem;
+    padding: 0.75rem 1rem;
     background: #f8fafc;
     border-top: 1px solid #e2e8f0;
     display: flex;
@@ -666,11 +666,9 @@
         <span>{{ encounter.last_name }}, {{ encounter.first_name }}</span>
         <code class="font-mono tabular-nums">{{ encounter.patient_number }}</code>
       </h1>
-      <div class="patient-exam-meta">
+      <div class="patient-exam-meta" style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
         <span>{{ encounter.gender }} &bull; DOB: <span class="tabular-nums">{{ encounter.dob }}</span></span>
-        <span>&bull;</span>
-        <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">{{ encounter.package_name or 'Standard Medical Package' }}</span>
-        <span>&bull;</span>
+        <span>{{ encounter.package_name or 'Standard Medical Package' }}</span>
         <span>{{ encounter.agency_name or 'Direct' }} ({{ encounter.destination_country or 'Domestic' }})</span>
       </div>
     </div>
@@ -688,12 +686,10 @@
 
 <!-- Official Printable Forms Quick Access Bar -->
 <div class="lab-forms-strip">
-  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem;">
-    <span style="font-size: 0.78rem; font-weight: 700; color: var(--ihsc-navy, #1e3a8a); text-transform: uppercase; letter-spacing: 0.04em; display: inline-flex; align-items: center; gap: 0.4rem;">
-      <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+    <span style="font-size: 0.78rem; font-weight: 700; color: var(--ihsc-navy, #1e3a8a); text-transform: uppercase; letter-spacing: 0.04em;">
       Official IHSC Printable Forms
     </span>
-    <span style="font-size: 0.72rem; color: var(--ihsc-muted, #64748b);">Open &amp; print certified official physical forms</span>
   </div>
   <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
     <a href="{{ url_for('station.print_official_form', form_code='form007', encounter_id=encounter.encounter_id) }}" target="_blank" class="btn btn-primary btn-sm">Form 007 (Master Lab)</a>
@@ -717,7 +713,7 @@
   <div>
     <div style="font-size: 0.8125rem; color: var(--ihsc-text, #0f172a);">
       <strong>Agency / Country Mandate:</strong>
-      <span style="color: var(--ihsc-muted, #64748b); margin-left: 0.35rem;">{{ encounter.agency_name }} &bull; {{ encounter.destination_country }}</span>
+      <span style="color: var(--ihsc-muted, #64748b); margin-left: 0.35rem;">{{ encounter.agency_name }}, {{ encounter.destination_country }}</span>
     </div>
     <div class="lab-kbd-hint" style="margin-top: 0.25rem;">
       <span>Spreadsheet Navigation:</span>
@@ -738,7 +734,7 @@
       Reveal Sensitive Serology / HIV / Hep
     </button>
     {% else %}
-    <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Sensitive Results Masked (RBAC)</span>
+    <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Sensitive Results Masked</span>
     {% endif %}
   </div>
 </div>
@@ -759,15 +755,14 @@
       <!-- 1. URINALYSIS -->
       <div class="lab-sheet-card">
         <div class="lab-sheet-card-header">
-          <h2 class="lab-sheet-card-title">1. Urinalysis (Form 011)</h2>
-          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">11 Parameters</span>
+          <h2 class="lab-sheet-card-title">Urinalysis (Form 011)</h2>
         </div>
         <table class="table-compact lab-sheet-table">
           <thead>
             <tr>
               <th>Parameter</th>
               <th>Result Input</th>
-              <th>Live Status Pill</th>
+              <th>Status</th>
               <th>Reference Range &amp; SI Unit</th>
             </tr>
           </thead>
@@ -790,7 +785,7 @@
       <!-- 2. HEMATOLOGY (CBC) -->
       <div class="lab-sheet-card">
         <div class="lab-sheet-card-header">
-          <h2 class="lab-sheet-card-title">2. Hematology / Complete Blood Count (Form 012)</h2>
+          <h2 class="lab-sheet-card-title">Hematology / CBC (Form 012)</h2>
           <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">{{ encounter.gender }} Bounds</span>
         </div>
         <table class="table-compact lab-sheet-table">
@@ -798,7 +793,7 @@
             <tr>
               <th>Parameter</th>
               <th>Result Input</th>
-              <th>Live Status Pill</th>
+              <th>Status</th>
               <th>Reference Range &amp; SI Unit</th>
             </tr>
           </thead>
@@ -815,15 +810,14 @@
       <!-- 3. DIFFERENTIAL COUNT -->
       <div class="lab-sheet-card">
         <div class="lab-sheet-card-header">
-          <h2 class="lab-sheet-card-title">3. Differential Count &amp; Blood Type</h2>
-          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">4 Parameters</span>
+          <h2 class="lab-sheet-card-title">Differential Count &amp; Blood Type</h2>
         </div>
         <table class="table-compact lab-sheet-table">
           <thead>
             <tr>
               <th>Parameter</th>
               <th>Result Input</th>
-              <th>Live Status Pill</th>
+              <th>Status</th>
               <th>Reference Range &amp; SI Unit</th>
             </tr>
           </thead>
@@ -839,15 +833,14 @@
       <!-- 4. COAGULATION / PROTIME (FORM 012) -->
       <div class="lab-sheet-card">
         <div class="lab-sheet-card-header">
-          <h2 class="lab-sheet-card-title">4. Coagulation / Protime (Form 012)</h2>
-          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">4 Parameters</span>
+          <h2 class="lab-sheet-card-title">Coagulation / Protime (Form 012)</h2>
         </div>
         <table class="table-compact lab-sheet-table">
           <thead>
             <tr>
               <th>Parameter</th>
               <th>Result Input</th>
-              <th>Live Status Pill</th>
+              <th>Status</th>
               <th>Reference Range &amp; SI Unit</th>
             </tr>
           </thead>
@@ -863,15 +856,14 @@
       <!-- 5. BLOOD CHEMISTRY (S.I. UNITS) -->
       <div class="lab-sheet-card">
         <div class="lab-sheet-card-header">
-          <h2 class="lab-sheet-card-title">5. Blood Chemistry (S.I. Units &bull; Form 014)</h2>
-          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">8 Parameters</span>
+          <h2 class="lab-sheet-card-title">Blood Chemistry (Form 014)</h2>
         </div>
         <table class="table-compact lab-sheet-table">
           <thead>
             <tr>
               <th>Parameter</th>
               <th>Result Input</th>
-              <th>Live Status Pill</th>
+              <th>Status</th>
               <th>Reference Range &amp; SI Unit</th>
             </tr>
           </thead>
@@ -891,7 +883,7 @@
       <!-- 6. FECALYSIS & SEROLOGY -->
       <div class="lab-sheet-card">
         <div class="lab-sheet-card-header">
-          <h2 class="lab-sheet-card-title">6. Fecalysis &amp; Serology (Forms 008 / 009 / 010)</h2>
+          <h2 class="lab-sheet-card-title">Fecalysis &amp; Serology (Forms 008&ndash;010)</h2>
           <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">HIV / HBsAg Masked</span>
         </div>
         <table class="table-compact lab-sheet-table">
@@ -899,7 +891,7 @@
             <tr>
               <th>Parameter</th>
               <th>Result Input</th>
-              <th>Live Status Pill</th>
+              <th>Status</th>
               <th>Reference Range &amp; SI Unit</th>
             </tr>
           </thead>
@@ -916,7 +908,7 @@
       <!-- 7. HEPATITIS PANEL (FORM 016) -->
       <div class="lab-sheet-card">
         <div class="lab-sheet-card-header">
-          <h2 class="lab-sheet-card-title">7. Hepatitis Panel (Form 016)</h2>
+          <h2 class="lab-sheet-card-title">Hepatitis Panel (Form 016)</h2>
           <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-warning">Protected Panel</span>
         </div>
         <table class="table-compact lab-sheet-table">
@@ -924,7 +916,7 @@
             <tr>
               <th>Parameter</th>
               <th>Result Input</th>
-              <th>Live Status Pill</th>
+              <th>Status</th>
               <th>Reference Range &amp; SI Unit</th>
             </tr>
           </thead>
@@ -939,15 +931,14 @@
       <!-- 8. MICROBIOLOGY (FORM 013) -->
       <div class="lab-sheet-card">
         <div class="lab-sheet-card-header">
-          <h2 class="lab-sheet-card-title">8. Microbiology (Form 013)</h2>
-          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">4 Parameters</span>
+          <h2 class="lab-sheet-card-title">Microbiology (Form 013)</h2>
         </div>
         <table class="table-compact lab-sheet-table">
           <thead>
             <tr>
               <th>Parameter</th>
               <th>Result Input</th>
-              <th>Live Status Pill</th>
+              <th>Status</th>
               <th>Reference Range &amp; SI Unit</th>
             </tr>
           </thead>
@@ -963,7 +954,7 @@
       <!-- 9. ALCOHOL TEST (FORM 015) -->
       <div class="lab-sheet-card">
         <div class="lab-sheet-card-header">
-          <h2 class="lab-sheet-card-title">9. Alcohol Test (Form 015)</h2>
+          <h2 class="lab-sheet-card-title">Alcohol Test (Form 015)</h2>
           <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">Cutoff 0.02%</span>
         </div>
         <table class="table-compact lab-sheet-table">
@@ -971,7 +962,7 @@
             <tr>
               <th>Parameter</th>
               <th>Result Input</th>
-              <th>Live Status Pill</th>
+              <th>Status</th>
               <th>Reference Range &amp; SI Unit</th>
             </tr>
           </thead>
@@ -1007,15 +998,14 @@
       <!-- 10. PREGNANCY TEST (FEMALE ONLY) -->
       <div class="lab-sheet-card lab-pregnancy-card">
         <div class="lab-sheet-card-header">
-          <h2 class="lab-sheet-card-title">10. Pregnancy Test (Mandatory Prior to X-Ray)</h2>
-          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-retest">Female Protocol</span>
+          <h2 class="lab-sheet-card-title">Pregnancy Test (Pre-X-Ray)</h2>
         </div>
         <table class="table-compact lab-sheet-table">
           <thead>
             <tr>
               <th>Parameter</th>
               <th>Result Input</th>
-              <th>Live Status Pill</th>
+              <th>Status</th>
               <th>Reference Range &amp; SI Unit</th>
             </tr>
           </thead>
@@ -1050,15 +1040,14 @@
       <!-- 11. CONDITIONAL DRUG TESTING SECTION -->
       <div id="drugTestSection" class="lab-sheet-card lab-drug-card" style="display: none;">
         <div class="lab-sheet-card-header">
-          <h2 class="lab-sheet-card-title">11. Mandatory Drug Test Screening</h2>
-          <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">Agency Mandate</span>
+          <h2 class="lab-sheet-card-title">Mandatory Drug Test Screening</h2>
         </div>
         <table class="table-compact lab-sheet-table">
           <thead>
             <tr>
               <th>Parameter</th>
               <th>Result Input</th>
-              <th>Live Status Pill</th>
+              <th>Status</th>
               <th>Reference Range &amp; SI Unit</th>
             </tr>
           </thead>
@@ -1127,7 +1116,6 @@
             <button type="button" class="precommit-filter-btn is-active" data-verif-filter="all" aria-pressed="true">All Entered</button>
             <button type="button" class="precommit-filter-btn" data-verif-filter="abnormal" aria-pressed="false">Flagged Only</button>
           </div>
-          <span style="font-size: 0.72rem; color: var(--ihsc-muted, #64748b);">Non-blocking advisory</span>
         </div>
       </div>
 
@@ -1142,7 +1130,7 @@
           </thead>
           <tbody id="preCommitTableBody">
             <tr>
-              <td colspan="3" class="precommit-empty-cell">Enter lab values on the left to preview verification summary.</td>
+              <td colspan="3" class="precommit-empty-cell">No values entered yet.</td>
             </tr>
           </tbody>
         </table>
@@ -1164,10 +1152,7 @@
       <span id="footerAbnormalSummary" class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal tabular-nums">0 Abnormal Parameters</span>
     </div>
     <button type="submit" class="btn btn-primary btn-lg"
-      style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.5rem; font-weight: 700;">
-      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-      </svg>
+      style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.625rem 1.5rem; font-weight: 700;">
       <span>Save Laboratory Results &amp; Evaluate Bounds</span>
     </button>
   </div>

@@ -99,7 +99,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
+      font-weight: 700;
       font-size: 0.875rem;
       letter-spacing: 0.04em;
       flex-shrink: 0;
@@ -124,7 +124,7 @@
     }
 
     .portal-nav-link {
-      padding: 0.45rem 0.85rem;
+      padding: 0.375rem 0.875rem;
       border-radius: 6px;
       font-size: 0.8125rem;
       font-weight: 600;
@@ -154,9 +154,8 @@
     .portal-hero-banner {
       background: var(--ihsc-surface, #ffffff);
       border: 1px solid #e2e8f0;
-      border-left: 4px solid var(--ihsc-navy, #1e3a8a);
       border-radius: 8px;
-      padding: 1.125rem 1.25rem;
+      padding: 1rem 1.25rem;
       margin-bottom: 1.25rem;
       display: flex;
       flex-wrap: wrap;
@@ -168,7 +167,7 @@
     .portal-hero-banner h1 {
       margin: 0 0 0.25rem;
       font-size: 1.35rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--ihsc-navy, #1e3a8a);
     }
 
@@ -199,7 +198,7 @@
     }
 
     .portal-card-header {
-      padding: 0.875rem 1.125rem;
+      padding: 0.75rem 1.25rem;
       background: #f8fafc;
       border-bottom: 1px solid #e2e8f0;
       display: flex;
@@ -240,13 +239,13 @@
     .form-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.875rem;
+      gap: 1rem;
     }
 
     .form-grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.875rem;
+      gap: 1rem;
     }
 
     @media (max-width: 720px) {
@@ -260,7 +259,7 @@
       font-size: 0.78rem;
       font-weight: 600;
       color: var(--ihsc-text, #0f172a);
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.25rem;
     }
 
     .portal-req {
@@ -272,7 +271,7 @@
     .portal-select,
     .portal-textarea {
       width: 100%;
-      padding: 0.5rem 0.7rem;
+      padding: 0.5rem 0.75rem;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       font-family: inherit;
@@ -323,7 +322,7 @@
       background: #eff6ff;
       border: 1px solid #bfdbfe;
       border-radius: 8px;
-      padding: 0.875rem 1rem;
+      padding: 0.75rem 1rem;
       margin-bottom: 1rem;
       display: flex;
       align-items: center;
@@ -344,7 +343,7 @@
       display: flex;
       align-items: center;
       gap: 0.625rem;
-      padding: 0.55rem 0.75rem;
+      padding: 0.5rem 0.75rem;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 6px;
@@ -426,7 +425,6 @@
         <h1>Online Patient Pre-Registration</h1>
         <p>Complete your maritime / overseas medical profile once to receive your digital Clinic Queue ID and QR Pass.</p>
       </div>
-      <span class="rounded-pill px-3 py-1 fw-semibold small badge-info">Step 1 of Clinic Intake</span>
     </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -443,9 +441,6 @@
       <section class="portal-card">
         <div class="portal-card-header">
           <h2 class="portal-card-title">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>
-            </svg>
             <span>Applicant Identity &amp; PEME Intake Form</span>
           </h2>
           <span class="small" style="color: var(--ihsc-muted, #64748b);">Fields marked * are required</span>
@@ -474,7 +469,7 @@
               </div>
             </div>
 
-            <div class="form-grid-3 mt-3" style="margin-top: 0.875rem;">
+            <div class="form-grid-3 mt-3" style="margin-top: 1rem;">
               <div class="portal-field">
                 <label for="gender">Biological Sex <span class="portal-req">*</span></label>
                 <select id="gender" name="gender" class="portal-select" required>
@@ -501,7 +496,7 @@
               </div>
             </div>
 
-            <div class="form-grid-3" style="margin-top: 0.875rem;">
+            <div class="form-grid-3" style="margin-top: 1rem;">
               <div class="portal-field">
                 <label for="nationality">Nationality</label>
                 <input type="text" id="nationality" name="nationality" class="portal-input"
@@ -532,7 +527,7 @@
                        value="{{ form_data.get('email_address', '') }}" placeholder="applicant@example.com">
               </div>
             </div>
-            <div class="portal-field" style="margin-top: 0.875rem;">
+            <div class="portal-field" style="margin-top: 1rem;">
               <label for="permanent_address">Permanent Residential Address</label>
               <textarea id="permanent_address" name="permanent_address" class="portal-textarea" rows="2"
                         placeholder="House/Unit No., Street, Barangay, City/Municipality, Province">{{ form_data.get('permanent_address', '') }}</textarea>
@@ -557,7 +552,7 @@
               </div>
             </div>
 
-            <div class="form-grid-2" style="margin-top: 0.875rem;">
+            <div class="form-grid-2" style="margin-top: 1rem;">
               <div class="portal-field">
                 <label for="agency_id">Manning / Recruitment Agency</label>
                 <select id="agency_id" name="agency_id" class="portal-select">
@@ -574,11 +569,11 @@
               </div>
             </div>
 
-            <div class="form-grid-3" style="margin-top: 0.875rem;">
+            <div class="form-grid-3" style="margin-top: 1rem;">
               <div class="portal-field">
                 <label for="employer">Principal / Employer</label>
                 <input type="text" id="employer" name="employer" class="portal-input"
-                       value="{{ form_data.get('employer', '') }}" placeholder="Company or Vessel Principal">
+                       value="{{ form_data.get('employer', '') }}">
               </div>
               <div class="portal-field">
                 <label for="occupation">Occupation / Trade</label>
@@ -611,9 +606,6 @@
 
             <button type="submit" class="portal-submit-btn">
               <span>Complete Registration &amp; Generate Clinic QR Pass</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-              </svg>
             </button>
           </form>
         </div>
@@ -622,9 +614,6 @@
       <aside class="portal-card package-sticky-card">
         <div class="portal-card-header">
           <h2 class="portal-card-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-            </svg>
             <span>Clinic Journey Preview</span>
           </h2>
         </div>
@@ -634,11 +623,11 @@
               <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--ihsc-muted, #64748b);">Selected Package</div>
               <div id="previewPackageName" style="font-size: 0.9rem; font-weight: 700; color: var(--ihsc-navy, #1e3a8a);">Select a package</div>
             </div>
-            <div id="previewPackagePrice" class="tabular-nums" style="font-size: 1.15rem; font-weight: 800; color: var(--ihsc-navy, #1e3a8a);">&#8369;0.00</div>
+            <div id="previewPackagePrice" class="tabular-nums" style="font-size: 1.15rem; font-weight: 700; color: var(--ihsc-navy, #1e3a8a);">&#8369;0.00</div>
           </div>
 
-          <p id="previewPackageDesc" style="font-size: 0.8rem; color: var(--ihsc-muted, #64748b); margin: 0 0 0.875rem;">
-            Choose your required medical package on the left to inspect every included screening station.
+          <p id="previewPackageDesc" style="font-size: 0.8rem; color: var(--ihsc-muted, #64748b); margin: 0 0 1rem;">
+            Select a package to view its included stations.
           </p>
 
           <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ihsc-muted, #64748b); margin-bottom: 0.5rem;">
@@ -679,7 +668,7 @@
         if (!pkgId || !opt) {
           if (nameEl) nameEl.textContent = 'Select a package';
           if (priceEl) priceEl.textContent = '\u20B10.00';
-          if (descEl) descEl.textContent = 'Choose your required medical package on the left to inspect every included screening station.';
+          if (descEl) descEl.textContent = 'Select a package to view its included stations.';
           listEl.innerHTML = '<li class="station-preview-item"><span class="station-step-num">1</span><span>Reception &amp; Cashier Verification</span></li>';
           return;
         }

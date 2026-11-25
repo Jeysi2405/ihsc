@@ -55,7 +55,7 @@
       background-color: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: clamp(1.5rem, 5vw, 2.75rem) clamp(1.15rem, 4vw, 2.25rem);
+      padding: clamp(1.5rem, 5vw, 3rem) clamp(1rem, 4vw, 2rem);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
       display: flex;
       flex-direction: column;
@@ -81,7 +81,7 @@
     }
 
     .auth-logo-wrapper {
-      margin-bottom: 1.15rem;
+      margin-bottom: 1rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -103,22 +103,9 @@
       content: url('/static/images/ihsc_favicon_white.png') !important;
     }
 
-    .auth-logo:hover {
-      transform: scale(1.04);
-    }
-
-    .auth-brand-eyebrow {
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ihsc-blue, #0284c7);
-      margin-bottom: 0.35rem;
-    }
-
     .auth-title {
       font-size: 1.65rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--ihsc-navy, #1e3a8a);
       letter-spacing: -0.03em;
       margin: 0;
@@ -132,7 +119,7 @@
     }
 
     .form-group {
-      margin-bottom: 1.4rem;
+      margin-bottom: 1.5rem;
     }
 
     .form-label {
@@ -152,7 +139,7 @@
 
     .auth-input {
       width: 100%;
-      padding: 0.82rem 1.25rem;
+      padding: 0.75rem 1.25rem;
       font-size: 0.88rem;
       color: var(--slate-900);
       background-color: var(--bg-surface);
@@ -289,7 +276,7 @@
     .btn-flat-submit {
       width: 100%;
       margin-top: 1rem;
-      padding: 0.85rem 1.5rem;
+      padding: 0.75rem 1.5rem;
       background-color: var(--ihsc-navy, #1e3a8a);
       color: #ffffff;
       border: 1.5px solid var(--ihsc-navy, #1e3a8a) !important;
@@ -380,12 +367,6 @@
       text-align: center;
       padding: 2rem;
       max-width: 520px;
-      transform: scale(0.92);
-      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .welcome-overlay.show .welcome-content {
-      transform: scale(1);
     }
 
     .welcome-logo-wrap {
@@ -413,7 +394,7 @@
 
     .welcome-company-title {
       font-size: 1.15rem;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: 0.06em;
       color: var(--slate-900);
       text-transform: uppercase;
@@ -453,15 +434,6 @@
     @keyframes spinLoader {
       to {
         transform: rotate(360deg);
-      }
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% {
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-      }
-      50% {
-        box-shadow: 0 16px 45px rgba(37, 99, 235, 0.32);
       }
     }
     /* Custom Red Validation Tooltip */
@@ -505,7 +477,7 @@
       align-items: center;
       justify-content: center;
       font-size: 0.72rem;
-      font-weight: 800;
+      font-weight: 700;
       font-family: inherit;
       line-height: 1;
       flex-shrink: 0;
@@ -568,17 +540,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.35rem;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      font-size: 0.8rem;
+      font-weight: 600;
       color: var(--text-muted, #64748b);
       margin-bottom: 0.75rem;
-    }
-    .auth-portal-label .lucide {
-      font-size: 15px;
-      color: var(--ihsc-navy, #1e3a8a);
     }
     .auth-portal-actions {
       display: grid;
@@ -719,7 +684,6 @@
             data-fallback="{{ url_for('static', filename='images/ihsc_logo.png') }}"
             onerror="this.onerror=null; this.src=this.dataset.fallback;">
         </div>
-        <div class="auth-brand-eyebrow">INTERNATIONAL HEALTH SCREENING CORPORATION</div>
         <h1 class="auth-title">Staff Portal</h1>
       </header>
 
@@ -730,7 +694,7 @@
             <input type="text" id="username" name="username" class="auth-input" placeholder=" "
               required autofocus autocomplete="username">
             <label for="username" class="floating-placeholder">
-              <span class="ph-default">Enter your username</span>
+              <span class="ph-default">Username</span>
               <span class="ph-floating">Username</span>
             </label>
             <div class="field-tooltip" id="username-tooltip">
@@ -744,7 +708,7 @@
           <div class="input-wrapper">
             <input type="password" id="password" name="password" class="auth-input has-toggle" placeholder=" " required autocomplete="current-password">
             <label for="password" class="floating-placeholder">
-              <span class="ph-default">Enter your password</span>
+              <span class="ph-default">Password</span>
               <span class="ph-floating">Password</span>
             </label>
             <div class="field-tooltip" id="password-tooltip">
@@ -766,16 +730,13 @@
 
       <div class="auth-portal-block">
         <div class="auth-portal-label">
-          <i data-lucide="briefcase-medical" aria-hidden="true"></i>
           <span>Patient Self-Service Portal</span>
         </div>
         <div class="auth-portal-actions">
           <a href="{{ url_for('portal.register') }}" class="auth-portal-link">
-            <i data-lucide="user-plus" aria-hidden="true"></i>
             <span>New Registration</span>
           </a>
           <a href="{{ url_for('portal.track_patient') }}" class="auth-portal-link">
-            <i data-lucide="clipboard-check" aria-hidden="true"></i>
             <span>Track My Exam</span>
           </a>
         </div>
@@ -790,8 +751,7 @@
         <img src="{{ url_for('static', filename='images/ihsc_logo.png') }}" alt="IHSC Logo">
       </div>
       <h2 class="welcome-company-title">INTERNATIONAL HEALTH SCREENING CORPORATION</h2>
-      <div class="welcome-system-tag" style="display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
-        <i data-lucide="heart-pulse" style="font-size: 16px;"></i>
+      <div class="welcome-system-tag" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
         <span>Clinic Management System</span>
       </div>
       <div class="welcome-greeting" id="welcomeGreeting">Welcome to IHSC</div>

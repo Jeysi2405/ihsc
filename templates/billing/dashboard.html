@@ -32,7 +32,7 @@
     background: var(--ihsc-surface, #ffffff);
     border: 1px solid var(--border-color, #e2e8f0);
     border-radius: 8px;
-    padding: 1rem 1.15rem;
+    padding: 1rem 1.25rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -48,15 +48,9 @@
     color: var(--ihsc-muted, #64748b);
   }
 
-  .billing-kpi-caption {
-    font-size: 0.78rem;
-    color: var(--ihsc-muted, #64748b);
-    margin-top: 0.15rem;
-  }
-
   .billing-kpi-value {
     font-size: 1.55rem;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.1;
     color: var(--ihsc-text, #0f172a);
     white-space: nowrap;
@@ -97,7 +91,7 @@
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
-    padding: 0.65rem 0.85rem;
+    padding: 0.75rem 1rem;
     border: 1px solid var(--border-color, #e2e8f0);
     border-radius: 8px;
     background: var(--ihsc-surface, #ffffff);
@@ -114,14 +108,14 @@
     background: var(--ihsc-bg, #f8fafc);
     border: 1px solid var(--border-color, #e2e8f0);
     border-radius: 8px;
-    padding: 0.85rem 1rem;
+    padding: 0.75rem 1rem;
   }
 
   .drawer-net-box {
     background: #f0f9ff;
     border: 1px solid #bae6fd;
     border-radius: 8px;
-    padding: 0.85rem 1rem;
+    padding: 0.75rem 1rem;
   }
 </style>
 {% endblock %}
@@ -150,7 +144,6 @@
     <div class="billing-kpi-card">
       <div>
         <span class="billing-kpi-label">Pending Clearance</span>
-        <div class="billing-kpi-caption">Awaiting cashier verification</div>
       </div>
       <div id="kpiPendingCount" class="billing-kpi-value tabular-nums" style="color: {% if stats.pending_count > 0 %}#b45309{% else %}var(--ihsc-text, #0f172a){% endif %};">
         {{ stats.pending_count }}
@@ -160,7 +153,6 @@
     <div class="billing-kpi-card">
       <div>
         <span class="billing-kpi-label">Invoices Cleared Today</span>
-        <div class="billing-kpi-caption">Processed &amp; route-unlocked</div>
       </div>
       <div id="kpiPaidTodayCount" class="billing-kpi-value tabular-nums" style="color: #166534;">
         {{ stats.paid_today_count }}
@@ -170,7 +162,6 @@
     <div class="billing-kpi-card">
       <div>
         <span class="billing-kpi-label">Collected Today</span>
-        <div class="billing-kpi-caption">Cash &amp; cashless intake</div>
       </div>
       <div id="kpiPaidTodayTotal" class="billing-kpi-value tabular-nums" data-amount="{{ stats.paid_today_total or 0 }}" style="color: var(--ihsc-navy, #1e3a8a); font-size: 1.35rem;">
         &#8369;&nbsp;{{ "{:,.2f}".format(stats.paid_today_total or 0) }}
@@ -180,7 +171,6 @@
     <div class="billing-kpi-card">
       <div>
         <span class="billing-kpi-label">Cumulative Revenue</span>
-        <div class="billing-kpi-caption">All recorded billing</div>
       </div>
       <div id="kpiTotalRevenue" class="billing-kpi-value tabular-nums" data-amount="{{ stats.total_revenue or 0 }}" style="color: var(--ihsc-blue, #0284c7); font-size: 1.35rem;">
         &#8369;&nbsp;{{ "{:,.2f}".format(stats.total_revenue or 0) }}
@@ -343,9 +333,6 @@
     </div>
     {% else %}
     <div id="queueEmptyState" class="queue-empty-box">
-      <div class="queue-empty-icon-wrap">
-        <i data-lucide="receipt-text" style="width: 28px; height: 28px; color: var(--ihsc-blue, #0284c7);"></i>
-      </div>
       <h3 class="queue-empty-title">No Billing Records Found</h3>
       <p class="queue-empty-desc">No patients currently match the active filter or search query.</p>
     </div>
@@ -360,7 +347,6 @@
       <h5 class="offcanvas-title fw-bold mb-0" id="billingVerifyOffcanvasLabel" style="color: var(--ihsc-navy, #1e3a8a);">
         Verify Payment &amp; Unlock Route
       </h5>
-      <div class="small" style="color: var(--ihsc-muted, #64748b);">Confirm corporate guarantee or settle cashier counter payment</div>
     </div>
     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" onclick="closeBillingVerifyDrawer()"></button>
   </div>

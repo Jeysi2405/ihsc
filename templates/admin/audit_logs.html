@@ -55,7 +55,7 @@
 
   .audit-search-input {
     width: 100%;
-    padding: 0.45rem 0.75rem 0.45rem 2.25rem;
+    padding: 0.5rem 0.75rem 0.5rem 2.25rem;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 0.8125rem;
@@ -150,13 +150,10 @@
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
   <div>
-    <h1 class="h4 fw-bold mb-1" style="color: var(--ihsc-navy, #1e3a8a);">Security &amp; Clinical Audit Trail</h1>
-    <p class="small mb-0" style="color: var(--ihsc-muted, #64748b);">
-      Immutable chronological log of clinical sign-offs, payments, RBAC modifications, and authentication events.
-    </p>
+    <h1 class="h4 fw-bold mb-0" style="color: var(--ihsc-navy, #1e3a8a);">Security &amp; Clinical Audit Trail</h1>
   </div>
   <div class="d-flex align-items-center gap-2">
-    <span class="badge rounded-pill px-3 py-1 fw-semibold small badge-info tabular-nums">
+    <span class="small fw-semibold text-muted tabular-nums">
       Showing {{ logs|length }} Event{{ '' if logs|length == 1 else 's' }}
     </span>
     <a href="{{ url_for('admin.index') }}" class="btn btn-sm btn-outline-secondary">Back to Admin</a>
@@ -173,7 +170,7 @@
              placeholder="Filter events by actor, action, module, details, or IP..."
              onkeyup="filterFullAuditLogs()">
     </div>
-    <span class="small" style="color: var(--ihsc-muted, #64748b);">Latest 200 persisted audit records</span>
+    <span class="small" style="color: var(--ihsc-muted, #64748b);">Latest 200 records</span>
   </div>
 
   <div class="audit-table-scroll">
@@ -209,8 +206,8 @@
               <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info">{{ log.action_type }}</span>
             {% endif %}
           </td>
-          <td class="py-2 px-3 text-nowrap">
-            <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-warning">{{ log.target_module }}</span>
+          <td class="py-2 px-3 text-nowrap fw-semibold small text-muted">
+            {{ log.target_module }}
           </td>
           <td class="py-2 px-3" style="max-width: 440px; word-break: break-word;">{{ log.details or '—' }}</td>
           <td class="py-2 px-3 text-end tabular-nums text-muted text-nowrap">{{ log.ip_address or '—' }}</td>

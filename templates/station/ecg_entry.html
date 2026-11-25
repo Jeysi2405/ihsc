@@ -33,7 +33,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.75rem 1.15rem;
+    padding: 0.75rem 1rem;
     background: #f8fafc;
     border-bottom: 1px solid #e2e8f0;
   }
@@ -49,7 +49,7 @@
     color: var(--ihsc-navy, #1e3a8a);
   }
   .station-card-body {
-    padding: 1.15rem;
+    padding: 1rem;
   }
   .station-label {
     display: block;
@@ -94,11 +94,9 @@
         <span>{{ encounter.last_name }}, {{ encounter.first_name }}</span>
         <code class="font-mono tabular-nums">{{ encounter.patient_number }}</code>
       </h1>
-      <div class="patient-exam-meta">
+      <div class="patient-exam-meta" style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
         <span>{{ encounter.gender }} &bull; DOB: <span class="tabular-nums">{{ encounter.dob }}</span></span>
-        <span>&bull;</span>
-        <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info station-pill">{{ encounter.package_name or 'Standard Package' }}</span>
-        <span>&bull;</span>
+        <span>{{ encounter.package_name or 'Standard Package' }}</span>
         <span>{{ encounter.agency_name or 'Direct' }} ({{ encounter.destination_country or 'Domestic' }})</span>
       </div>
     </div>
@@ -125,9 +123,6 @@
     <div class="station-card">
       <div class="station-card-header">
         <h2 class="station-card-title">
-          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2" />
-          </svg>
           <span>12-Lead Parameters</span>
         </h2>
         <span id="rateRangePill" class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal station-pill tabular-nums">60&ndash;100 bpm Normal</span>
@@ -142,7 +137,7 @@
         <div>
           <label for="rate" class="station-label">Ventricular Rate (bpm) *</label>
           <input type="number" id="rate" name="rate" value="{{ result_data.get('rate', '75') }}"
-            class="form-control tabular-nums" required placeholder="60 - 100 bpm">
+            class="form-control tabular-nums" required>
           <span class="station-hint tabular-nums">Normal resting adult rate: 60&ndash;100 bpm</span>
         </div>
       </div>
@@ -152,9 +147,6 @@
     <div class="station-card">
       <div class="station-card-header">
         <h2 class="station-card-title">
-          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-          </svg>
           <span>Interpretation &amp; Clearance</span>
         </h2>
         <span id="stationStatusPill" class="badge rounded-pill px-2 py-1 fw-semibold small badge-normal station-pill">Within Range</span>
@@ -186,13 +178,9 @@
       <a href="{{ url_for('station.station_queue', station_code='ECG') }}" class="btn btn-secondary" style="text-decoration: none;">
         Cancel &amp; Return
       </a>
-      <span class="small" style="color: var(--ihsc-muted, #64748b);">Session draft auto-save enabled</span>
     </div>
     <button type="submit" class="btn btn-primary btn-lg"
-      style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.75rem; font-weight: 700;">
-      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-      </svg>
+      style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.625rem 1.75rem; font-weight: 700;">
       <span>Save ECG Result &amp; Complete Station</span>
     </button>
   </div>

@@ -34,13 +34,13 @@
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--ihsc-muted, #64748b);
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.25rem;
   }
 
   .payer-option-card {
     display: flex;
     align-items: flex-start;
-    gap: 0.55rem;
+    gap: 0.5rem;
     cursor: pointer;
     padding: 0.75rem 1rem;
     background: var(--ihsc-surface, #ffffff);
@@ -59,7 +59,7 @@
     background-color: #f0f9ff;
     border: 1px solid #bae6fd;
     border-radius: 8px;
-    padding: 1.15rem 1.25rem;
+    padding: 1rem 1.25rem;
   }
 </style>
 {% endblock %}
@@ -163,7 +163,7 @@
       <!-- Payer Selection -->
       <div class="invoice-summary-box mb-3">
         <label class="form-label fw-bold mb-2" style="color: var(--ihsc-text, #0f172a);">
-          Who will cover the medical examination cost? (Payer) *
+          Payer *
         </label>
         <div class="d-flex gap-3 flex-wrap">
           <label class="payer-option-card">
@@ -229,7 +229,7 @@
         </div>
       </div>
 
-      <button type="submit" id="submitBtn" class="btn btn-primary w-100 fw-bold" style="padding: 0.85rem 1.5rem; height: auto; font-size: 0.98rem;">
+      <button type="submit" id="submitBtn" class="btn btn-primary w-100 fw-bold" style="padding: 0.75rem 1.5rem; height: auto; font-size: 0.98rem;">
         {% if encounter.payer_type == 'Company' %}
           Confirm Company Coverage &amp; Activate Route
         {% else %}

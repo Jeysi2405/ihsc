@@ -45,11 +45,11 @@
     border: 1px solid var(--ihsc-border) !important;
     border-radius: 8px;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    padding: 1.15rem 1.25rem;
+    padding: 1rem 1.25rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.85rem;
+    gap: 0.75rem;
     min-height: 124px;
     transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
     text-align: left;
@@ -73,9 +73,8 @@
     box-shadow: 0 0 0 1px var(--ihsc-blue), 0 4px 12px rgba(2, 132, 199, 0.08);
   }
 
-    /* Removal of Background Box for KPI & Category Icons */
-  .flat-kpi-icon-box,
-  #listingCategoryIcon {
+  /* Removal of Background Box for KPI & Category Icons */
+  .flat-kpi-icon-box {
     width: auto !important;
     height: auto !important;
     border-radius: 0 !important;
@@ -88,12 +87,7 @@
     box-shadow: none !important;
     border: none !important;
     outline: none !important;
-    transition: transform var(--transition-fast) !important;
     flex-shrink: 0;
-  }
-
-  .flat-kpi-cell:hover .flat-kpi-icon-box {
-    transform: scale(1.06);
   }
 
   .flat-kpi-cell.active .flat-kpi-icon-box {
@@ -154,7 +148,7 @@
 
   .flat-kpi-number {
     font-size: 1.85rem;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--ihsc-text);
     letter-spacing: -0.03em;
     line-height: 1;
@@ -171,8 +165,8 @@
     font-weight: 600;
     color: var(--ihsc-muted);
     border-top: 1px dashed var(--ihsc-border);
-    padding-top: 0.55rem;
-    margin-top: 0.15rem;
+    padding-top: 0.5rem;
+    margin-top: 0;
     transition: color 0.15s ease;
   }
 
@@ -232,13 +226,13 @@
   .listing-title-group {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
+    gap: 0.75rem;
   }
 
   .listing-title-row {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.5rem;
   }
 
   .listing-title {
@@ -273,7 +267,7 @@
   }
 
   .flat-search-input {
-    padding: 0.45rem 0.85rem;
+    padding: 0.5rem 0.75rem;
     font-size: 0.84rem;
     border: 1px solid var(--ihsc-border);
     border-radius: 8px;
@@ -321,7 +315,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    padding: 0.55rem 0.85rem;
+    padding: 0.5rem 0.75rem;
     border-bottom: 1px solid var(--ihsc-border);
     z-index: 10;
   }
@@ -336,7 +330,7 @@
   }
 
   .clean-table tbody td {
-    padding: 0.55rem 0.85rem;
+    padding: 0.5rem 0.75rem;
     color: var(--ihsc-text);
     vertical-align: middle;
   }
@@ -381,7 +375,7 @@
   /* Empty States */
   .patient-empty-state {
     text-align: center;
-    padding: 3.5rem 1.5rem;
+    padding: 3rem 1.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -451,17 +445,17 @@
   flex-direction: column !important;
   justify-content: space-between !important;
   position: relative !important;
-  padding: 1.15rem 1.25rem !important;
+  padding: 1rem 1.25rem !important;
 }
 
 .flat-kpi-number {
   position: absolute !important;
-  bottom: 0.85rem !important;
-  right: 1.15rem !important;
+  bottom: 0.75rem !important;
+  right: 1.25rem !important;
   margin: 0 !important;
   text-align: right !important;
   font-size: 2.15rem !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   font-variant-numeric: tabular-nums !important;
   line-height: 1 !important;
 }
@@ -492,7 +486,6 @@
       </div>
       <div class="flat-kpi-action-hint">
         <span class="hint-text">View Patients</span>
-        <span class="hint-arrow">&rarr;</span>
         <span class="active-indicator-pill"><span class="active-dot"></span> Viewing</span>
       </div>
     </div>
@@ -509,7 +502,6 @@
       </div>
       <div class="flat-kpi-action-hint">
         <span class="hint-text">View Queue</span>
-        <span class="hint-arrow">&rarr;</span>
         <span class="active-indicator-pill"><span class="active-dot"></span> Viewing</span>
       </div>
     </div>
@@ -526,7 +518,6 @@
       </div>
       <div class="flat-kpi-action-hint">
         <span class="hint-text">View Pending</span>
-        <span class="hint-arrow">&rarr;</span>
         <span class="active-indicator-pill"><span class="active-dot"></span> Viewing</span>
       </div>
     </div>
@@ -543,7 +534,6 @@
       </div>
       <div class="flat-kpi-action-hint">
         <span class="hint-text">View Releasing</span>
-        <span class="hint-arrow">&rarr;</span>
         <span class="active-indicator-pill"><span class="active-dot"></span> Viewing</span>
       </div>
     </div>
@@ -560,7 +550,6 @@
       </div>
       <div class="flat-kpi-action-hint">
         <span class="hint-text">View Released</span>
-        <span class="hint-arrow">&rarr;</span>
         <span class="active-indicator-pill"><span class="active-dot"></span> Viewing</span>
       </div>
     </div>
@@ -573,13 +562,9 @@
     <!-- Listing Header -->
     <div class="listing-header">
       <div class="listing-title-group">
-        <div class="flat-kpi-icon-box icon-gray" id="listingCategoryIcon"><i data-lucide="users" style="font-size: 20px;"></i></div>
-        <div>
-          <div class="listing-title-row">
-            <h2 class="listing-title" id="listingCategoryTitle">Patient Today</h2>
-            <span class="listing-count-badge tabular-nums" id="listingCategoryCount">{{ stats.total_patients or 0 }} Patients</span>
-          </div>
-          <p class="listing-sub" id="listingCategoryDesc">Patients registered for screening examination</p>
+        <div class="listing-title-row">
+          <h2 class="listing-title" id="listingCategoryTitle">Patient Today</h2>
+          <span class="listing-count-badge tabular-nums" id="listingCategoryCount">{{ stats.total_patients or 0 }} Patients</span>
         </div>
       </div>
 
@@ -639,9 +624,8 @@
       </div>
       {% else %}
       <div class="patient-empty-state">
-        <div class="empty-icon-box"><i data-lucide="inbox" style="font-size: 32px; color: var(--slate-400);"></i></div>
-        <p class="empty-title">No Patients Registered Today</p>
-        <p class="empty-desc">New patient registrations will appear here in real-time as they are recorded at the reception portal.</p>
+        <p class="empty-title">No patients registered today</p>
+        <p class="empty-desc">New registrations appear here when recorded at reception.</p>
       </div>
       {% endif %}
     </div>
@@ -683,9 +667,8 @@
       </div>
       {% else %}
       <div class="patient-empty-state">
-        <div class="empty-icon-box"><i data-lucide="inbox" style="font-size: 32px; color: var(--slate-400);"></i></div>
-        <p class="empty-title">Queue is Currently Clear</p>
-        <p class="empty-desc">There are no patients currently undergoing active laboratory, radiology, or examination workstations.</p>
+        <p class="empty-title">No patients in queue</p>
+        <p class="empty-desc">No patients are at an examination station.</p>
       </div>
       {% endif %}
     </div>
@@ -727,9 +710,8 @@
       </div>
       {% else %}
       <div class="patient-empty-state">
-        <div class="empty-icon-box"><i data-lucide="inbox" style="font-size: 32px; color: var(--slate-400);"></i></div>
-        <p class="empty-title">No Pending Reviews</p>
-        <p class="empty-desc">All completed clinical test results have been evaluated by attending physicians.</p>
+        <p class="empty-title">No pending reviews</p>
+        <p class="empty-desc">Physicians have reviewed all completed test results.</p>
       </div>
       {% endif %}
     </div>
@@ -771,9 +753,8 @@
       </div>
       {% else %}
       <div class="patient-empty-state">
-        <div class="empty-icon-box"><i data-lucide="inbox" style="font-size: 32px; color: var(--slate-400);"></i></div>
-        <p class="empty-title">No Pending Releases</p>
-        <p class="empty-desc">There are no patient records currently awaiting certificate issuance at the Medical Records station.</p>
+        <p class="empty-title">No pending releases</p>
+        <p class="empty-desc">No records are waiting for certificate release.</p>
       </div>
       {% endif %}
     </div>
@@ -815,9 +796,8 @@
       </div>
       {% else %}
       <div class="patient-empty-state">
-        <div class="empty-icon-box"><i data-lucide="inbox" style="font-size: 32px; color: var(--slate-400);"></i></div>
-        <p class="empty-title">No Certificates Released Today</p>
-        <p class="empty-desc">Completed and released patient certificates will be cataloged here.</p>
+        <p class="empty-title">No certificates released today</p>
+        <p class="empty-desc">Released certificates appear here.</p>
       </div>
       {% endif %}
     </div>
@@ -832,27 +812,22 @@
   const categoryMeta = {
     patient_today: {
       title: "Patient Today",
-      desc: "Patients registered for screening examination",
       countText: "Patients"
     },
     active_queue: {
       title: "Active Queue",
-      desc: "Patients currently progressing through examination workstations",
       countText: "In Queue"
     },
     pending: {
       title: "Pending Medical Review",
-      desc: "Patients awaiting physician evaluation and fit-to-work decision",
       countText: "Pending"
     },
     releasing: {
       title: "Releasing Station",
-      desc: "Patients cleared and ready for certificate issuance",
       countText: "Ready"
     },
     released_today: {
       title: "Released Patients",
-      desc: "Patients whose final medical certificates have been released",
       countText: "Released"
     }
   };
@@ -872,22 +847,15 @@
     const targetPane = document.getElementById('pane-' + categoryKey);
     if (targetPane) targetPane.classList.add('active');
 
-    // 3. Update header text and icon
+    // 3. Update header text and count
     const meta = categoryMeta[categoryKey];
     if (meta) {
       const titleEl = document.getElementById('listingCategoryTitle');
-      const descEl = document.getElementById('listingCategoryDesc');
       const countEl = document.getElementById('listingCategoryCount');
       if (titleEl) titleEl.textContent = meta.title;
-      if (descEl) descEl.textContent = meta.desc;
 
       const activeCard = clickedEl || document.querySelector(`.flat-kpi-cell[data-category="${categoryKey}"]`);
       if (activeCard) {
-        const iconSource = activeCard.querySelector('.flat-kpi-icon-box');
-        const headerIcon = document.getElementById('listingCategoryIcon');
-        if (iconSource && headerIcon) {
-          headerIcon.innerHTML = iconSource.innerHTML;
-        }
         const numberVal = activeCard.querySelector('.flat-kpi-number');
         if (countEl && numberVal) {
           countEl.textContent = `${numberVal.textContent.trim()} ${meta.countText}`;

@@ -37,9 +37,9 @@
   .dispatch-radio-card {
     display: flex;
     align-items: flex-start;
-    gap: 0.55rem;
+    gap: 0.5rem;
     cursor: pointer;
-    padding: 0.65rem 0.85rem;
+    padding: 0.75rem 1rem;
     border: 1px solid var(--border-color, #e2e8f0);
     border-radius: 8px;
     background: var(--ihsc-surface, #ffffff);
@@ -189,9 +189,6 @@
     </div>
     {% else %}
     <div id="queueEmptyState" class="queue-empty-box">
-      <div class="queue-empty-icon-wrap">
-        <i data-lucide="clipboard-check" style="width: 28px; height: 28px; color: var(--ihsc-muted, #64748b);"></i>
-      </div>
       <h3 class="queue-empty-title">No Medical Clearance Records Found</h3>
       <p class="queue-empty-desc">Completed patient evaluations ready for certification will automatically appear here.</p>
     </div>
@@ -204,8 +201,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content" style="border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0);">
       <div class="modal-header" style="border-bottom: 1px solid var(--border-color, #e2e8f0);">
-        <h5 class="modal-title fw-bold d-flex align-items-center gap-2 mb-0" id="releaseDispatchModalLabel" style="color: var(--ihsc-navy, #1e3a8a);">
-          <i data-lucide="badge-check" style="width: 18px; height: 18px;"></i>
+        <h5 class="modal-title fw-bold mb-0" id="releaseDispatchModalLabel" style="color: var(--ihsc-navy, #1e3a8a);">
           <span>Release &amp; Dispatch Medical Clearance</span>
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="closeReleaseModal()"></button>
@@ -228,14 +224,14 @@
               <label class="dispatch-radio-card">
                 <input type="radio" name="dispatch_channel" value="Email to Company" id="radioEmailCompany" checked onchange="toggleDispatchFields(this.value)" style="margin-top: 0.2rem;">
                 <div>
-                  <strong style="display: block; font-size: 0.88rem; color: var(--ihsc-navy, #1e3a8a);">Email Signed Results to Authorized Company</strong>
+                  <strong style="display: block; font-size: 0.88rem; color: var(--ihsc-navy, #1e3a8a);">Email to Authorized Company</strong>
                   <span class="small" style="color: var(--ihsc-muted, #64748b);">Send electronic clearance package directly to the referring recruitment agency / corporate liaison.</span>
                 </div>
               </label>
               <label class="dispatch-radio-card">
                 <input type="radio" name="dispatch_channel" value="Personal Release" id="radioPersonal" onchange="toggleDispatchFields(this.value)" style="margin-top: 0.2rem;">
                 <div>
-                  <strong style="display: block; font-size: 0.88rem; color: var(--ihsc-text, #0f172a);">Prepare Result for Personal Release to Patient</strong>
+                  <strong style="display: block; font-size: 0.88rem; color: var(--ihsc-text, #0f172a);">Personal Release to Patient</strong>
                   <span class="small" style="color: var(--ihsc-muted, #64748b);">Patient personally receives original hardcopy certificate and acknowledges receipt.</span>
                 </div>
               </label>
@@ -249,7 +245,7 @@
 
           <div id="personalReceivedGroup" class="mb-3">
             <label for="modalReceivedBy" class="form-label fw-semibold">Recipient Name *</label>
-            <input type="text" name="received_by" id="modalReceivedBy" class="form-control" placeholder="Full name of receiver">
+            <input type="text" name="received_by" id="modalReceivedBy" class="form-control">
           </div>
 
           <div class="mb-0">

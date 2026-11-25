@@ -195,13 +195,10 @@
 
     <!-- Empty State -->
     <div id="recordsEmptyState" class="queue-empty-box" style="{% if records %}display: none;{% endif %}">
-      <div class="queue-empty-icon-wrap">
-        <i data-lucide="inbox" style="width: 28px; height: 28px; color: var(--ihsc-muted, #64748b);"></i>
-      </div>
       <h3 class="queue-empty-title">No Examination Records Found</h3>
       <p class="queue-empty-desc">
         {% if search_q or status_filter %}
-        No past records match your search or filter criteria. Try clearing search or switching filters.
+        No records match the current filter.
         {% else %}
         No patients have recorded examination findings at {{ station.station_name or station.name or station.station_code }} yet.
         {% endif %}

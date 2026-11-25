@@ -86,7 +86,7 @@
 
   .range-search-input {
     width: 100%;
-    padding: 0.4rem 0.75rem 0.4rem 2.2rem;
+    padding: 0.5rem 0.75rem 0.5rem 2.25rem;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 0.8125rem;
@@ -186,16 +186,13 @@
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
   <div>
-    <h1 class="h4 fw-bold mb-1" style="color: var(--ihsc-navy, #1e3a8a);">Biological Reference Ranges</h1>
-    <p class="small mb-0" style="color: var(--ihsc-muted, #64748b);">
-      Configure station threshold bounds used to auto-flag abnormal findings for medical review.
-    </p>
+    <h1 class="h4 fw-bold mb-0" style="color: var(--ihsc-navy, #1e3a8a);">Biological Reference Ranges</h1>
   </div>
   <div class="d-flex align-items-center gap-2">
     {% if assigned_station %}
     <span class="badge rounded-pill px-3 py-1 fw-semibold small badge-info">Station Scope: {{ assigned_station }}</span>
     {% endif %}
-    <span class="badge rounded-pill px-3 py-1 fw-semibold small badge-normal tabular-nums">{{ ref_ranges|length }} Rules</span>
+    <span class="small fw-semibold text-muted tabular-nums">{{ ref_ranges|length }} Rules</span>
   </div>
 </div>
 
@@ -214,10 +211,10 @@
           </select>
         {% else %}
           <select id="stationCodeSelect" name="station_code" class="form-select form-select-sm" required onchange="syncParameterSuggestions(this.value)">
-            <option value="LAB" selected>LAB — Laboratory</option>
-            <option value="VITALS">VITALS — Vital Signs</option>
-            <option value="OPTICAL">OPTICAL — Optical / Vision</option>
-            <option value="AUDIO">AUDIO — Audiometry</option>
+            <option value="LAB" selected>LAB: Laboratory</option>
+            <option value="VITALS">VITALS: Vital Signs</option>
+            <option value="OPTICAL">OPTICAL: Optical / Vision</option>
+            <option value="AUDIO">AUDIO: Audiometry</option>
           </select>
         {% endif %}
       </div>
@@ -312,20 +309,12 @@
         <tbody>
           {% for r in ref_ranges %}
           <tr>
-            <td class="py-2 px-3 text-nowrap">
-              <span class="badge rounded-pill px-2 py-1 fw-semibold small {% if r.station_code == 'LAB' %}badge-info{% elif r.station_code == 'VITALS' %}badge-cleared{% else %}badge-retest{% endif %}">
-                {{ r.station_code }}
-              </span>
+            <td class="py-2 px-3 text-nowrap font-mono fw-semibold small">
+              {{ r.station_code }}
             </td>
             <td class="py-2 px-3 fw-semibold">{{ r.parameter_name }}</td>
-            <td class="py-2 px-3 text-nowrap">
-              {% if r.gender == 'Male' %}
-                <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-info">Male</span>
-              {% elif r.gender == 'Female' %}
-                <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-retest">Female</span>
-              {% else %}
-                <span class="badge rounded-pill px-2 py-0 fw-semibold small badge-cleared">All</span>
-              {% endif %}
+            <td class="py-2 px-3 text-nowrap small">
+              {{ r.gender }}
             </td>
             <td class="py-2 px-3 text-end tabular-nums fw-semibold">{{ r.min_value }}</td>
             <td class="py-2 px-3 text-end tabular-nums fw-semibold">{{ r.max_value }}</td>

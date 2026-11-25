@@ -28,7 +28,7 @@
   }
 
   .report-filter-link {
-    padding: 0.35rem 0.85rem;
+    padding: 0.375rem 0.75rem;
     border-radius: 6px;
     font-size: 0.8125rem;
     font-weight: 600;
@@ -69,21 +69,8 @@
   .kpi-card {
     background: var(--ihsc-surface, #ffffff);
     border: 1px solid #e2e8f0;
-    border-top: 3px solid var(--ihsc-navy, #1e3a8a);
     border-radius: 8px;
     padding: 1rem 1.125rem;
-  }
-
-  .kpi-card.kpi-blue {
-    border-top-color: var(--ihsc-blue, #0284c7);
-  }
-
-  .kpi-card.kpi-green {
-    border-top-color: #16a34a;
-  }
-
-  .kpi-card.kpi-amber {
-    border-top-color: #d97706;
   }
 
   .kpi-label {
@@ -97,7 +84,7 @@
 
   .kpi-value {
     font-size: 1.75rem;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.15;
     color: var(--ihsc-text, #0f172a);
     font-variant-numeric: tabular-nums;
@@ -225,10 +212,7 @@
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
   <div>
-    <h1 class="h4 fw-bold mb-1" style="color: var(--ihsc-navy, #1e3a8a);">Executive Operations &amp; Revenue Report</h1>
-    <p class="small mb-0" style="color: var(--ihsc-muted, #64748b);">
-      PEME patient throughput, clinical clearance yield, agency billing breakdown, and package demand.
-    </p>
+    <h1 class="h4 fw-bold mb-0" style="color: var(--ihsc-navy, #1e3a8a);">Executive Operations &amp; Revenue Report</h1>
   </div>
 
   <div class="d-flex flex-wrap align-items-center gap-2">
@@ -258,7 +242,6 @@
   <div class="kpi-card">
     <div class="kpi-label">Total Encounters</div>
     <div class="kpi-value tabular-nums">{{ metrics.total_encounters }}</div>
-    <div class="kpi-sub">Registered PEME cases in period</div>
   </div>
 
   <div class="kpi-card kpi-green">
@@ -280,7 +263,6 @@
   <div class="kpi-card kpi-amber">
     <div class="kpi-label">Total Paid Revenue</div>
     <div class="kpi-value tabular-nums" style="color: var(--ihsc-navy, #1e3a8a);">&#8369; {{ "%.2f"|format(metrics.total_revenue) }}</div>
-    <div class="kpi-sub">Verified billing ledger receipts</div>
   </div>
 </div>
 
@@ -289,7 +271,7 @@
   <section class="report-surface-card">
     <div class="report-card-header">
       <h2 class="report-card-title">Partner Agency Performance &amp; Revenue</h2>
-      <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info tabular-nums">{{ agency_summary|length }} Agencies</span>
+      <span class="small fw-semibold text-muted tabular-nums">{{ agency_summary|length }} Agencies</span>
     </div>
     <div class="report-table-scroll">
       <table class="table table-compact table-report-compact align-middle mb-0">
@@ -333,8 +315,8 @@
 
   <section class="report-surface-card">
     <div class="report-card-header">
-      <h2 class="report-card-title">Medical Package Utilization</h2>
-      <span class="badge rounded-pill px-2 py-1 fw-semibold small badge-info tabular-nums">{{ package_summary|length }} Packages</span>
+      <h2 class="report-card-title">Medical Package Volume</h2>
+      <span class="small fw-semibold text-muted tabular-nums">{{ package_summary|length }} Packages</span>
     </div>
     <div class="report-table-scroll">
       <table class="table table-compact table-report-compact align-middle mb-0">
