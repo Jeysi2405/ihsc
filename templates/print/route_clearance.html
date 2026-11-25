@@ -115,7 +115,7 @@
           </tr>
           <tr>
             <td class="st-cell-main">3. Picture</td>
-            <td class="st-cell-sig">{% if clearances.get('PICTURE') %}<span class="sig-verified">PASSED</span>{% endif %}</td>
+            <td class="st-cell-sig">{% if clearances.get('RECEPTION') %}<span class="sig-verified">PASSED</span>{% endif %}</td>
           </tr>
           <tr>
             <td class="st-cell-main">4. Laboratory(Blood)</td>
@@ -185,7 +185,7 @@
           </tr>
           <tr>
             <td class="st-cell-main">11. Releasing</td>
-            <td class="st-cell-sig">{% if encounter.workflow_status == 'Completed' %}<span class="sig-verified">RELEASED</span>{% endif %}</td>
+            <td class="st-cell-sig">{% if encounter.workflow_status in ('Completed', 'Released') %}<span class="sig-verified">RELEASED</span>{% endif %}</td>
           </tr>
         </tbody>
       </table>

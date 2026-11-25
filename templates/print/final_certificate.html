@@ -51,7 +51,7 @@
         </tr>
         <tr>
           <td><strong>GENDER / DOB:</strong> {{ encounter.gender }} ({{ encounter.dob }})</td>
-          <td><strong>NATIONALITY:</strong> FILIPINO</td>
+          <td><strong>NATIONALITY:</strong> {{ (encounter.nationality or 'Filipino')|upper }}</td>
         </tr>
         <tr>
           <td><strong>AGENCY / EMPLOYER:</strong> {{ encounter.agency_name }}</td>
@@ -101,11 +101,12 @@
         </div>
         <div class="signature-block">
           <div class="signature-line">
-            {% if encounter.signature_data %}
-            <div style="margin-bottom: -15px;">
-              <img src="{{ encounter.signature_data }}" alt="Physician E-Signature" style="max-height: 48px; max-width: 160px; object-fit: contain;">
+            <div style="font-size: 7.5pt; font-weight: 700; color: #047857; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px;">
+              Authenticated Account Sign-Off
             </div>
-            {% endif %}
+            <div style="font-size: 7pt; color: #475569; margin-bottom: 4px;">
+              {{ encounter.validated_at or "Pending Validation" }}
+            </div>
             <strong>{{ encounter.physician_name or 'RAFAEL V. BOMBASI, M.D.' }}</strong><br>
             <span class="signatory-sub">Medical Director / Examining Physician</span>
           </div>

@@ -4,22 +4,23 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from database.db import get_db
 from routes.auth import login_required, roles_required, get_role_landing_url
 from services.lab import evaluate_lab_results
+from services.crypto import encrypt_sensitive_dict, decrypt_sensitive_dict
 from services.workflow import is_station_unlocked, batch_get_station_unlock_statuses
 from services.audit import log_action
 
 station_bp = Blueprint('station', __name__, url_prefix='/station')
 
 STATION_ROLE_PERMISSIONS = {
-    'LAB': {'Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'XRAY': {'X-ray Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'OPTICAL': {'Optical Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'VITALS': {'Vital Signs Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'ECG': {'ECG Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'AUDIO': {'Audiometry Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'DENTAL': {'Dental Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'PHYSICIAN': {'Physician', 'Administrator', 'General Manager', 'Medical Records'},
-    'PE': {'Physician', 'Administrator', 'General Manager', 'Medical Records'},
-    'PSYCH': {'Psychology Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
+    'LAB': {'Lab Tech', 'Administrator', 'Physician', 'General Manager'},
+    'XRAY': {'X-ray Staff', 'Administrator', 'Physician', 'General Manager'},
+    'OPTICAL': {'Optical Staff', 'Administrator', 'Physician', 'General Manager'},
+    'VITALS': {'Vital Signs Staff', 'Administrator', 'Physician', 'General Manager'},
+    'ECG': {'ECG Staff', 'Administrator', 'Physician', 'General Manager'},
+    'AUDIO': {'Audiometry Staff', 'Administrator', 'Physician', 'General Manager'},
+    'DENTAL': {'Dental Staff', 'Administrator', 'Physician', 'General Manager'},
+    'PHYSICIAN': {'Physician', 'Administrator', 'General Manager'},
+    'PE': {'Physician', 'Administrator', 'General Manager'},
+    'PSYCH': {'Psychology Staff', 'Administrator', 'Physician', 'General Manager'},
 }
 
 
@@ -177,7 +178,8 @@ def lab_entry(encounter_id):
     ref_ranges = db.execute(
         """SELECT parameter_name, min_value, max_value, unit, gender
            FROM reference_ranges
-           WHERE station_code = 'LAB' AND gender IN (?, 'All')""",
+           WHERE station_code = 'LAB' AND gender IN (?, 'All')
+           ORDER BY CASE WHEN gender = 'All' THEN 0 ELSE 1 END ASC""",
         (encounter['gender'],)
     ).fetchall()
     
@@ -188,13 +190,13 @@ def lab_entry(encounter_id):
         (encounter_id,)
     ).fetchone()
 
-    result_data = _safe_json_loads(existing_result['result_data']) if existing_result else {}
+    result_data = decrypt_sensitive_dict(_safe_json_loads(existing_result['result_data'])) if existing_result else {}
 
     if request.method == 'POST':
         form_data = request.form.to_dict()
         form_data.pop('csrf_token', None)
         overall_status, flagged, _ = evaluate_lab_results(db, encounter['gender'], form_data)
-        json_payload = json.dumps(form_data)
+        json_payload = json.dumps(encrypt_sensitive_dict(form_data))
         user_id = session.get('user_id')
 
         if existing_result and existing_result['is_locked']:
@@ -230,18 +232,18 @@ def lab_entry(encounter_id):
         flash("Laboratory results saved successfully.", 'success')
         return redirect(url_for('station.lab_queue'))
 
-    return render_template('station/lab_entry.html', encounter=encounter, result_data=result_data, ref_bounds=ref_bounds, ref_bounds_json=json.dumps(ref_bounds))
+    return render_template('station/lab_entry.html', encounter=encounter, result_data=result_data, ref_bounds=ref_bounds)
 
 # Official Form Printing Dispatcher for 13 IHSC Forms
 FORM_INFO_MAP = {
-    'form007': ('print/lab_form007.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
-    'lab': ('print/lab_form007.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
-    'form008': ('print/hiv_form008.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
-    'hiv': ('print/hiv_form008.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
+    'form007': ('print/lab_form007.html', 'LAB', ['Lab Tech', 'Physician', 'Administrator']),
+    'lab': ('print/lab_form007.html', 'LAB', ['Lab Tech', 'Physician', 'Administrator']),
+    'form008': ('print/hiv_form008.html', 'LAB', ['Lab Tech', 'Physician', 'Administrator']),
+    'hiv': ('print/hiv_form008.html', 'LAB', ['Lab Tech', 'Physician', 'Administrator']),
     'form009': ('print/fecalysis_form009.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
     'fecalysis': ('print/fecalysis_form009.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
-    'form010': ('print/serology_form010.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
-    'serology': ('print/serology_form010.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
+    'form010': ('print/serology_form010.html', 'LAB', ['Lab Tech', 'Physician', 'Administrator']),
+    'serology': ('print/serology_form010.html', 'LAB', ['Lab Tech', 'Physician', 'Administrator']),
     'form011': ('print/urinalysis_form011.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
     'urinalysis': ('print/urinalysis_form011.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
     'form012': ('print/hematology_form012.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
@@ -252,8 +254,8 @@ FORM_INFO_MAP = {
     'blood_chem': ('print/blood_chem_form014.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
     'form015': ('print/alcohol_form015.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
     'alcohol': ('print/alcohol_form015.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
-    'form016': ('print/hepatitis_form016.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
-    'hepatitis': ('print/hepatitis_form016.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
+    'form016': ('print/hepatitis_form016.html', 'LAB', ['Lab Tech', 'Physician', 'Administrator']),
+    'hepatitis': ('print/hepatitis_form016.html', 'LAB', ['Lab Tech', 'Physician', 'Administrator']),
     'form018': ('print/pregnancy_form018.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
     'pregnancy': ('print/pregnancy_form018.html', 'LAB', ['Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
     'form020': ('print/xray_form020.html', 'XRAY', ['X-ray Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records']),
@@ -273,10 +275,10 @@ def print_official_form(form_code, encounter_id):
         return redirect(url_for('dashboard'))
 
     template_file, station_code, allowed_roles = config
-    user_role = session.get('role_name') or session.get('user_role')
+    user_role = session.get('role_name')
     if user_role not in allowed_roles:
         flash(f"Unauthorized: Access to {form_code.upper()} printout requires {', '.join(allowed_roles)}.", "danger")
-        return redirect(url_for('dashboard'))
+        return redirect(get_role_landing_url(user_role))
 
     db = get_db()
     from services.workflow import get_encounter_slip_context
@@ -289,8 +291,10 @@ def print_official_form(form_code, encounter_id):
         "SELECT * FROM station_results WHERE encounter_id = ? AND station_code = ?",
         (encounter_id, station_code)
     ).fetchone()
-    result = _safe_json_loads(st_res['result_data']) if st_res else {}
+    result = decrypt_sensitive_dict(_safe_json_loads(st_res['result_data'])) if st_res else {}
     overall_status = st_res['overall_status'] if st_res else 'Pending'
+
+    log_action('PRINT_OFFICIAL_FORM', 'Official Form Printout', f"Printed {form_code.upper()} ({station_code}) for Encounter #{encounter_id} ({encounter['patient_number']}).")
 
     return render_template(
         template_file,
@@ -587,13 +591,13 @@ def handle_station_submission(encounter_id, station_code, redirect_route, templa
         (encounter_id, actual_code)
     ).fetchone()
     
-    result_data = _safe_json_loads(existing_res['result_data']) if existing_res else {}
+    result_data = decrypt_sensitive_dict(_safe_json_loads(existing_res['result_data'])) if existing_res else {}
 
     if request.method == 'POST':
         form_data = request.form.to_dict()
         form_data.pop('csrf_token', None)
         overall_status = form_data.get('overall_status', 'Within Range')
-        json_payload = json.dumps(form_data)
+        json_payload = json.dumps(encrypt_sensitive_dict(form_data))
         user_id = session.get('user_id')
 
         if existing_res and existing_res['is_locked']:

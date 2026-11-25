@@ -14,14 +14,14 @@
 | **Git HEAD (`git rev-parse HEAD`)** | `5c5b80d1c53a014d9d02822cb50c41444bd269a0` |
 | **Git Status (`git status --short`)** | ` D DESIGN_SYSTEM.md` (`[MISSING / NOT FOUND]` in working tree); ` D FILE_STRUCTURE.md` (`[MISSING / NOT FOUND]` in working tree) |
 | **Python Version (`.venv\Scripts\python.exe --version`)** | `Python 3.12.10` |
-| **Declared Dependencies (`requirements.txt`)** | `Flask==3.0.3`, `Werkzeug==3.0.3`, `Flask-WTF==1.3.0`, `qrcode>=8.0`, `pillow>=10.0.0`, `gunicorn==22.0.0` |
-| **Installed `.venv` Packages (`pip list`)** | `Flask 3.0.3`, `Werkzeug 3.0.3`, `Flask-WTF 1.3.0`, `WTForms 3.3.2`, `Jinja2 3.1.6`, `MarkupSafe 3.0.4`, `itsdangerous 2.2.0`, `blinker 1.9.0`, `click 8.5.0`, `colorama 0.4.6`, `qrcode 8.2`, `pillow 13.0.0`, `pip 26.3` (`gunicorn` is absent from Windows `.venv` and used via `Procfile` in Linux/production) |
+| **Declared Dependencies (`requirements.txt`)** | `Flask==3.0.3`, `Werkzeug==3.0.3`, `Flask-WTF==1.3.0`, `qrcode>=8.0`, `pillow>=10.0.0`, `cryptography>=42.0.0`, `gunicorn==22.0.0` |
+| **Installed `.venv` Packages (`pip list`)** | `Flask 3.0.3`, `Werkzeug 3.0.3`, `Flask-WTF 1.3.0`, `WTForms 3.3.2`, `Jinja2 3.1.6`, `MarkupSafe 3.0.4`, `itsdangerous 2.2.0`, `blinker 1.9.0`, `click 8.5.0`, `colorama 0.4.6`, `qrcode 8.2`, `pillow 13.0.0`, `cryptography 50.0.2`, `pip 26.3` (`gunicorn` is absent from Windows `.venv` and used via `Procfile` in Linux/production) |
 | **ORM Models (`SQLAlchemy` / `Peewee` / `SQLModel`)** | `[MISSING / NOT FOUND]` (custom raw SQL adapter over `sqlite3` in `database/db.py`) |
 | **Socket.IO / WebSockets (`flask-socketio`)** | `[MISSING / NOT FOUND]` (uses Server-Sent Events `EventSource` + HTTP `fetch` polling fallback) |
 | **`DESIGN_SYSTEM.md` / `DESIGN_SYSTEM.md.md`** | `[MISSING / NOT FOUND]` (deleted in working tree; referenced by comments in `static/css/clinic-theme.css` lines 73 and 653) |
 | **`FILE_STRUCTURE.md`** | `[MISSING / NOT FOUND]` (deleted in working tree) |
 | **`.env` File** | `[MISSING / NOT FOUND]` (template exists at `.env.example`) |
-| **Automated Test Execution (`tests/test_portal.py`)** | `16/16` tests passed in `23.827s` via `.venv\Scripts\python.exe -m unittest tests.test_portal -v` (covers `/portal/*` only) |
+| **Automated Test Execution (`tests/`)** | `21/21` tests passed in `33.971s` via `.venv\Scripts\python.exe -m unittest discover -s tests -v` (`16` in `tests/test_portal.py`, `5` in `tests/test_clinic_workflow.py`) |
 
 ---
 
@@ -40,22 +40,21 @@
   - `.vscode/settings.json`: Empty JSON object `{}`.
 
 ### 2.2 Offline LAN Readiness Audit (`templates/`, `static/css/`, `static/js/`)
-A full scan of all **52** files under `templates/`, **3** files under `static/css/`, and **4** files under `static/js/` found:
+A full scan of all **52** files under `templates/`, **3** files under `static/css/`, and **4** files under `static/js/` found **0 critical blockers** (100% offline LAN compliant):
 
-1. **CRITICAL External CDN Dependency (Breaks Pure Offline Print Rendering)**:
-   - `static/css/print.css:1` **`[PRINT-PROTECTED]`**:
-     `@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');`
-   - Loaded by all **18** `templates/print/*.html` templates. On an air-gapped or offline LAN, this `@import` stalls or fails to fetch Google Fonts CSS/woff2 and falls back to `system-ui` because `print.css` does not declare local `@font-face` rules pointing to `../fonts/inter-latin-{400,500,600,700}.woff2` (unlike `clinic-theme.css` and `main.css`).
+1. **Print Stylesheet (`static/css/print.css`) **`[PRINT-PROTECTED]`****:
+   - External Google Fonts `@import` has been replaced with local `@font-face` rules for `'Inter'` (weights 400, 500, 600, 700, `font-display: swap`) pointing to `../fonts/inter-latin-{400,500,600,700}.woff2`.
+   - All **18** `templates/print/*.html` templates render 100% offline on air-gapped LANs.
 2. **Static Printed Hyperlinks (Non-Asset HTML `<a>` Text, Offline-Safe)**:
    - `templates/print/lab_request_slip.html:32` **`[PRINT-PROTECTED]`**: `<a href="http://ihscphilippines.com" class="ihsc-slip-link">http://ihscphilippines.com</a>`
    - `templates/print/psych_initial_entry.html:32` **`[PRINT-PROTECTED]`**: `<a href="http://ihscphilippines.com" class="ihsc-slip-link">http://ihscphilippines.com</a>`
    - `templates/print/route_clearance.html:67` **`[PRINT-PROTECTED]`**: `<a href="http://ihscphilippines.com" class="ihsc-slip-link">http://ihscphilippines.com</a>`
 3. **Non-Network XML Namespaces & Library Header Comments (Offline-Safe)**:
-   - SVG XML namespace `http://www.w3.org/2000/svg` in `templates/print/audiometry_form022.html:132,167`, `static/css/clinic-theme.css:1317,1418`, `static/css/main.css:8387,8507,8523`, `static/js/main.js:1090`, and `static/js/html2canvas.min.js:20`.
+   - SVG XML namespace `http://www.w3.org/2000/svg` in `templates/print/audiometry_form022.html`, `static/css/clinic-theme.css`, `static/css/main.css`, `static/js/main.js`, and `static/js/html2canvas.min.js`.
    - Bundled comment headers in `static/js/html2canvas.min.js:2-3` (`https://html2canvas.hertzen.com`, `https://hertzen.com`).
-4. **Application UI Compliance**:
-   - **100% offline-compliant** across all interactive UI and portal views (`templates/base.html`, `auth/login.html`, `portal/*.html`, `station/*.html`, `billing/*.html`, `physician/*.html`, `records/*.html`, `reports/*.html`, `admin/*.html`, `errors/*.html`).
-   - Zero external `<script>`, `<link>`, Bootstrap CDN, FontAwesome, Chart.js, Socket.IO CDN, or Lucide CDN calls exist. Inter `.woff2` fonts (`static/fonts/inter-latin-{400,500,600,700}.woff2`), Bootstrap-compatible utility CSS (`static/css/clinic-theme.css`), inline Lucide SVG paths (`static/js/main.js`), and `static/js/html2canvas.min.js` are all self-hosted locally.
+4. **Application UI & Print Compliance**:
+   - **100% offline-compliant** across all interactive UI, portal, and print views.
+   - Zero external `<script>`, `<link>`, `@import`, Bootstrap CDN, FontAwesome, Chart.js, Socket.IO CDN, or Lucide CDN calls exist. Inter `.woff2` fonts (`static/fonts/inter-latin-{400,500,600,700}.woff2`), Bootstrap-compatible utility CSS (`static/css/clinic-theme.css`), inline Lucide SVG paths (`static/js/main.js`), and `static/js/html2canvas.min.js` are all self-hosted locally.
 
 ### 2.3 Design System Tokens & Static Assets
 - **`static/css/clinic-theme.css`** (50,284 bytes, 1,897 lines): Loads after `main.css`; declares local `@font-face` for `'Inter'` and legacy alias `'Plus Jakarta Sans'` (weights 400, 500, 600, 700, `font-display: swap` from `../fonts/inter-latin-*.woff2`); defines light-mode tokens (`--ihsc-navy: #1e3a8a`, `--ihsc-navy-dark: #172554`, `--ihsc-navy-light: #1e40af`, `--ihsc-blue: #0284c7`, `--ihsc-blue-hover: #0369a1`, `--ihsc-blue-soft: #e0f2fe`, `--ihsc-bg: #f8fafc`, `--ihsc-surface: #ffffff`, `--ihsc-border: #e2e8f0`, `--ihsc-text: #0f172a`, `--ihsc-muted: #64748b`, `--ihsc-radius: 8px`, `--sidebar-width: 240px !important`, `--header-height: 56px !important`, rail mode `68px` at `>=992px`), `.tabular-nums`, semantic status pills (`.badge-normal`, `.badge-cleared`, `.badge-paid`, `.badge-completed`, `.badge-fit`, `.badge-released`, `.badge-high`, `.badge-low`, `.badge-out-of-range`, `.badge-unfit`, `.badge-danger`, `.badge-pending-payment`, `.badge-route-locked`, `.badge-locked`, `.badge-warning`, `.badge-unpaid`, `.badge-in-progress`, `.badge-pending`, `.badge-info`, `.badge-registered`, `.badge-retest`, `.badge-pending-retest`, `.badge-releasing`, `.badge-notstarted`), `.input-flagged`, `.table-compact`, `.stream-status-dot`, `.ihsc-draft-banner`, and offline Bootstrap 5 grid/display/button/card/form/alert/nav/offcanvas/modal utilities. Contains zero `@media print` rules.
@@ -96,7 +95,6 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
 | `database/schema.sql` | Database | Canonical SQLite DDL defining all 16 tables and 12 explicit performance indexes |
 | `database/seeders.py` | Database | Seeders for 14 roles, 10 stations, 14 default staff users, 3 agencies, 2 packages, `package_stations`, and 31 `LAB` reference ranges |
 | `instance/clinic.db` | Instance DB | Active populated SQLite database file (225,280 bytes) |
-| `instance/ihsc.db` | Instance DB | Empty 0-byte SQLite artifact (unused, 0 tables) |
 | `routes/__init__.py` | Routes | Package initializer docstring |
 | `routes/admin.py` | Routes | `admin_bp` (`/admin`) — user CRUD/password reset/toggle, agency CRUD, package CRUD, reference range CRUD, audit log viewer |
 | `routes/auth.py` | Routes | `auth_bp` (`/auth`) — login, logout, password change, `login_required`, `roles_required`, `get_role_landing_url`, `is_safe_redirect_url` |
@@ -108,14 +106,15 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
 | `routes/station.py` | Routes | `station_bp` (`/station`) — lab queue/specimen receipt/entry, generic station queues, station records/history, 8 clinical entry routes, 13-form print dispatcher |
 | `routes/stream.py` | Routes | `stream_bp` (`/stream`) — SSE live queue stream (`/stream/queue/<station_code>`) and JSON polling fallback (`/stream/queue/<station_code>/poll`) |
 | `services/__init__.py` | Services | Package initializer docstring |
-| `services/audit.py` | Services | `get_client_ip` and `log_action` inserting into `audit_logs` |
+| `services/audit.py` | Services | `get_client_ip` (honors `X-Forwarded-For` only when `TRUST_PROXY` is enabled) and `log_action` inserting into `audit_logs` |
 | `services/barcode.py` | Services | `generate_qr_base64` returning monochrome PNG QR data URIs |
+| `services/crypto.py` | Services | `SENSITIVE_LAB_KEYS`, `encrypt_sensitive_dict`, `decrypt_sensitive_dict` (Fernet field-level encryption with `enc::` prefix) |
 | `services/dashboard.py` | Services | `get_dashboard_metrics` computing clinic overview KPIs and patient queues |
 | `services/lab.py` | Services | `evaluate_lab_results` comparing submitted numeric Form 007 values against `reference_ranges` |
 | `services/workflow.py` | Services | `STATION_SEQUENCE`, atomic `generate_patient_number`, `is_station_unlocked`, `batch_get_station_unlock_statuses`, `are_all_prerequisite_stations_completed`, `get_encounter_slip_context`, `return_station_for_correction`, `get_patient_portal_roadmap` |
 | `static/css/clinic-theme.css` | Static CSS | Local `@font-face` Inter declarations, IHSC navy/blue theme tokens, semantic badges, offline Bootstrap utilities |
 | `static/css/main.css` | Static CSS | Core clinical SaaS layout, sidebar, cards, tables, forms, modals, toasts, responsive rules |
-| `static/css/print.css` | Static CSS | **`[PRINT-PROTECTED]`** A4 `@page` print stylesheet & official IHSC/DOH form layout rules (contains external Google Fonts `@import` on line 1) |
+| `static/css/print.css` | Static CSS | **`[PRINT-PROTECTED]`** A4 `@page` print stylesheet & official IHSC/DOH form layout rules (local `@font-face` Inter `.woff2`) |
 | `static/fonts/inter-latin-400.woff2` | Static Font | Local Inter font weight 400 (23,692 B) |
 | `static/fonts/inter-latin-500.woff2` | Static Font | Local Inter font weight 500 (24,368 B) |
 | `static/fonts/inter-latin-600.woff2` | Static Font | Local Inter font weight 600 (24,304 B) |
@@ -186,7 +185,8 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
 | `templates/station/station_records.html` | Template (Station) | Completed station examination records and filterable history ledger |
 | `templates/station/vitals_entry.html` | Template (Station) | Vital signs and anthropometrics entry form |
 | `templates/station/xray_entry.html` | Template (Station) | X-Ray radiology result entry form |
-| `tests/test_portal.py` | Tests | Automated `unittest` suite (1,112 lines, 16 tests) for Public Patient Portal |
+| `tests/test_clinic_workflow.py` | Tests | End-to-end clinical workflow, Lab threshold flagging, Fernet encryption, RBAC/security, and offline LAN tests (5 tests) |
+| `tests/test_portal.py` | Tests | Automated `unittest` suite (16 tests) for Public Patient Portal |
 
 ---
 
@@ -198,7 +198,9 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
 | :--- | :--- | :--- | :--- |
 | `FLASK_ENV` / `Config.ENV` | `config.py:6,12,26`; `.env.example:6` | `'development'` | Controls environment mode; triggers strict `SECRET_KEY` check and production `SESSION_COOKIE_SECURE` flag when `'production'`. |
 | `FLASK_DEBUG` / `Config.DEBUG` | `config.py:7,26`; `.env.example:9`; `app.py:158` | `'1'` if `ENV == 'development'` else `'0'` (truthy for `'1'`, `'true'`, `'True'`) | Enables/disables Flask debug mode and influences `SESSION_COOKIE_SECURE`. |
-| `SECRET_KEY` / `Config.SECRET_KEY` | `config.py:10-14`; `.env.example:12` | Raises `RuntimeError` if `ENV == 'production'`; otherwise dev fallback `'dev-clinic-secret-key-change-in-production-2026'` | Flask session signing and Flask-WTF CSRF token secret. |
+| `SECRET_KEY` / `Config.SECRET_KEY` | `config.py`; `.env.example` | Raises `RuntimeError` if `ENV == 'production'`; otherwise dev fallback `'dev-clinic-secret-key-change-in-production-2026'` | Flask session signing and Flask-WTF CSRF token secret. |
+| `DATA_ENCRYPTION_KEY` / `Config.DATA_ENCRYPTION_KEY` | `config.py`; `.env.example`; `services/crypto.py` | Raises `RuntimeError` in `production` if unset; otherwise derives deterministic Fernet key from `Config.SECRET_KEY` | Fernet key for field-level encryption of `SENSITIVE_LAB_KEYS` (`enc::` prefix). |
+| `TRUST_PROXY` / `Config.TRUST_PROXY` | `config.py`; `.env.example`; `services/audit.py` | `'0'` (`False`, truthy for `'1'`, `'true'`, `'True'`) | Controls whether `get_client_ip()` trusts `X-Forwarded-For` header. |
 | `DATABASE_PATH` / `Config.DATABASE` | `config.py:18`; `.env.example:15`; `manage_db.py:7`; `database/db.py:275,391`; `tests/test_portal.py:90-98` | `<BASE_DIR>/instance/clinic.db` | Filesystem path to the SQLite database file. |
 | `DATABASE_URL` / `app.config['DATABASE_URL']` | `database/db.py:272` | `None` (falls back to SQLite via `Config.DATABASE` when unset or `sqlite:` scheme) | Optional connection URI supporting `sqlite:`, `postgresql:`/`postgres:` (`psycopg2`), or `mysql:`/`mysql+pymysql:` (`pymysql`). |
 | `SQLITE_TIMEOUT` / `Config.SQLITE_TIMEOUT` | `config.py:21`; `.env.example:18`; `database/db.py:276,281,288` | `'30.0'` (`float`, 30.0s; `busy_timeout = int(timeout * 1000)` ms) | SQLite connection lock timeout and `PRAGMA busy_timeout`. |
@@ -220,8 +222,7 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
 ### 5.1 Database Architecture & Connection Helpers
 - **ORM Models (`SQLAlchemy` / `Peewee` / `SQLModel`)**: `[MISSING / NOT FOUND]`. All queries run raw parameterized SQL via `database/db.py`.
 - **Database Paths**:
-  - Active populated DB: `instance/clinic.db` (225,280 bytes).
-  - Empty artifact: `instance/ihsc.db` (0 bytes, 0 tables).
+  - Active populated DB: `instance/clinic.db` (225,280 bytes). Unused 0-byte `instance/ihsc.db` artifact has been removed.
 - **Connection Layer (`database/db.py`)**:
   - Registers Python 3.12+ ISO `date` and `timestamp` adapters/converters (`_adapt_date_iso`, `_adapt_datetime_iso`, `_convert_date`, `_convert_timestamp`).
   - Exposes `DictLikeRow`, `CursorProxy` (adapting `?` placeholders to `%s` for Postgres/MySQL), `DatabaseAdapter`, `get_connection()`, `get_db()` (request-scoped `g.db` and `g._raw_db_conn`), `query_one()`, `query_all()`, `execute()`, `transaction()`, `close_db()`, `init_db(app)`.
@@ -259,8 +260,7 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
 | `billing_payments` | `id INTEGER PRIMARY KEY AUTOINCREMENT`, `encounter_id INTEGER NOT NULL UNIQUE`, `invoice_number TEXT UNIQUE NOT NULL`, `amount REAL NOT NULL`, `discount REAL DEFAULT 0.0`, `amount_paid REAL NOT NULL`, `payment_method TEXT DEFAULT 'Cash'`, `official_receipt_number TEXT` *(migrated)*, `cashier_id INTEGER` *(migrated, no FK)*, `payment_status TEXT DEFAULT 'Paid'` *(migrated)*, `remarks TEXT` *(migrated)*, `is_cleared INTEGER DEFAULT 1`, `processed_by INTEGER DEFAULT 1`, `paid_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP`, `receipt_printed INTEGER DEFAULT 0` | PK: `id`; FKs: `encounter_id -> peme_encounters(id) ON DELETE CASCADE`, `processed_by -> users(id)` *(note: `cashier_id` has no FK)*; Indexes: `idx_billing_paid_at` (`paid_at`), `sqlite_autoindex_billing_payments_1` (`encounter_id`), `sqlite_autoindex_billing_payments_2` (`invoice_number`) |
 
 #### Schema / Migration / DB-File Drift Findings
-1. **`instance/ihsc.db`**: Empty 0-byte file with 0 tables/indexes (unused artifact alongside active `instance/clinic.db`).
-2. **`instance/clinic.db` Column-Order Drift**: All 16 tables + `sqlite_sequence` and all 12 explicit indexes exist, with historical `ALTER TABLE` column-order differences: `peme_encounters.payer_type` at cid 9 (after `completed_at`), `physician_reviews.signature_data` and `review_decision` at cid 9–10 (after `reviewed_at`), and `release_records.dispatch_channel` and `company_email` at cid 6–7 (after `acknowledgement_notes`).
+1. **`instance/clinic.db` Column-Order Drift**: All 16 tables + `sqlite_sequence` and all 12 explicit indexes exist, with historical `ALTER TABLE` column-order differences: `peme_encounters.payer_type` at cid 9 (after `completed_at`), `physician_reviews.signature_data` and `review_decision` at cid 9–10 (after `reviewed_at`), and `release_records.dispatch_channel` and `company_email` at cid 6–7 (after `acknowledgement_notes`).
 3. **`clinic.db` Seed Data Drift**: `roles` table holds 14 rows with IDs `1, 3..15` (`id=2` missing; `Receptionist` is `id=15`). `sequence_counters` holds `('patient_2026', 2)`, `('invoice_20261104', 2)`, `('receipt_20261104', 2)`.
 4. **`database/migrations.py` vs `schema.sql` Drift**: `migrations.py` uses SQLite-only `PRAGMA table_info(<table>)`, adds `station_results.result_data` and `station_results.recorded_by` without `NOT NULL` or `FOREIGN KEY`, and omits `billing_payments.is_cleared`, `billing_payments.processed_by`, `billing_payments.receipt_printed`, `peme_encounters.current_station_id`, `peme_encounters.is_locked`, `physician_reviews.clinical_findings`, `physician_reviews.recommendations`, and maritime/contact columns on `patients`.
 5. **Unused Schema Columns**: `peme_encounters.current_station_id`, `physician_reviews.clinical_findings`, `physician_reviews.recommendations`, `billing_payments.is_cleared`, `billing_payments.processed_by` (always defaults to `1` since `routes/billing.py` writes `cashier_id`), and `billing_payments.receipt_printed` are never written by routes.
@@ -299,27 +299,19 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
   - Portal roadmap step statuses (`services/workflow.py:get_patient_portal_roadmap`): `'completed'`, `'ready'`, `'on_hold'`, `'locked'`, `'sample_submitted'`.
 
 ### 5.4 Field-Level Encryption Check & Audit Logging
-- **Field-Level / At-Rest Encryption**: `[MISSING / NOT FOUND]`. No encryption libraries (`cryptography`, `Fernet`, `pycryptodome`, `AES`, `SQLCipher`) exist in `requirements.txt` or code. HIV, Hepatitis, VDRL, Drug Screen, and Pregnancy results are stored as plaintext JSON in `station_results.result_data`, and patient PII is stored in plaintext in `patients`.
+- **Field-Level Encryption (`services/crypto.py`)**: Implemented using `cryptography.fernet.Fernet` (`cryptography>=42.0.0`, `50.0.2` installed). `encrypt_sensitive_dict()` encrypts non-empty values for `SENSITIVE_LAB_KEYS` (`serology_hiv`, `serology_hbsag`, `serology_vdrl`, `hep_ahbs_result`, `hep_hbeag_result`, `hep_ahbc_result`, `drug_thc`, `drug_met`, `pregnancy_result`) with `enc::` prefix before storing `station_results.result_data`. `decrypt_sensitive_dict()` decrypts `enc::`-prefixed values on read in `routes/station.py`, `routes/physician.py`, and `services/workflow.py` (while passing legacy unencrypted values through cleanly).
 - **Audit Logging (`services/audit.py` -> `audit_logs`)**:
-  - `get_client_ip()` reads the first IP of `X-Forwarded-For` if present, else `request.remote_addr or '127.0.0.1'`.
-  - `log_action(action_type, target_module, details)` records `user_id` (`session.get('user_id')`), `action_type`, `target_module`, `details`, `ip_address`, and commits via `get_db()` inside `try/except Exception: pass`.
-  - **21 logged call sites**: `LOGIN`, `LOGOUT`, `CHANGE_PASSWORD` (`auth.py`); `CREATE_USER`, `RESET_PASSWORD`, `UPDATE_USER_STATUS`, `DEACTIVATE_USER`, `DELETE_USER`, `CREATE_AGENCY`, `DEACTIVATE_AGENCY`, `DELETE_AGENCY`, `CREATE_PACKAGE`, `DEACTIVATE_PACKAGE`, `DELETE_PACKAGE`, `ADD_REF_RANGE`, `DELETE_REF_RANGE` (`admin.py`); `SELF_REGISTER`, `UPDATE_PORTAL_PROFILE` (`portal.py`); `VERIFY_INTAKE`, `BILLING_PAYMENT` (`billing.py`); `RECEIVE_LAB_SPECIMEN`, `CREATE_LAB_RESULT`, `UPDATE_LAB_RESULT`, `SAVE_<STATION>_RESULT` (`station.py`); `PHYSICIAN_VALIDATION`, `PHYSICIAN_RETURN_CORRECTION` (`physician.py`); `DISPATCH_EMAIL_RESULT`, `RELEASE_CERTIFICATE` (`records.py`).
+  - `get_client_ip()` reads `X-Forwarded-For` only when `Config.TRUST_PROXY` is enabled, else `request.remote_addr or '127.0.0.1'`.
+  - `log_action(action_type, target_module, details)` records `user_id` (`session.get('user_id')`), `action_type`, `target_module`, `details`, `ip_address`, and commits via `get_db()`, logging any DB errors via `current_app.logger.error`.
+  - **Logged call sites**: `LOGIN`, `LOGIN_FAILED`, `ACCESS_DENIED`, `LOGOUT`, `CHANGE_PASSWORD` (`auth.py`); `CREATE_USER`, `RESET_PASSWORD`, `UPDATE_USER_STATUS`, `DEACTIVATE_USER`, `DELETE_USER`, `CREATE_AGENCY`, `DEACTIVATE_AGENCY`, `DELETE_AGENCY`, `CREATE_PACKAGE`, `DEACTIVATE_PACKAGE`, `DELETE_PACKAGE`, `ADD_REF_RANGE`, `DELETE_REF_RANGE` (`admin.py`); `SELF_REGISTER`, `UPDATE_PORTAL_PROFILE`, `PORTAL_VERIFY_SUCCESS`, `PORTAL_VERIFY_FAILED` (`portal.py`); `VERIFY_INTAKE`, `BILLING_PAYMENT` (`billing.py`); `RECEIVE_LAB_SPECIMEN`, `CREATE_LAB_RESULT`, `UPDATE_LAB_RESULT`, `SAVE_<STATION>_RESULT`, `PRINT_OFFICIAL_FORM` (`station.py`); `VIEW_PHYSICIAN_REVIEW`, `PHYSICIAN_VALIDATION`, `PHYSICIAN_RETURN_CORRECTION` (`physician.py`); `DISPATCH_EMAIL_RESULT`, `RELEASE_CERTIFICATE`, `PRINT_CERTIFICATE` (`records.py`); `PRINT_EXECUTIVE_REPORT` (`reports.py`).
 
 ### 5.5 Deterministic Laboratory & Clinical Threshold Checking Logic
 
-#### A. Server-Side Evaluation (`services/lab.py:4-52`, called by `routes/station.py:196`)
-1. Queries `SELECT parameter_name, min_value, max_value, unit, gender FROM reference_ranges WHERE station_code = 'LAB' AND gender IN (?, 'All')` using `encounter['gender']`. **Age-based threshold rules**: `[MISSING / NOT FOUND]`.
-2. Builds `ref_map = {row['parameter_name'].lower().strip(): row for row in ref_rows}`.
-3. Iterates `result_data.items()`, skipping `csrf_token` and blank strings. Initializes each parameter as `'Within Range'`.
-4. If `param.lower().strip()` is in `ref_map`, parses `val_num = float(val_clean)` with `math.isfinite(val_num)`:
-   - `min_val is not None and val_num < min_val` -> `'For Medical Review'`, appends `"{param} ({val_num} < {min_val} {unit})"`.
-   - `elif max_val is not None and val_num > max_val` -> `'For Medical Review'`, appends `"{param} ({val_num} > {max_val} {unit})"`.
-   - Exact boundary equality (`val_num == min_val` or `val_num == max_val`) is considered `'Within Range'`.
-   - Non-numeric values raise `ValueError` and are silently ignored (`pass`), remaining `'Within Range'`.
-5. Returns `overall_status = 'For Medical Review' if len(flagged_parameters) > 0 else 'Within Range'`. `routes/station.py:223-225` maps `'Within Range'` to `clearance_logs.status = 'Passed'` (`"All parameters normal"`) and `'For Medical Review'` to `clearance_logs.status = 'Hold'` (`"Flagged: <list>"`).
-6. **CRITICAL SERVER-SIDE EVALUATION GAPS**:
-   - Qualitative tests (`urine_sugar`, `urine_albumin`, `stool_result`, `serology_vdrl`, `serology_hbsag`, `serology_hiv`, `hep_ahbs_result`, `hep_hbeag_result`, `hep_ahbc_result`, `alcohol_remarks`, `pregnancy_result`, `drug_thc`, `drug_met`) and numeric fields missing from `reference_ranges` (`urine_ph`, `urine_spgravity`, `protime_patient`, `protime_activity`, `protime_inr`, `protime_aptt`, `alcohol_bac` with `"% BAC"` suffix) are **NEVER flagged on the server** by `evaluate_lab_results()`. Submitting `'REACTIVE'` HIV or `'POSITIVE'` Drug Test results in `overall_status = 'Within Range'` and `clearance_logs.status = 'Passed'` unless a DB-backed numeric parameter is also out of range.
-   - Non-Lab stations (`XRAY`, `OPTICAL`, `VITALS`, `ECG`, `AUDIO`, `DENTAL`, `PHYSICIAN`, `PSYCH`) perform zero server-side numeric evaluation; `handle_station_submission` (`routes/station.py:595`) saves `form_data.get('overall_status', 'Within Range')` directly.
+#### A. Server-Side Evaluation (`services/lab.py`, called by `routes/station.py`)
+1. Queries `SELECT parameter_name, min_value, max_value, unit, gender FROM reference_ranges WHERE station_code = 'LAB' AND gender IN (?, 'All') ORDER BY CASE WHEN gender = 'All' THEN 0 ELSE 1 END ASC` using `encounter['gender']` so gender-specific bounds override `'All'`.
+2. Evaluates DB-backed numeric bounds, deterministic fallback numeric bounds (`urine_ph`, `urine_spgravity`, `protime_patient`, `protime_activity`, `protime_inr`, `protime_aptt`, and `alcohol_bac` stripping `%`/`BAC` suffixes), and deterministic qualitative rules (`urine_sugar`, `urine_albumin`, `stool_result`, `serology_vdrl`, `serology_hbsag`, `serology_hiv`, `hep_hbeag_result`, `hep_ahbc_result`, `alcohol_remarks`, `pregnancy_result`, `drug_thc`, `drug_met`). `hep_ahbs_result='REACTIVE'` (Anti-HBs immunity) is explicitly allowed as non-abnormal.
+3. Returns `overall_status = 'For Medical Review' if len(flagged_parameters) > 0 else 'Within Range'`. `routes/station.py` maps `'Within Range'` to `clearance_logs.status = 'Passed'` and `'For Medical Review'` to `clearance_logs.status = 'Hold'`.
+4. Non-Lab stations (`XRAY`, `OPTICAL`, `VITALS`, `ECG`, `AUDIO`, `DENTAL`, `PHYSICIAN`, `PSYCH`) save `form_data.get('overall_status', 'Within Range')` via `handle_station_submission`.
 
 #### B. Seeded Database `reference_ranges` (All 31 Rows in `database/seeders.py:125-157`, `station_code = 'LAB'`)
 
@@ -384,7 +376,7 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
 | `(app hook)` | `after_request` | `—` | `[MISSING / NOT FOUND]` | `—` | `—` | No `after_request` hook defined. |
 | `(app hook)` | `context_processor` | `—` | `inject_user` | All templates | Injects `current_user` dict (or `None`) and `get_role_landing_url` helper | Exposes session user info and role landing helper to Jinja2. |
 | `(app hook)` | `teardown_appcontext` | `—` | `database.db.close_db` | All contexts | Closes `g.db` / `g._raw_db_conn` | Releases DB connection on request teardown. |
-| `(app)` | `/` | `GET` | `dashboard` | `@login_required` (any authenticated role) | `dashboard.html` | Main clinic KPI overview and grouped queues (`stats`, `kpi_data`, `active_view`). |
+| `(app)` | `/` | `GET` | `dashboard` | `@login_required` + `@roles_required('Administrator', 'General Manager')` (other roles redirect to `get_role_landing_url`) | `dashboard.html` | Main clinic KPI overview and grouped queues (`stats`, `kpi_data`, `active_view`). |
 | `(app)` | `/health` | `GET` | `health_check` | Public (no auth) | JSON `{"status": "healthy" or "unhealthy", "service": "ihsc-clinic-system"}` (`200`/`500`) | Liveness/readiness DB connectivity probe (`SELECT 1`). |
 | `(error)` | `CSRFError` (400) | `ALL` | `handle_csrf_error` | Public / All | `errors/csrf_error.html` (`400`) or JSON `{"error": "CSRF validation failed", "message": <reason>, "status": 400}` | Handles invalid/expired Flask-WTF CSRF tokens. |
 | `(error)` | `403` | `ALL` | `forbidden` | Public / All | `errors/403.html` (`403`) or JSON `{"error": "Forbidden", "status": 403}` | Renders 403 access denied page or JSON. |
@@ -395,8 +387,8 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
 
 | Blueprint | Route URL | Methods | Handler Function | Allowed Roles | Template / JSON Response | Purpose |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `auth` (`/auth`) | `/auth/login` | `GET`, `POST` | `login` | Public (redirects authenticated users to `get_role_landing_url`) | `auth/login.html` (`200`/`400`/`401`/`403`) or redirect to safe `next` / role landing URL | Staff authentication, `session.clear()`, audit `LOGIN`. |
-| `auth` | `/auth/logout` | `GET`, `POST` | `logout` | Public / Any session | Redirect to `auth.login` | Logs `LOGOUT` (if logged in) and clears session. |
+| `auth` (`/auth`) | `/auth/login` | `GET`, `POST` | `login` | Public (redirects authenticated users to `get_role_landing_url`) | `auth/login.html` (`200`/`400`/`401`/`403`/`429`) or redirect to safe `next` / role landing URL | Staff authentication, 5-attempt/300s rate limiting, `session.clear()`, audit `LOGIN`/`LOGIN_FAILED`. |
+| `auth` | `/auth/logout` | `POST` | `logout` | Public / Any session (`GET` returns `405`) | Redirect to `auth.login` | Logs `LOGOUT` (if logged in) and clears session. |
 | `auth` | `/auth/change-password` | `GET`, `POST` | `change_password` | Authenticated (`user_id` in session; redirects to `auth.login` if not) | `auth/change_password.html` (`200`/`400`) or redirect to role landing URL | Validates old password, enforces >=8 chars and non-default password, clears `must_change_password`. |
 | `admin` (`/admin`) | `/admin/` | `GET` | `index` | `Administrator` | `admin/index.html` | Admin console (Users, Agencies, Medical Packages tabs). |
 | `admin` | `/admin/users` | `GET`, `POST` | `manage_users` | `Administrator` | Redirect to `admin.index(tab='users')` | Creates new staff user (`must_change_password = 1`, `>=8` char password). |
@@ -420,23 +412,23 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
 | `billing` (`/billing`) | `/billing/dashboard` | `GET` | `dashboard` | `Cashier`, `Administrator`, `General Manager` | `billing/dashboard.html` | Cashier billing queue, status filters (`all`/`pending`/`paid`/`company`), revenue KPIs. |
 | `billing` | `/billing/invoice/<int:encounter_id>` | `GET`, `POST` | `process_payment` | `Cashier`, `Administrator`, `General Manager` | `billing/invoice.html` or redirect to `billing.receipt` / `billing.dashboard` | Collects payment or marks `Billed to Company`, generates atomic `INV-` & `OR-` numbers, unlocks stations. |
 | `billing` | `/billing/receipt/<int:encounter_id>` | `GET` | `receipt` | `Cashier`, `Administrator`, `General Manager`, `Medical Records` | `billing/receipt.html` or redirect to `billing.dashboard` | Displays official payment receipt. |
-| `billing` | `/billing/intake` | `GET` | `intake` | `Cashier`, `Administrator`, `General Manager` | `billing/intake.html` | Lists unverified encounters (`Not Started`, `Registered`, `Pending Intake`). |
-| `billing` | `/billing/verify/<int:encounter_id>` | `POST` | `verify_patient` | `Cashier`, `Administrator`, `General Manager` | Redirect to `billing.verified` / `billing.intake` | Verifies intake, sets `workflow_status = 'In Progress'` (`is_locked` based on payment), logs `RECEPTION` `Passed`. |
-| `billing` | `/billing/verified` | `GET` | `verified` | `Cashier`, `Administrator`, `General Manager` | `billing/verified.html` | Lists verified encounters with slip/form print links. |
-| `billing` | `/billing/print/clearance/<int:encounter_id>` | `GET` | `print_clearance` | `Cashier`, `Administrator`, `General Manager`, `Medical Records` | `print/route_clearance.html` or redirect to `billing.verified` | Renders printable routing clearance slip with QR code. |
+| `billing` | `/billing/intake` | `GET` | `intake` | `Receptionist`, `Cashier`, `Administrator`, `General Manager` | `billing/intake.html` | Lists unverified encounters (`Not Started`, `Registered`, `Pending Intake`). |
+| `billing` | `/billing/verify/<int:encounter_id>` | `POST` | `verify_patient` | `Receptionist`, `Cashier`, `Administrator`, `General Manager` | Redirect to `billing.verified` / `billing.intake` | Verifies intake, sets `workflow_status = 'In Progress'` (`is_locked` based on payment), logs `RECEPTION` `Passed`. |
+| `billing` | `/billing/verified` | `GET` | `verified` | `Receptionist`, `Cashier`, `Administrator`, `General Manager` | `billing/verified.html` | Lists verified encounters with slip/form print links. |
+| `billing` | `/billing/print/clearance/<int:encounter_id>` | `GET` | `print_clearance` | `Cashier`, `Administrator`, `General Manager`, `Medical Records`, `Physician` | `print/route_clearance.html` or redirect to `billing.verified` | Renders printable routing clearance slip with QR code. |
 | `billing` | `/billing/print/lab_request/<int:encounter_id>` | `GET` | `print_lab_request` | `Cashier`, `Administrator`, `General Manager`, `Lab Tech`, `Medical Records` | `print/lab_request_slip.html` or redirect to `billing.verified` | Renders printable laboratory request slip. |
 | `billing` | `/billing/print/psych_entry/<int:encounter_id>` | `GET` | `print_psych_entry` | `Cashier`, `Administrator`, `General Manager`, `Psychology Staff`, `Medical Records` | `print/psych_initial_entry.html` or redirect to `billing.verified` | Renders printable initial psychology entry copy. |
 | `station` (`/station`) | `/station/lab` | `GET` | `lab_queue` | `Lab Tech`, `Administrator`, `Physician`, `General Manager` | `station/lab_queue.html` | Laboratory workstation queue with payment lock and specimen state. |
 | `station` | `/station/lab/receive_specimen/<int:encounter_id>` | `POST` | `receive_specimen` | `Lab Tech`, `Administrator`, `Physician`, `General Manager` | Redirect to `station.lab_queue` | Logs `LAB` `Pending` clearance and transitions encounter to `Sample Submitted`. |
 | `station` | `/station/lab/entry/<int:encounter_id>` | `GET`, `POST` | `lab_entry` | `Lab Tech`, `Administrator`, `Physician`, `General Manager` | `station/lab_entry.html` or redirect to `station.lab_queue` | Form 007 entry, runs `evaluate_lab_results`, upserts `station_results`/`clearance_logs`, sets `Pending Result`. |
-| `station` | `/station/print/form/<form_code>/<int:encounter_id>` | `GET` | `print_official_form` | `@login_required` + `FORM_INFO_MAP` per-form roles (`form007`–`form018`: `Lab Tech`, `Administrator`, `Physician`, `General Manager`, `Medical Records`; `form020`: `X-ray Staff`, `Administrator`, `Physician`, `General Manager`, `Medical Records`; `form022`: `Audiometry Staff`, `Administrator`, `Physician`, `General Manager`, `Medical Records`) | Corresponding `print/*.html` template (`lab_form007`, `hiv_form008`, `fecalysis_form009`, `serology_form010`, `urinalysis_form011`, `hematology_form012`, `microbiology_form013`, `blood_chem_form014`, `alcohol_form015`, `hepatitis_form016`, `pregnancy_form018`, `xray_form020`, `audiometry_form022`) or redirect to `dashboard` | Dispatches 13 official printable IHSC clinical forms (26 `form_code` aliases). |
+| `station` | `/station/print/form/<form_code>/<int:encounter_id>` | `GET` | `print_official_form` | `@login_required` + `FORM_INFO_MAP` per-form roles (`form007`–`form018`: `Lab Tech`, `Physician`, `Administrator`; `form020`: `X-ray Staff`, `Administrator`, `Physician`, `General Manager`, `Medical Records`; `form022`: `Audiometry Staff`, `Administrator`, `Physician`, `General Manager`, `Medical Records`) | Corresponding `print/*.html` template (`lab_form007`..`audiometry_form022`) or redirect to `get_role_landing_url` | Dispatches 13 official printable IHSC clinical forms (26 `form_code` aliases), decrypts sensitive lab values, logs `PRINT_OFFICIAL_FORM`. |
 | `station` | `/station/print/<form_code>/<int:encounter_id>` | `GET` | `print_official_form` | Same `@login_required` + `FORM_INFO_MAP` per-form roles as above | Same corresponding `print/*.html` template as above | Alias URL pattern for `print_official_form`. |
 | `station` | `/station/print/lab_form/<int:encounter_id>` | `GET` | `print_lab_form` | `@login_required` + delegates to `print_official_form('form007', encounter_id)` | `print/lab_form007.html` | Shortcut alias for IHSC Form 007. |
 | `station` | `/station/print/form007/<int:encounter_id>` | `GET` | `print_lab_form` | `@login_required` + delegates to `print_official_form('form007', encounter_id)` | `print/lab_form007.html` | Shortcut alias for IHSC Form 007. |
 | `station` | `/station/print/clearance/<int:encounter_id>` | `GET` | `print_clearance` | `Cashier`, `Administrator`, `General Manager`, `Medical Records`, `Physician` | `print/route_clearance.html` or redirect to `station.lab_queue` | Renders printable routing clearance slip with QR code. |
 | `station` | `/station/print/lab_request/<int:encounter_id>` | `GET` | `print_lab_request` | `Cashier`, `Administrator`, `General Manager`, `Lab Tech`, `Medical Records` | `print/lab_request_slip.html` or redirect to `station.lab_queue` | Renders printable laboratory request slip. |
 | `station` | `/station/print/psych_entry/<int:encounter_id>` | `GET` | `print_psych_entry` | `Cashier`, `Administrator`, `General Manager`, `Psychology Staff`, `Medical Records` | `print/psych_initial_entry.html` or redirect to `station.station_queue('PSYCH')` | Renders printable psychology initial entry slip. |
-| `station` | `/station/queue/<station_code>` | `GET` | `station_queue` | `@login_required` + `STATION_ROLE_PERMISSIONS[actual_code]` (station staff role, `Administrator`, `Physician`, `General Manager`, `Medical Records`; redirects `LAB`->`station.lab_queue`, `RECEPTION`->`records.queue`) | `station/generic_queue.html` | Generic workstation queue with batch payment/sequence lock evaluation. |
+| `station` | `/station/queue/<station_code>` | `GET` | `station_queue` | `@login_required` + `STATION_ROLE_PERMISSIONS[actual_code]` (station staff role, `Administrator`, `Physician`, `General Manager`; redirects `LAB`->`station.lab_queue`, `RECEPTION`->`records.queue`) | `station/generic_queue.html` | Generic workstation queue with batch payment/sequence lock evaluation. |
 | `station` | `/station/records/<station_code>` | `GET` | `station_records` | `@login_required` + `STATION_ROLE_PERMISSIONS[actual_code]` (redirects `LAB`->`station.lab_records`) | `station/station_records.html` | Filterable historical station examination ledger. |
 | `station` | `/station/lab/records` | `GET` | `lab_records` | `Lab Tech`, `Administrator`, `Physician`, `General Manager` | `station/station_records.html` | Filterable historical laboratory examination ledger. |
 | `station` | `/station/enter/<station_code>/<int:encounter_id>` | `GET` | `enter_exam` | `@login_required` (redirects to target station entry route which enforces role) | Redirect to station-specific entry endpoint or `dashboard` | Universal dispatcher mapping `station_code` (`LAB`, `XRAY`, `OPTICAL`, `VITALS`, `ECG`, `AUDIO`, `DENTAL`, `PE`/`PHYSICIAN`, `PSYCH`) to entry handler. |
@@ -486,8 +478,8 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
 | :--- | :--- | :--- |
 | `== 'Administrator'` | Dashboard | `url_for('dashboard')` |
 | `in ['Cashier', 'Administrator', 'General Manager']` | Billing & Cashier | `url_for('billing.dashboard')` |
-| `in ['Cashier', 'Administrator', 'General Manager']` | Patient Intake | `url_for('billing.intake')` |
-| `in ['Cashier', 'Administrator', 'General Manager']` | Verified Patients | `url_for('billing.verified')` |
+| `in ['Receptionist', 'Cashier', 'Administrator', 'General Manager']` | Patient Intake | `url_for('billing.intake')` |
+| `in ['Receptionist', 'Cashier', 'Administrator', 'General Manager']` | Verified Patients | `url_for('billing.verified')` |
 | `in ['Lab Tech', 'Physician']` | Laboratory Queue | `url_for('station.lab_queue')` |
 | `in ['Lab Tech', 'Physician']` | Laboratory Records | `url_for('station.lab_records')` |
 | `== 'X-ray Staff'` | X-Ray Queue | `url_for('station.station_queue', station_code='XRAY')` |
@@ -588,7 +580,7 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
 | **SSE (`EventSource`)** | `GET /stream/queue/<station_code>` (optional `?q=`) | `error` (`401` unauth / `403` unauthorized / drop) | `routes/stream.py:163-170` | `static/js/live_queue.js:116-122` (`onerror` closes SSE and starts `startPolling()`) | `error` (`"Authentication required"` or `"Access denied for this station stream"`) |
 | **SSE Comment** | `GET /stream/queue/<station_code>` (optional `?q=`) | `: heartbeat <unix_ts>` (every 10s idle) | `routes/stream.py:220-223` | Browser `EventSource` keep-alive (ignored by JS handlers) | N/A (comment frame) |
 | **Polling (`fetch`, 5,000ms)** | `GET /stream/queue/<station_code>/poll` (optional `?q=`) | `setInterval(poll, 5000)` fallback when `EventSource` missing or errors | `routes/stream.py:140-158` (`station_queue_poll`) | `static/js/live_queue.js:142-165` (`LiveQueueManager.startPolling`) | `200`: `station_code`, `total`, `encounters` (same item schema as SSE `queue_update`, no `initial` key). `401`/`403`: `error`. |
-| **Polling (`fetch`, 15,000ms)** | `GET /portal/api/status/<patient_number>` | `window.setInterval(pollPatientStatus, 15000)` on verified tracker | `routes/portal.py:592-623` (`api_patient_status`) | `templates/portal/track.html:1275-1322` (`pollPatientStatus` -> `syncTrackerDom`) | Top-level: `patient_number`, `workflow_status`, `payment_status`, `payer_type`, `package_name`, `is_editable`, `roadmap` (`encounter_id`, `workflow_status`, `payment_status`, `payer_type`, `steps[]`, `current_station`, `progress` [`completed_count`, `total_count`, `percent`], `medical_data_summary` [`recorded_stations_count`, `total_clinical_stations`, `fit_status`, `review_decision`, `medical_remarks`, `physician_name`, `validated_at`, `is_released`, `release_date`, `release_to`, `dispatch_channel`, `stations[]` containing `station_code`, `station_name`, `category`, `icon`, `status`, `badge_label`, `overall_status`, `recorded`, `recorded_at`, `recorded_by`, `is_locked`, `remarks`, `result_data`]). `403`/`404`: `error`. |
+| **Polling (`fetch`, 15,000ms)** | `GET /portal/api/status/<patient_number>` | `window.setInterval(pollPatientStatus, 15000)` on verified tracker | `routes/portal.py` (`api_patient_status`) | `templates/portal/track.html` (`pollPatientStatus` -> `syncTrackerDom`) | Top-level: `patient_number`, `workflow_status`, `payment_status`, `payer_type`, `package_name`, `is_editable`, `roadmap` (`encounter_id`, `workflow_status`, `payment_status`, `payer_type`, `steps[]`, `current_station`, `progress` [`completed_count`, `total_count`, `percent`], `medical_data_summary` [`recorded_stations_count`, `total_clinical_stations`, `fit_status`, `review_decision`, `medical_remarks`, `physician_name`, `validated_at`, `is_released`, `release_date`, `release_to`, `dispatch_channel`, `stations[]` strictly limited to 8 safe keys: `station_code`, `station_name`, `category`, `icon`, `status`, `badge_label`, `recorded`, `recorded_at` — never exposes `result_data`]). `403`/`404`: `error`. |
 | **AJAX (`fetch`, on submit)** | `POST /billing/invoice/<encounter_id>` | Quick Verify Offcanvas Drawer submit (`application/x-www-form-urlencoded`) | `routes/billing.py:121-218` (`process_payment` returns `302` redirect to `/billing/receipt/<id>`) | `templates/billing/dashboard.html:642-786` (`DOMParser` parses receipt HTML) | Request keys: `csrf_token`, `payer_type`, `payment_method`, `discount`, `remarks`. Response HTML parsed for `#receiptInvoiceNumber` (`data-invoice-number`), `#receiptOfficialNumber` (`data-or-number`), `#receiptAmountPaid` (`data-amount-paid`). |
 
 ### 8.2 Client-Side JS Inventory & DOM / Storage Bindings
@@ -599,12 +591,12 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
      - `toggleDesktopSidebar()` / `toggleMobileSidebar()`: `Ctrl+B`/`Cmd+B` shortcut and mobile drawer.
      - `FlashNotificationManager` (`window.flashManager.showToast`, `window.dismissToast`): toast stack with 3,500ms auto-dismiss and `.textContent` insertion.
      - `initDropdowns()` & `initFormValidationUX()`: dropdown menus and HTML5 `invalid` validation tooltips.
-     - `initGlobalPatientSearch()` / `filterLiveQueueRows()` / `filterRecordsRows()`: `Ctrl+K`/`Cmd+K` search (`#globalPatientSearch`) with `MutationObserver` on `#queueTableBody` (skips `[data-no-global-search]`, `.lab-entry-table`, `.audio-threshold-table`, `#preCommitTable`).
+     - `initGlobalPatientSearch()` / `filterLiveQueueRows()` / `filterRecordsRows()`: `Ctrl+K`/`Cmd+K` search (`#globalPatientSearch`) with `MutationObserver` on both `#queueTableBody` and `#labTableBody` (skips `[data-no-global-search]`, `.lab-entry-table`, `.audio-threshold-table`, `#preCommitTable`).
      - `initConfirmForms()`: intercepts `submit` on `[data-confirm-message]` and calls `window.confirm()`.
      - `initFormDraftAutosave()`: `sessionStorage` draft auto-save (250ms debounce) for `form[data-autosave="true"], form[data-patient-uid]` (skips `labEntryForm` when `data-autosave-managed="custom"`, skips `GET`, `csrf_token`, `hidden`/`password`/`file`/`submit`/`button`/`reset`/`image`, `[data-no-autosave]`). Key: `ihsc_draft:<uid>:<pathname>:<formScope>`.
      - Vanilla Bootstrap 5 compatibility layer (`window.bootstrap.Offcanvas`, `window.bootstrap.Modal`).
      - `hydrateLucideIcons()` (`window.lucide.createIcons`) + `MutationObserver`: replaces `[data-lucide]` with inline SVGs from `LUCIDE_ICON_PATHS` (zero CDN).
-     - `window.setStreamStatus(state)`: updates `#liveStreamStatusDot` (`data-state`) and `#liveStreamStatusLabel` using `navigator.onLine` / `online` / `offline` globally.
+     - `window.setStreamStatus(state)`: updates `#liveStreamStatusDot` (`data-state`) and `#liveStreamStatusLabel`, defaulting to `"ready"` (`"LAN Ready"`) on non-SSE pages and `"offline"` when `navigator.onLine === false`, with `live_queue.js` setting `"connected"` (`"Live"`).
   2. **`static/js/live_queue.js`** (449 lines; loaded in `generic_queue.html:179` and `lab_queue.html:185`):
      - `LiveQueueManager` class: manages SSE + 5s polling fallback, `tr[data-encounter-id]` tracking, `.queue-count-pill` updates, non-blocking arrival toasts via `window.flashManager.showToast`, `escapeHtml()` row building (`buildLabRow`, `buildGenericRow`), inline fallback SVGs.
   3. **`static/js/lab-threshold.js`** (643 lines; loaded in `lab_entry.html:1178`):
@@ -643,69 +635,50 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
 
 ---
 
-## 9. Security, Privacy & Compliance Audit (RA 10173)
+## 9. Security, Privacy & Compliance Audit (RA 10173) — Zero Critical Blockers
 
 1. **CSRF Protection**:
-   - Globally enabled via `CSRFProtect().init_app(app)` (`app.py:17,24`), `WTF_CSRF_ENABLED = True`, `WTF_CSRF_TIME_LIMIT = 3600 * 8` (`config.py:32-33`).
-   - Exemptions: `[MISSING / NOT FOUND]` (zero `@csrf.exempt` decorators). All **35** `<form method="POST">` elements include `csrf_token`, and `main.js:43-74` injects `X-CSRFToken` on AJAX `POST`/`PUT`/`PATCH`/`DELETE`.
-   - **Finding**: `routes/auth.py:128` exposes `/auth/logout` on `methods=['GET', 'POST']`, allowing trivial logout CSRF via `GET` navigation or `<img>` tags (unlike `/portal/logout`, which is `POST`-only).
+   - Globally enabled via `CSRFProtect().init_app(app)` (`app.py`), `WTF_CSRF_ENABLED = True`, `WTF_CSRF_TIME_LIMIT = 3600 * 8` (`config.py`).
+   - Exemptions: `[MISSING / NOT FOUND]` (zero `@csrf.exempt` decorators). All `<form method="POST">` elements include `csrf_token`, and `main.js` injects `X-CSRFToken` on AJAX `POST`/`PUT`/`PATCH`/`DELETE`.
+   - `/auth/logout` is restricted to `methods=['POST']` (`GET` returns `405`).
 2. **RBAC & Access Control**:
-   - `@roles_required` (`routes/auth.py:56-58`) flashes an error and redirects `302` to `get_role_landing_url()` rather than returning HTTP `403` (`templates/errors/403.html` is unused by `@roles_required`).
-   - **Finding — Unscoped `/` Dashboard (`app.py:89-104`)**: Protected only by `@login_required` (missing `@roles_required`). Any authenticated station staff can access `/` and read all clinic patient records (`patient_number`, name, gender, DOB, agency, package) across all 5 KPI lists.
-   - **Finding — Over-Broad Sensitive Form Print Access (`routes/station.py:237-263`)**: `FORM_INFO_MAP` permits `General Manager` and `Medical Records` to print `form008` (HIV Certificate), `form016` (Hepatitis), `form010` (Serology), and `form007` (Master Lab), bypassing the UI masking restriction in `templates/station/lab_entry.html:509` (`Lab Tech`, `Physician`, `Administrator`).
-   - **Finding — Station Queue vs Entry RBAC Skew (`routes/station.py:12-23`, `routes/stream.py:10-21`)**: `Medical Records` is allowed to read all clinical `station_queue`, `station_records`, and `/stream/queue/*` endpoints despite being barred from station entry routes.
-   - **Finding — Duplicate Print Route RBAC Skew**: `/billing/print/clearance/<id>` (`routes/billing.py:386`) omits `'Physician'`, whereas `/station/print/clearance/<id>` (`routes/station.py:309`) includes `'Physician'`.
+   - `@roles_required` (`routes/auth.py`) flashes an error, logs `ACCESS_DENIED`, and redirects `302` to `get_role_landing_url()`.
+   - `/` Dashboard (`app.py`): Protected by `@login_required` + `@roles_required('Administrator', 'General Manager')`; all other roles redirect to their role landing URL.
+   - Sensitive Form Print Access (`routes/station.py`): `FORM_INFO_MAP` restricts `form007`–`form018` (including `form008` HIV Certificate and `form016` Hepatitis) to `['Lab Tech', 'Physician', 'Administrator']`.
+   - `STATION_ROLE_PERMISSIONS` (`routes/station.py`, `routes/stream.py`): `Medical Records` is excluded from clinical station queues/streams.
+   - `billing.print_clearance` (`routes/billing.py`) includes `'Physician'`, matching `/station/print/clearance/<id>`.
 3. **Password Hashing, Policy & Rate Limiting**:
    - Hashing uses `werkzeug.security.generate_password_hash` / `check_password_hash` (`Werkzeug 3.0.3` default `scrypt:32768:8:1`).
-   - `auth.change_password` enforces `>= 8` characters, `!= current_password`, and blocks `DEFAULT_PASSWORDS` (`routes/auth.py:136-180`), with no complexity rules or max length.
-   - `admin.manage_users` and `admin.reset_user_password` (`routes/admin.py:57,63,92-93`) call `.strip()` on passwords (while `auth.login` does not) and fail to reject `DEFAULT_PASSWORDS`.
-   - **Stale Comment vs Active Enforcement**: `routes/auth.py:116` claims password change on login is disabled, but `app.py:47-74` (`check_password_change_requirement`) actively enforces `must_change_password = 1`.
-   - **Brute-Force Rate Limiting / Lockout**: `[MISSING / NOT FOUND]` on `/auth/login` and `/portal/track`.
-4. **Session & Cookie Security (`config.py:10-33`)**:
+   - `auth.change_password` and `admin.manage_users` / `admin.reset_user_password` enforce `>= 8` characters and reject `DEFAULT_PASSWORDS` (without `.strip()` on passwords).
+   - Brute-force rate limiting: in-memory 5-attempt / 300s lockout (`HTTP 429`) on both `/auth/login` (`reset_login_rate_limit()`) and `/portal/track` (`reset_portal_rate_limit()`).
+4. **Session & Cookie Security (`config.py`)**:
    - `SESSION_COOKIE_HTTPONLY = True`, `SESSION_COOKIE_SAMESITE = 'Lax'`, `SESSION_COOKIE_SECURE` defaults to `False` unless `SESSION_COOKIE_SECURE` env is truthy or `ENV == 'production' and not DEBUG`, `PERMANENT_SESSION_LIFETIME = timedelta(hours=8)`.
-   - Staff login calls `session.clear()` and sets `session.permanent = True` (`routes/auth.py:105,111`); portal verification (`routes/portal.py`) does not set `session.permanent = True` and does not isolate staff vs portal session keys.
-   - `SECRET_KEY` raises `RuntimeError` if unset when `ENV == 'production'`; falls back to dev string when `ENV != 'production'`.
+   - `SECRET_KEY` and `DATA_ENCRYPTION_KEY` raise `RuntimeError` if unset when `ENV == 'production'`.
 5. **SQL Injection & XSS**:
    - **SQL Injection**: None found; user-supplied values use parameterized `?` bindings across `routes/*.py` and `services/*.py`.
-   - **XSS**: Zero `|safe` filters and zero `markupsafe.Markup` calls across `templates/` and Python code. Dynamic client `innerHTML` (`static/js/live_queue.js`, `templates/billing/dashboard.html`) passes dynamic fields through `escapeHtml` / `escapeBillingHtml` or `.textContent`.
-6. **RA 10173 Data Privacy Act & RA 11166 (HIV/AIDS Privacy) Findings**:
-   - **CRITICAL — No Encryption at Rest (`[MISSING / NOT FOUND]`)**: Sensitive health data (`serology_hiv`, `serology_hbsag`, `hep_*`, `drug_thc`, `drug_met`, `pregnancy_result`) and patient PII are stored in plaintext in SQLite.
-   - **CRITICAL — Portal API Leaks Raw Lab & Station Results (`services/workflow.py:918-944`, `routes/portal.py:614-623`)**: `get_patient_portal_roadmap()` copies all non-empty keys from `station_results.result_data` (only stripping `csrf_token`) into `medical_data_summary['stations'][i]['result_data']`, returned in JSON by `GET /portal/api/status/<patient_number>`. Any verified portal session can read raw HIV, Hepatitis, VDRL, Drug Test, Pregnancy, and Psych values via the API even though `portal/track.html` does not display them.
-   - **CRITICAL — Duplicate Guard Auto-Authenticates Existing Patient on `/portal/register` (`routes/portal.py:255-291`)**: Submitting an existing active patient's `first_name + last_name + dob` OR `passport_number` alone on public `/portal/register` immediately sets `session['portal_verified_patient']` to that patient's `patient_number` and redirects to `/portal/track/<patient_number>`.
-   - **HIGH — Weak Portal Verification Gate (`routes/portal.py:445`)**: In `lookup_mode == 'id'`, `passport` is optional (`pass_match = (db_pass == req_pass) if req_pass else True`). Because `patient_number` is sequential (`IHSC-YYYY-####`), knowing or enumerating `patient_number` + `dob` grants full portal and API access with zero rate limiting.
-   - **MEDIUM — Client-Side Only Masking & `sessionStorage` Persistence**: `lab_entry.html` and `physician/review.html` embed plaintext HIV/Hepatitis values in DOM attributes (`value`, `data-sensitive-value`); `main.js` and `lab-threshold.js` cache unencrypted clinical form inputs in `sessionStorage` until submit or tab close.
-   - **MEDIUM — Simulated Corporate Email Dispatch (`routes/records.py:112-115`)**: `Email to Company` logs dispatch (`company_email` defaulting to `'company@agency.com'`) without sending an encrypted/authenticated email.
-7. **Audit Logging Gaps (`services/audit.py`)**:
-   - Unlogged events (`[MISSING / NOT FOUND]`): failed logins (`401`/`403` in `routes/auth.py`), RBAC denials (`roles_required`, `stream.py`), PHI views/printouts (`physician/review`, `station.print_official_form` including HIV Form 008 / Hepatitis Form 016, `records.print_certificate`, `reports.print_executive_report`), and all Portal verifications, API status reads, and logouts.
-   - `services/audit.py:6-10` unconditionally trusts `X-Forwarded-For` (spoofable on direct LAN connections), swallows DB exceptions silently (`except Exception: pass`), and `routes/admin.py:411` limits display to `LIMIT 200` with no pagination or export.
+   - **XSS**: Zero `|safe` filters and zero `markupsafe.Markup` calls across `templates/` and Python code. Dynamic client `innerHTML` passes dynamic fields through `escapeHtml` / `escapeBillingHtml` or `.textContent`.
+6. **RA 10173 Data Privacy Act & RA 11166 (HIV/AIDS Privacy) Controls**:
+   - **Field-Level Encryption (`services/crypto.py`)**: `SENSITIVE_LAB_KEYS` (`serology_hiv`, `serology_hbsag`, `serology_vdrl`, `hep_ahbs_result`, `hep_hbeag_result`, `hep_ahbc_result`, `drug_thc`, `drug_met`, `pregnancy_result`) are encrypted at rest in `station_results.result_data` using Fernet (`enc::` prefix) and decrypted on authorized reads.
+   - **Portal API Isolation (`services/workflow.py`, `routes/portal.py`)**: `/portal/api/status/<patient_number>` `medical_data_summary['stations']` strictly emits only the 8 safe metadata keys and never exposes `result_data` or raw clinical values.
+   - **Hardened Duplicate Guard & ID Verification (`routes/portal.py`)**: Duplicate active registrations on `/portal/register` no longer auto-authenticate `session['portal_verified_patient']`; they flash a neutral message and redirect to `/portal/track`. `id`-mode verification on `/portal/track` requires `dob` AND (when `passport_number` is on file) matching `passport` OR `last_name`.
+7. **Audit Logging (`services/audit.py`)**:
+   - `get_client_ip()` honors `X-Forwarded-For` only when `Config.TRUST_PROXY` is enabled. `log_action()` logs DB errors via `current_app.logger.error` and covers auth failures, RBAC denials, PHI prints (`PRINT_OFFICIAL_FORM`, `PRINT_CERTIFICATE`, `PRINT_EXECUTIVE_REPORT`, `VIEW_PHYSICIAN_REVIEW`), and portal verification events (`PORTAL_VERIFY_SUCCESS`, `PORTAL_VERIFY_FAILED`).
 
 ---
 
-## 10. Bugs, Mismatches & Deprecated Feature Check
+## 10. Resolved Bugs, Mismatches & Deprecated Feature Check
 
-### 10.1 Route, Template & Clinical Logic Bugs / Mismatches
+### 10.1 Resolved Route, Template & Clinical Logic Fixes
 - **Broken `url_for()` Endpoints**: `[MISSING / NOT FOUND]` (all template and route `url_for()` calls resolve cleanly in `app.url_map`).
-1. **`templates/print/final_certificate.html` **`[PRINT-PROTECTED]`** vs `routes/records.py:56-77`**:
-   - `final_certificate.html:42,84-90,98` expects `encounter.release_date`, `encounter.registered_date`, `encounter.released_to_recipient`, `encounter.release_channel`, `encounter.releasing_staff_name`, and `encounter.released_at`. None are selected by `records.py:print_certificate` (which does not join `release_records` or releasing `users`, and selects `e.registered_at` instead of `registered_date`), so release metadata renders fallback placeholders or `None`.
-   - `final_certificate.html:104-107` renders `<img src="{{ encounter.signature_data }}" alt="Physician E-Signature">`, whereas `templates/physician/review.html:1422,1520` stores plain text `"AUTHENTICATED_SIGN_OFF:<name>"`, producing a broken `<img>` request (`404`).
-   - `final_certificate.html:54` hardcodes `NATIONALITY: FILIPINO` instead of `encounter.nationality`.
-2. **`templates/print/hiv_form008.html:45` **`[PRINT-PROTECTED]`** vs `patients` Schema**:
-   - Reads `encounter.address`, whereas the `patients` column is `permanent_address`, causing address to always fall back to `'Metro Manila, Philippines'`.
-3. **`templates/print/route_clearance.html:118,188` **`[PRINT-PROTECTED]`**:
-   - Checks `clearances.get('PICTURE')` (no `'PICTURE'` station exists in `stations`) and checks `encounter.workflow_status == 'Completed'` instead of `'Released'` for the final RELEASED stamp.
-4. **`templates/print/audiometry_form022.html:150-192` **`[PRINT-PROTECTED]`**:
-   - Right Ear and Left Ear `<svg>` `<polyline>` and markers are hardcoded static coordinates (`15–20 dB`) and do not plot `result.get('air_r_*')` or `result.get('air_l_*')`.
-5. **`templates/print/executive_report.html:37` **`[PRINT-PROTECTED]`**:
-   - Hardcodes `<code class="font-mono">2026-10-13</code>` for report generation date instead of the current date.
-6. **Lab Evaluation & Print Form Key Mismatches (`lab_entry.html` vs `services/lab.py`, `database/seeders.py`, `templates/print/*.html`)**:
-   - `lab_entry.html` validates `urine_ph`, `urine_spgravity`, `protime_*`, `alcohol_bac`, and qualitative serology/HIV/Hep/drug/pregnancy fields client-side, while server-side `services/lab.py:evaluate_lab_results()` skips all of them.
-   - `seeders.py` seeds 8 `reference_ranges` parameters (`HDL`, `LDL`, `VLDL`, `Bleeding Time`, `Clotting Time`, `Monocytes`, `Basophils`, `Stabs`) absent from `lab_entry.html` inputs, and print forms (`form007`–`form018`, `form022`) reference numerous additional keys (`hiv_lot`, `hiv_expiry`, `serology_hcv`, `serology_tpha`, `bone_r_*`, `bone_l_*`, `masking_level`, etc.) not collected in entry forms.
-7. **Role Nomenclature Drift (`seeders.py` vs `auth.py`, `admin.py`, `base.html`)**:
-   - Seeded role `'Receptionist'` (`receptionist` user) has no entry in `get_role_landing_url()` (`routes/auth.py:31-45`), no sidebar links in `templates/base.html`, and no access to `billing.intake`.
-   - `templates/base.html` and `routes/admin.py:11-19` reference unseeded aliases (`'Nurse'`, `'Optometrist'`, `'Dentist'`, `'Physical Exam Staff'`, `'Psychologist'`).
-8. **JS DOM & Status Indicator Mismatches**:
-   - `static/js/main.js:409,455` attaches its `MutationObserver` to `#queueTableBody`, while `templates/station/lab_queue.html:91` uses `id="labTableBody"` (mitigated by `live_queue.js:236` calling `reapplyActiveFilter()`).
-   - `templates/base.html:697` and `static/js/main.js:1185-1192` display `#liveStreamStatusLabel` (`"Live"`) on all staff pages based on `navigator.onLine`, even where no SSE stream is connected.
+- **All previously identified critical/high bugs have been resolved**:
+  1. `templates/print/final_certificate.html` + `routes/records.py`: Added `release_records`/`users` joins, `validated_at`, `registered_date`, `nationality` interpolation, and replaced broken `<img src="AUTHENTICATED_SIGN_OFF...">` with an `Authenticated Account Sign-Off` block.
+  2. `templates/print/hiv_form008.html`: Reads `encounter.permanent_address`.
+  3. `templates/print/route_clearance.html`: Checks `clearances.get('RECEPTION')` and `encounter.workflow_status in ('Completed', 'Released')`.
+  4. `templates/print/audiometry_form022.html`: Dynamically plots `air_r_*` and `air_l_*` SVG polylines/markers and renders `'—'` for unrecorded cells.
+  5. `routes/reports.py` + `templates/print/executive_report.html`: Passes dynamic `generated_date` and logs `PRINT_EXECUTIVE_REPORT`.
+  6. `services/lab.py` + `templates/station/lab_entry.html`: Evaluates DB-backed numeric ranges (gender-specific precedence), fallback numeric bounds (`urine_ph`, `urine_spgravity`, `protime_*`, `alcohol_bac`), and qualitative tests (keeping `hep_ahbs_result='REACTIVE'` non-abnormal).
+  7. `routes/auth.py` + `routes/billing.py` + `templates/base.html`: Added `Receptionist` landing (`/billing/intake`), nav links, and `billing.intake`/`billing.verified` access; removed unseeded role aliases from `base.html`.
+  8. `static/js/main.js`: `MutationObserver` and `applyGlobalPatientFilter`/`filterLiveQueueRows` handle both `#queueTableBody` and `#labTableBody`; `#liveStreamStatusLabel` defaults to `"LAN Ready"` (`"ready"` state) on non-SSE pages.
 
 ### 10.2 Blocking `alert()`, `confirm()`, and `prompt()` Calls
 - **`alert()`**: `[MISSING / NOT FOUND]` (0 calls).
@@ -716,15 +689,9 @@ A full scan of all **52** files under `templates/`, **3** files under `static/cs
   3. `templates/admin/index.html:530` (Delete medical package)
   4. `templates/admin/reference_ranges.html:336` (Delete reference range)
 
-### 10.3 Dead Code, Unused Assets & Test Coverage Gaps
-- **Unused Files**: `instance/ihsc.db` (0-byte empty file), `static/images/ihsc_favicon_transparent.png`, `static/images/ihsc_logo_transparent.png`.
-- **Unused Context & Parameters**:
-  - `routes/station.py:233`: passes unused `ref_bounds_json=json.dumps(ref_bounds)` to `templates/station/lab_entry.html`.
-  - `routes/station.py:554`: `handle_station_submission(encounter_id, station_code, redirect_route, template_file, allowed_roles)` never uses `redirect_route` or `allowed_roles`.
-  - `routes/station.py:276`: reads `session.get('user_role')` (never set anywhere; session stores `role_name`).
-  - `routes/auth.py:137`: `DEFAULT_PASSWORDS` includes unused entry for a `'developer'` account (no `'developer'` user is seeded).
-  - `static/js/main.js:27-33`: `toggleLowSpecMode`, `applyLowSpecMode`, `toggleAppTheme` are empty compatibility stubs.
-- **Test Coverage Gaps**: `tests/test_portal.py` passes `16/16` (`23.827s`), covering `/portal/*` only (and line 906 inserts legacy `'INV-2026-0001'` / `'OR-2026-0001'` fixture strings vs `billing.py`'s `'INV-YYYYMMDD-####'` / `'OR-YYYYMMDD-#####'` format). Automated test suites for `auth`, `admin`, `billing`, `station`, `physician`, `records`, `reports`, and `stream` are `[MISSING / NOT FOUND]`.
+### 10.3 Unused Assets & Automated Test Coverage
+- **Unused Assets**: `static/images/ihsc_favicon_transparent.png`, `static/images/ihsc_logo_transparent.png`.
+- **Automated Test Coverage (`tests/`)**: `21/21` tests pass in `33.971s` (`16` in `tests/test_portal.py`, `5` in `tests/test_clinic_workflow.py`) covering public portal registration/verification/API isolation, end-to-end clinical workflow (Registration -> Intake -> Cashier -> Lab & Stations -> Physician Sign-Off -> Release -> Final Certificate Print), deterministic server-side Lab threshold flagging, Fernet field-level encryption round-trip, RBAC/rate-limiting security controls, and offline LAN zero-CDN compliance.
 
 ### 10.4 Deprecated / Removed Feature Grep Check
 1. **(a) Staff-Assisted Inquiry Escalation / Chatbot**: `[MISSING / NOT FOUND]` (cleanly removed; zero matches for `chatbot`, `inquiry`, `inquiries`, `escalat`, `helpdesk`, `staff-assist`).

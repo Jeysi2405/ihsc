@@ -73,47 +73,31 @@
         <tbody>
           <tr>
             <td style="text-align: left; font-weight: 700;">AIR - Right Ear (O)</td>
-            <td>{{ result.get('air_r_250', '15') }}</td>
-            <td>{{ result.get('air_r_500', '15') }}</td>
-            <td>{{ result.get('air_r_1000', '15') }}</td>
-            <td>{{ result.get('air_r_2000', '15') }}</td>
-            <td>{{ result.get('air_r_3000', '20') }}</td>
-            <td>{{ result.get('air_r_4000', '20') }}</td>
-            <td>{{ result.get('air_r_6000', '20') }}</td>
-            <td>{{ result.get('air_r_8000', '20') }}</td>
+            {% for f in ['250', '500', '1000', '2000', '3000', '4000', '6000', '8000'] %}
+            {% set v = result.get('air_r_' ~ f) %}
+            <td>{{ v if v is not none and v != '' else '—' }}</td>
+            {% endfor %}
           </tr>
           <tr>
             <td style="text-align: left; font-weight: 700;">AIR - Left Ear (X)</td>
-            <td>{{ result.get('air_l_250', '15') }}</td>
-            <td>{{ result.get('air_l_500', '15') }}</td>
-            <td>{{ result.get('air_l_1000', '15') }}</td>
-            <td>{{ result.get('air_l_2000', '15') }}</td>
-            <td>{{ result.get('air_l_3000', '15') }}</td>
-            <td>{{ result.get('air_l_4000', '20') }}</td>
-            <td>{{ result.get('air_l_6000', '20') }}</td>
-            <td>{{ result.get('air_l_8000', '20') }}</td>
+            {% for f in ['250', '500', '1000', '2000', '3000', '4000', '6000', '8000'] %}
+            {% set v = result.get('air_l_' ~ f) %}
+            <td>{{ v if v is not none and v != '' else '—' }}</td>
+            {% endfor %}
           </tr>
           <tr>
             <td style="text-align: left; font-weight: 700;">BONE - Right Ear (&lt;)</td>
-            <td>{{ result.get('bone_r_250', '10') }}</td>
-            <td>{{ result.get('bone_r_500', '10') }}</td>
-            <td>{{ result.get('bone_r_1000', '10') }}</td>
-            <td>{{ result.get('bone_r_2000', '10') }}</td>
-            <td>{{ result.get('bone_r_3000', '15') }}</td>
-            <td>{{ result.get('bone_r_4000', '15') }}</td>
-            <td>{{ result.get('bone_r_6000', '15') }}</td>
-            <td>{{ result.get('bone_r_8000', '15') }}</td>
+            {% for f in ['250', '500', '1000', '2000', '3000', '4000', '6000', '8000'] %}
+            {% set v = result.get('bone_r_' ~ f) %}
+            <td>{{ v if v is not none and v != '' else '—' }}</td>
+            {% endfor %}
           </tr>
           <tr>
             <td style="text-align: left; font-weight: 700;">BONE - Left Ear (&gt;)</td>
-            <td>{{ result.get('bone_l_250', '10') }}</td>
-            <td>{{ result.get('bone_l_500', '10') }}</td>
-            <td>{{ result.get('bone_l_1000', '10') }}</td>
-            <td>{{ result.get('bone_l_2000', '10') }}</td>
-            <td>{{ result.get('bone_l_3000', '10') }}</td>
-            <td>{{ result.get('bone_l_4000', '15') }}</td>
-            <td>{{ result.get('bone_l_6000', '15') }}</td>
-            <td>{{ result.get('bone_l_8000', '15') }}</td>
+            {% for f in ['250', '500', '1000', '2000', '3000', '4000', '6000', '8000'] %}
+            {% set v = result.get('bone_l_' ~ f) %}
+            <td>{{ v if v is not none and v != '' else '—' }}</td>
+            {% endfor %}
           </tr>
           <tr>
             <td style="text-align: left;">Masking Type / Level</td>
@@ -148,16 +132,24 @@
             <text x="302" y="58" font-size="6.5" fill="#10b981" text-anchor="end">25 dB Normal Limit</text>
 
             <!-- Right Ear Curve (Red) -->
-            <!-- 250(15), 500(15), 1k(15), 2k(15), 3k(20), 4k(20), 6k(20), 8k(20) -->
-            <polyline points="55,44 89,44 123,44 157,44 191,52 225,52 259,52 293,52" fill="none" stroke="#ef4444" stroke-width="2" />
-            <circle cx="55" cy="44" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
-            <circle cx="89" cy="44" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
-            <circle cx="123" cy="44" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
-            <circle cx="157" cy="44" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
-            <circle cx="191" cy="52" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
-            <circle cx="225" cy="52" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
-            <circle cx="259" cy="52" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
-            <circle cx="293" cy="52" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
+            {% set r_ns = namespace(points=[], coords=[]) %}
+            {% for f in ['250', '500', '1000', '2000', '3000', '4000', '6000', '8000'] %}
+              {% set val = result.get('air_r_' ~ f) %}
+              {% if val is not none and val != '' %}
+                {% set db_val = val | float %}
+                {% set db_clamped = [0, [db_val, 110] | min] | max %}
+                {% set px = 55 + loop.index0 * 34 %}
+                {% set py = (20 + db_clamped * 1.6) | round(1) %}
+                {% set r_ns.points = r_ns.points + [px ~ ',' ~ py] %}
+                {% set r_ns.coords = r_ns.coords + [(px, py)] %}
+              {% endif %}
+            {% endfor %}
+            {% if r_ns.points | length > 1 %}
+            <polyline points="{{ r_ns.points | join(' ') }}" fill="none" stroke="#ef4444" stroke-width="2" />
+            {% endif %}
+            {% for px, py in r_ns.coords %}
+            <circle cx="{{ px }}" cy="{{ py }}" r="3.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8" />
+            {% endfor %}
           </svg>
         </div>
 
@@ -183,10 +175,23 @@
             <text x="302" y="58" font-size="6.5" fill="#10b981" text-anchor="end">25 dB Normal Limit</text>
 
             <!-- Left Ear Curve (Blue) -->
-            <!-- 250(15), 500(15), 1k(15), 2k(15), 3k(15), 4k(20), 6k(20), 8k(20) -->
-            <polyline points="55,44 89,44 123,44 157,44 191,44 225,52 259,52 293,52" fill="none" stroke="#2563eb" stroke-width="2" />
+            {% set l_ns = namespace(points=[], coords=[]) %}
+            {% for f in ['250', '500', '1000', '2000', '3000', '4000', '6000', '8000'] %}
+              {% set val = result.get('air_l_' ~ f) %}
+              {% if val is not none and val != '' %}
+                {% set db_val = val | float %}
+                {% set db_clamped = [0, [db_val, 110] | min] | max %}
+                {% set px = 55 + loop.index0 * 34 %}
+                {% set py = (20 + db_clamped * 1.6) | round(1) %}
+                {% set l_ns.points = l_ns.points + [px ~ ',' ~ py] %}
+                {% set l_ns.coords = l_ns.coords + [(px, py)] %}
+              {% endif %}
+            {% endfor %}
+            {% if l_ns.points | length > 1 %}
+            <polyline points="{{ l_ns.points | join(' ') }}" fill="none" stroke="#2563eb" stroke-width="2" />
+            {% endif %}
             <!-- Draw 'X' markers -->
-            {% for px, py in [(55,44), (89,44), (123,44), (157,44), (191,44), (225,52), (259,52), (293,52)] %}
+            {% for px, py in l_ns.coords %}
             <line x1="{{ px - 3 }}" y1="{{ py - 3 }}" x2="{{ px + 3 }}" y2="{{ py + 3 }}" stroke="#2563eb" stroke-width="1.8" />
             <line x1="{{ px + 3 }}" y1="{{ py - 3 }}" x2="{{ px - 3 }}" y2="{{ py + 3 }}" stroke="#2563eb" stroke-width="1.8" />
             {% endfor %}

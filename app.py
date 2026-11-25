@@ -3,7 +3,7 @@ from flask import Flask, render_template, session, request, redirect, url_for
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from config import Config
 from database.db import close_db, init_db, get_db
-from routes.auth import auth_bp, login_required
+from routes.auth import auth_bp, login_required, get_role_landing_url
 from routes.admin import admin_bp
 from routes.portal import portal_bp
 from routes.station import station_bp
@@ -89,6 +89,10 @@ def create_app():
     @app.route('/')
     @login_required
     def dashboard():
+        role_name = session.get('role_name')
+        if role_name not in ('Administrator', 'General Manager'):
+            return redirect(get_role_landing_url(role_name))
+
         db = get_db()
         stats, kpi_data = get_dashboard_metrics(db)
 

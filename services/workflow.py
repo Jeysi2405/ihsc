@@ -1,5 +1,6 @@
 import json
 import datetime
+from services.crypto import decrypt_sensitive_dict
 STATION_SEQUENCE = [
     ('RECEPTION', 'Reception Station', 0),
     ('LAB', 'Laboratory Station', 1),
@@ -94,7 +95,10 @@ def is_station_unlocked(db, encounter_id, target_station_code):
     completed_stations = {}
     for r in results:
         try:
-            completed_stations[r['station_code']] = json.loads(r['result_data'])
+            parsed = json.loads(r['result_data'])
+            if r['station_code'] == 'LAB' and isinstance(parsed, dict):
+                parsed = decrypt_sensitive_dict(parsed)
+            completed_stations[r['station_code']] = parsed
         except Exception:
             completed_stations[r['station_code']] = {}
 
@@ -185,7 +189,10 @@ def batch_get_station_unlock_statuses(db, encounters_raw, target_station_code):
         if enc_id not in enc_stations:
             enc_stations[enc_id] = {}
         try:
-            enc_stations[enc_id][r['station_code']] = json.loads(r['result_data'])
+            parsed = json.loads(r['result_data'])
+            if r['station_code'] == 'LAB' and isinstance(parsed, dict):
+                parsed = decrypt_sensitive_dict(parsed)
+            enc_stations[enc_id][r['station_code']] = parsed
         except Exception:
             enc_stations[enc_id][r['station_code']] = {}
 
@@ -708,7 +715,7 @@ def get_patient_portal_roadmap(db, encounter_id: int) -> dict:
             clinical_defs.append((norm, name))
 
     sr_rows = db.execute(
-        """SELECT sr.station_code, sr.result_data, sr.overall_status, sr.recorded_at, sr.is_locked,
+        """SELECT sr.station_code, sr.overall_status, sr.recorded_at, sr.is_locked,
                   u.full_name as recorded_by_name
            FROM station_results sr
            LEFT JOIN users u ON sr.recorded_by = u.id
@@ -915,18 +922,6 @@ def get_patient_portal_roadmap(db, encounter_id: int) -> dict:
         )
         steps.append(step)
 
-        parsed_result_data = {}
-        if sr and sr['result_data']:
-            try:
-                loaded = json.loads(sr['result_data'])
-                if isinstance(loaded, dict):
-                    parsed_result_data = {
-                        k: v for k, v in loaded.items()
-                        if k != 'csrf_token' and v not in (None, '')
-                    }
-            except Exception:
-                parsed_result_data = {}
-
         medical_stations.append({
             'station_code': step['station_code'],
             'station_name': step['station_name'],
@@ -934,13 +929,8 @@ def get_patient_portal_roadmap(db, encounter_id: int) -> dict:
             'icon': step['icon'],
             'status': step['status'],
             'badge_label': step['badge_label'],
-            'overall_status': step['overall_status'],
             'recorded': sr is not None,
             'recorded_at': _format_portal_timestamp(sr['recorded_at']) if sr else None,
-            'recorded_by': sr['recorded_by_name'] if sr else None,
-            'is_locked': bool(sr['is_locked']) if sr else False,
-            'remarks': step['remarks'],
-            'result_data': parsed_result_data,
         })
 
     # Final Step: RELEASE

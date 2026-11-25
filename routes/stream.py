@@ -8,16 +8,16 @@ stream_bp = Blueprint('stream', __name__, url_prefix='/stream')
 
 # Station code to authorized roles mapping (used as advisory reference)
 STATION_ROLE_PERMISSIONS = {
-    'LAB': {'Lab Tech', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'XRAY': {'X-ray Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'OPTICAL': {'Optical Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'VITALS': {'Vital Signs Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'ECG': {'ECG Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'AUDIO': {'Audiometry Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'DENTAL': {'Dental Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'},
-    'PHYSICIAN': {'Physician', 'Administrator', 'General Manager', 'Medical Records'},
-    'PE': {'Physician', 'Administrator', 'General Manager', 'Medical Records'},
-    'PSYCH': {'Psychology Staff', 'Administrator', 'Physician', 'General Manager', 'Medical Records'}
+    'LAB': {'Lab Tech', 'Administrator', 'Physician', 'General Manager'},
+    'XRAY': {'X-ray Staff', 'Administrator', 'Physician', 'General Manager'},
+    'OPTICAL': {'Optical Staff', 'Administrator', 'Physician', 'General Manager'},
+    'VITALS': {'Vital Signs Staff', 'Administrator', 'Physician', 'General Manager'},
+    'ECG': {'ECG Staff', 'Administrator', 'Physician', 'General Manager'},
+    'AUDIO': {'Audiometry Staff', 'Administrator', 'Physician', 'General Manager'},
+    'DENTAL': {'Dental Staff', 'Administrator', 'Physician', 'General Manager'},
+    'PHYSICIAN': {'Physician', 'Administrator', 'General Manager'},
+    'PE': {'Physician', 'Administrator', 'General Manager'},
+    'PSYCH': {'Psychology Staff', 'Administrator', 'Physician', 'General Manager'}
 }
 
 def normalize_station_code(code: str) -> str:

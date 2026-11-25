@@ -390,7 +390,7 @@ function filterTableBodyRows(query, selector) {
 }
 
 window.filterLiveQueueRows = function (query) {
-  filterTableBodyRows(query, "#queueTableBody, .queue-card table tbody");
+  filterTableBodyRows(query, "#queueTableBody, #labTableBody, .queue-card table tbody");
 };
 
 window.filterRecordsRows = function (query) {
@@ -407,8 +407,9 @@ function applyGlobalPatientFilter(query) {
   }
 
   const queueBody = document.getElementById("queueTableBody");
-  if (queueBody) {
-    filterTableBodyRows(q, "#queueTableBody");
+  const labBody = document.getElementById("labTableBody");
+  if (queueBody || labBody) {
+    filterTableBodyRows(q, "#queueTableBody, #labTableBody");
     return;
   }
 
@@ -452,14 +453,17 @@ function initGlobalPatientSearch() {
   });
 
   // Re-apply active global filter if SSE live queue replaces tbody rows
-  const queueBody = document.getElementById("queueTableBody");
-  if (queueBody && typeof MutationObserver !== "undefined") {
-    const obs = new MutationObserver(() => {
-      if (input.value && input.value.trim()) {
-        filterTableBodyRows(input.value, "#queueTableBody");
-      }
+  if (typeof MutationObserver !== "undefined") {
+    ["queueTableBody", "labTableBody"].forEach((bodyId) => {
+      const targetBody = document.getElementById(bodyId);
+      if (!targetBody) return;
+      const obs = new MutationObserver(() => {
+        if (input.value && input.value.trim()) {
+          filterTableBodyRows(input.value, `#${bodyId}`);
+        }
+      });
+      obs.observe(targetBody, { childList: true });
     });
-    obs.observe(queueBody, { childList: true });
   }
 }
 
@@ -1150,17 +1154,19 @@ function initLucideObserver() {
 // 10. Live Stream Status Indicator (window.setStreamStatus)
 // ==========================================================================
 window.setStreamStatus = function (state) {
-  const normalized = ["connected", "polling", "reconnecting", "offline"].includes(state)
+  const normalized = ["ready", "connected", "polling", "reconnecting", "offline"].includes(state)
     ? state
-    : "connected";
+    : "ready";
 
   const labels = {
+    ready: "LAN Ready",
     connected: "Live",
     polling: "Polling",
     reconnecting: "Reconnecting",
     offline: "Offline",
   };
   const titles = {
+    ready: "LAN Ready — local clinic workstation",
     connected: "Real-time stream connected",
     polling: "Background LAN polling active",
     reconnecting: "Reconnecting real-time stream...",
@@ -1185,10 +1191,10 @@ function initStreamStatusListeners() {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     window.setStreamStatus("offline");
   } else {
-    window.setStreamStatus("connected");
+    window.setStreamStatus("ready");
   }
   window.addEventListener("offline", () => window.setStreamStatus("offline"));
-  window.addEventListener("online", () => window.setStreamStatus("connected"));
+  window.addEventListener("online", () => window.setStreamStatus("ready"));
 }
 
 // ==========================================================================

@@ -256,7 +256,7 @@ def receipt(encounter_id):
 
 @billing_bp.route('/intake')
 @login_required
-@roles_required('Cashier', 'Administrator', 'General Manager')
+@roles_required('Receptionist', 'Cashier', 'Administrator', 'General Manager')
 def intake():
     db = get_db()
     search_q = request.args.get('q', '').strip()
@@ -286,7 +286,7 @@ def intake():
 
 @billing_bp.route('/verify/<int:encounter_id>', methods=['POST'])
 @login_required
-@roles_required('Cashier', 'Administrator', 'General Manager')
+@roles_required('Receptionist', 'Cashier', 'Administrator', 'General Manager')
 def verify_patient(encounter_id):
     db = get_db()
     
@@ -348,7 +348,7 @@ def verify_patient(encounter_id):
 
 @billing_bp.route('/verified')
 @login_required
-@roles_required('Cashier', 'Administrator', 'General Manager')
+@roles_required('Receptionist', 'Cashier', 'Administrator', 'General Manager')
 def verified():
     db = get_db()
     search_q = request.args.get('q', '').strip()
@@ -385,7 +385,7 @@ def verified():
 
 @billing_bp.route('/print/clearance/<int:encounter_id>')
 @login_required
-@roles_required('Cashier', 'Administrator', 'General Manager', 'Medical Records')
+@roles_required('Cashier', 'Administrator', 'General Manager', 'Medical Records', 'Physician')
 def print_clearance(encounter_id):
     db = get_db()
     encounter, age, clearances, today_str = get_encounter_slip_context(db, encounter_id)

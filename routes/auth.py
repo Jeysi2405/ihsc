@@ -1,11 +1,31 @@
+import time
 from functools import wraps
 from urllib.parse import urlsplit
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from werkzeug.security import check_password_hash, generate_password_hash
 from database.db import get_db
-from services.audit import log_action
+from services.audit import get_client_ip, log_action
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
+
+LOGIN_RATE_LIMIT_MAX_ATTEMPTS = 5
+LOGIN_RATE_LIMIT_WINDOW_SECONDS = 300
+_login_failures: dict[tuple[str, str], list[float]] = {}
+
+
+def reset_login_rate_limit():
+    """Clears in-memory login rate-limit state (intended for tests)."""
+    _login_failures.clear()
+
+
+def _prune_login_attempts(rate_key: tuple[str, str], now: float) -> list[float]:
+    cutoff = now - LOGIN_RATE_LIMIT_WINDOW_SECONDS
+    recent = [ts for ts in _login_failures.get(rate_key, []) if ts > cutoff]
+    if recent:
+        _login_failures[rate_key] = recent
+    else:
+        _login_failures.pop(rate_key, None)
+    return recent
 
 def is_safe_redirect_url(target: str) -> bool:
     """Verifies that redirect target is relative and points only to the local application."""
@@ -29,6 +49,7 @@ def login_required(f):
 def get_role_landing_url(role_name: str) -> str:
     """Returns the primary landing page URL for a given staff role."""
     mapping = {
+        'Receptionist': ('billing.intake', {}),
         'Cashier': ('billing.dashboard', {}),
         'Medical Records': ('records.queue', {}),
         'Physician': ('physician.queue', {}),
@@ -54,6 +75,11 @@ def roles_required(*allowed_roles):
                 flash('Please log in to access this station.', 'warning')
                 return redirect(url_for('auth.login', next=request.path))
             if session.get('role_name') not in allowed_roles:
+                log_action(
+                    'ACCESS_DENIED',
+                    'Authorization',
+                    f"User {session.get('username')} (role={session.get('role_name')}) denied access to {request.path}."
+                )
                 flash('Access denied. You do not have permission to access this module.', 'danger')
                 return redirect(get_role_landing_url(session.get('role_name')))
             return f(*args, **kwargs)
@@ -84,6 +110,14 @@ def login():
             flash('Please enter both username and password.', 'danger')
             return render_template('auth/login.html'), 400
 
+        now = time.monotonic()
+        rate_key = (get_client_ip(), username.lower())
+        recent_failures = _prune_login_attempts(rate_key, now)
+        if len(recent_failures) >= LOGIN_RATE_LIMIT_MAX_ATTEMPTS:
+            log_action('LOGIN_FAILED', 'Authentication', f"Rate limit exceeded for username '{username}'.")
+            flash('Too many failed login attempts. Please try again in 5 minutes.', 'danger')
+            return render_template('auth/login.html'), 429
+
         db = get_db()
         user = db.execute(
             """SELECT u.id, u.username, u.password_hash, u.full_name, u.is_active, u.must_change_password, r.role_name
@@ -94,12 +128,18 @@ def login():
         ).fetchone()
 
         if user is None or not check_password_hash(user['password_hash'], password):
+            recent_failures.append(now)
+            _login_failures[rate_key] = recent_failures
+            log_action('LOGIN_FAILED', 'Authentication', f"Invalid credentials for username '{username}'.")
             flash('Invalid username or password.', 'danger')
             return render_template('auth/login.html'), 401
 
         if not user['is_active']:
+            log_action('LOGIN_FAILED', 'Authentication', f"Deactivated account login attempt for '{username}'.")
             flash('Your account has been deactivated. Contact System Administrator.', 'danger')
             return render_template('auth/login.html'), 403
+
+        _login_failures.pop(rate_key, None)
 
         # Session regeneration
         session.clear()
@@ -113,8 +153,6 @@ def login():
         log_action('LOGIN', 'Authentication', f"User {user['username']} authenticated as {user['role_name']}.")
         flash(f"Welcome, {user['full_name']}!", 'success')
 
-        # Note: Password change requirement on login has been disabled
-        
         # Validated next redirect target with role-based fallbacks
         next_candidate = request.args.get('next') or request.form.get('next')
         if next_candidate and is_safe_redirect_url(next_candidate):
@@ -125,7 +163,7 @@ def login():
 
     return render_template('auth/login.html')
 
-@auth_bp.route('/logout', methods=['GET', 'POST'])
+@auth_bp.route('/logout', methods=['POST'])
 def logout():
     if 'user_id' in session:
         log_action('LOGOUT', 'Authentication', f"User {session.get('username')} logged out.")

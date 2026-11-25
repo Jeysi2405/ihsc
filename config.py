@@ -13,6 +13,10 @@ class Config:
             raise RuntimeError("CRITICAL CONFIGURATION ERROR: SECRET_KEY environment variable must be set in production mode.")
         SECRET_KEY = 'dev-clinic-secret-key-change-in-production-2026'
 
+    # Application-layer field encryption key (Fernet base64 key) and proxy trust
+    DATA_ENCRYPTION_KEY = os.environ.get('DATA_ENCRYPTION_KEY')
+    TRUST_PROXY = os.environ.get('TRUST_PROXY', '0') in ('1', 'true', 'True')
+
     # Database Path
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
     DATABASE = os.environ.get('DATABASE_PATH') or os.path.join(BASE_DIR, 'instance', 'clinic.db')

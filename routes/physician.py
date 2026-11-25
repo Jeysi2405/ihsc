@@ -3,6 +3,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from database.db import get_db
 from routes.auth import login_required, roles_required
 from services.audit import log_action
+from services.crypto import decrypt_sensitive_dict
 
 physician_bp = Blueprint('physician', __name__, url_prefix='/physician')
 
@@ -74,6 +75,7 @@ def review_patient(encounter_id):
             data = json.loads(r['result_data']) if r['result_data'] else {}
         except (json.JSONDecodeError, TypeError):
             data = {}
+        data = decrypt_sensitive_dict(data)
         code = r['station_code']
         status = r['overall_status']
 
@@ -155,6 +157,26 @@ def review_patient(encounter_id):
         flash(f"Patient clearance validated as '{fit_status}'. Results locked and moved to '{new_workflow_status}'.", 'success')
         return redirect(url_for('physician.queue'))
 
+    ref_ranges = db.execute(
+        """SELECT parameter_name, min_value, max_value, unit, gender
+           FROM reference_ranges
+           WHERE station_code = 'LAB' AND gender IN (?, 'All')
+           ORDER BY CASE WHEN gender = 'All' THEN 0 ELSE 1 END ASC""",
+        (encounter['gender'],)
+    ).fetchall()
+    ref_bounds = {}
+    for r in ref_ranges:
+        bound_entry = {'min': r['min_value'], 'max': r['max_value'], 'unit': r['unit']}
+        ref_bounds[r['parameter_name']] = bound_entry
+        ref_bounds[r['parameter_name'].lower().strip()] = bound_entry
+
+    if request.method == 'GET':
+        log_action(
+            'VIEW_PHYSICIAN_REVIEW',
+            'Physician Review',
+            f"Viewed medical review for Encounter #{encounter_id} ({encounter['patient_number']})."
+        )
+
     return render_template(
         'physician/review.html',
         encounter=encounter,
@@ -162,7 +184,8 @@ def review_patient(encounter_id):
         flagged_anomalies=flagged_anomalies,
         existing_review=existing_review,
         prereqs_complete=prereqs_complete,
-        missing_stations=missing_stations
+        missing_stations=missing_stations,
+        ref_bounds=ref_bounds
     )
 
 

@@ -1,7 +1,8 @@
 import datetime
+import time
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, jsonify
 from database.db import get_db
-from services.audit import log_action
+from services.audit import get_client_ip, log_action
 from services.barcode import generate_qr_base64
 from services.workflow import (
     PORTAL_STATION_METADATA,
@@ -11,6 +12,36 @@ from services.workflow import (
 )
 
 portal_bp = Blueprint('portal', __name__, url_prefix='/portal')
+
+PORTAL_RATE_LIMIT_MAX_ATTEMPTS = 5
+PORTAL_RATE_LIMIT_WINDOW_SECONDS = 300
+_portal_track_failures: dict[tuple[str, str], list[float]] = {}
+
+SAFE_PORTAL_STATION_KEYS = (
+    'station_code',
+    'station_name',
+    'category',
+    'icon',
+    'status',
+    'badge_label',
+    'recorded',
+    'recorded_at',
+)
+
+
+def reset_portal_rate_limit():
+    """Clears in-memory portal verification rate-limit state (intended for tests)."""
+    _portal_track_failures.clear()
+
+
+def _prune_portal_attempts(rate_key: tuple[str, str], now: float) -> list[float]:
+    cutoff = now - PORTAL_RATE_LIMIT_WINDOW_SECONDS
+    recent = [ts for ts in _portal_track_failures.get(rate_key, []) if ts > cutoff]
+    if recent:
+        _portal_track_failures[rate_key] = recent
+    else:
+        _portal_track_failures.pop(rate_key, None)
+    return recent
 
 PATIENT_FORM_FIELDS = (
     'first_name', 'middle_name', 'last_name', 'gender', 'dob',
@@ -283,12 +314,11 @@ def register():
             ).fetchone()
 
         if existing:
-            session['portal_verified_patient'] = existing['patient_number']
             flash(
-                f"An active registration already exists under Patient ID {existing['patient_number']}. You have been redirected to your tracking portal.",
+                'An active registration matching these details already exists. Please verify your existing registration on the tracking portal.',
                 'info'
             )
-            return redirect(url_for('portal.track_patient', patient_number=existing['patient_number']))
+            return redirect(url_for('portal.track_patient'))
 
         # Atomic patient insert and encounter creation
         try:
@@ -372,13 +402,34 @@ def track_patient(patient_number=None):
 
     if request.method == 'POST':
         lookup_mode = request.form.get('lookup_mode', 'id').strip().lower()
+        client_ip = get_client_ip()
+        now = time.monotonic()
+
         if lookup_mode == 'name':
             first_name = request.form.get('first_name', '').strip()
             last_name = request.form.get('last_name', '').strip()
             verify_dob = request.form.get('dob', '').strip()
             verify_passport = (request.form.get('passport') or request.form.get('passport_number') or '').strip()
 
+            identifier = f"name:{first_name.lower()}:{last_name.lower()}:{verify_dob}:{verify_passport.upper()}"
+            rate_key = (client_ip, identifier)
+            recent_failures = _prune_portal_attempts(rate_key, now)
+            if len(recent_failures) >= PORTAL_RATE_LIMIT_MAX_ATTEMPTS:
+                log_action('PORTAL_VERIFY_FAILED', 'Public Portal', f"Rate limit exceeded for name lookup ({identifier}).")
+                flash('Too many failed verification attempts. Please wait 5 minutes before trying again.', 'danger')
+                return render_template(
+                    'portal/track.html',
+                    patient=None,
+                    clearance_history=[],
+                    is_verified=False,
+                    verified_patient_number=session_verified_num,
+                    lookup_mode='name',
+                ), 429
+
             if not verify_dob or (not verify_passport and (not first_name or not last_name)):
+                recent_failures.append(now)
+                _portal_track_failures[rate_key] = recent_failures
+                log_action('PORTAL_VERIFY_FAILED', 'Public Portal', "Name lookup failed: missing required fields.")
                 flash(
                     'Please enter your Date of Birth along with your Full Name (First & Last) or Passport Number.',
                     'danger'
@@ -394,6 +445,9 @@ def track_patient(patient_number=None):
 
             patient = _find_patient_for_name_lookup(db, first_name, last_name, verify_dob, verify_passport)
             if not patient:
+                recent_failures.append(now)
+                _portal_track_failures[rate_key] = recent_failures
+                log_action('PORTAL_VERIFY_FAILED', 'Public Portal', f"Name lookup failed for {last_name}, {first_name}.")
                 flash(
                     'No matching patient record found. Please verify your details and Date of Birth.',
                     'danger'
@@ -407,15 +461,36 @@ def track_patient(patient_number=None):
                     lookup_mode='name',
                 )
 
+            _portal_track_failures.pop(rate_key, None)
             session['portal_verified_patient'] = patient['patient_number']
+            log_action('PORTAL_VERIFY_SUCCESS', 'Public Portal', f"Patient {patient['patient_number']} verified via name lookup.")
             return _render_verified_tracker(db, patient)
 
         # Default lookup_mode == 'id'
         p_num = (patient_number or request.form.get('patient_number', '') or request.args.get('patient_number', '')).strip()
         verify_dob = request.form.get('dob', '').strip()
         verify_passport = (request.form.get('passport') or request.form.get('passport_number') or '').strip()
+        verify_last_name = request.form.get('last_name', '').strip()
+
+        rate_key = (client_ip, p_num.upper())
+        recent_failures = _prune_portal_attempts(rate_key, now)
+        if len(recent_failures) >= PORTAL_RATE_LIMIT_MAX_ATTEMPTS:
+            log_action('PORTAL_VERIFY_FAILED', 'Public Portal', f"Rate limit exceeded for Patient ID '{p_num}'.")
+            flash('Too many failed verification attempts. Please wait 5 minutes before trying again.', 'danger')
+            return render_template(
+                'portal/track.html',
+                patient=None,
+                clearance_history=[],
+                target_patient_number=p_num or None,
+                is_verified=False,
+                verified_patient_number=session_verified_num,
+                lookup_mode='id',
+            ), 429
 
         if not p_num:
+            recent_failures.append(now)
+            _portal_track_failures[rate_key] = recent_failures
+            log_action('PORTAL_VERIFY_FAILED', 'Public Portal', "ID lookup failed: missing Patient ID.")
             flash('Please enter your Patient ID Number and Date of Birth.', 'danger')
             return render_template(
                 'portal/track.html',
@@ -428,6 +503,9 @@ def track_patient(patient_number=None):
 
         patient = _fetch_portal_patient_by_number(db, p_num)
         if not patient:
+            recent_failures.append(now)
+            _portal_track_failures[rate_key] = recent_failures
+            log_action('PORTAL_VERIFY_FAILED', 'Public Portal', f"ID lookup failed: Patient ID '{p_num}' not found.")
             flash('Patient record not found. Please check your Patient ID Number.', 'danger')
             return render_template(
                 'portal/track.html',
@@ -442,10 +520,19 @@ def track_patient(patient_number=None):
         dob_match = bool(verify_dob) and (str(patient['dob']).strip()[:10] == verify_dob)
         req_pass = verify_passport.strip().upper()
         db_pass = str(patient['passport_number'] or '').strip().upper()
-        pass_match = (db_pass == req_pass) if req_pass else True
+        req_last = verify_last_name.strip().lower()
+        db_last = str(patient['last_name'] or '').strip().lower()
 
-        if not (dob_match and pass_match):
-            flash('Verification failed: Date of Birth and Passport Number (if provided) did not match records for this Patient ID.', 'danger')
+        if db_pass:
+            secondary_match = (bool(req_pass) and req_pass == db_pass) or (bool(req_last) and req_last == db_last)
+        else:
+            secondary_match = (not req_pass) and (not req_last or req_last == db_last)
+
+        if not (dob_match and secondary_match):
+            recent_failures.append(now)
+            _portal_track_failures[rate_key] = recent_failures
+            log_action('PORTAL_VERIFY_FAILED', 'Public Portal', f"Verification failed for Patient ID '{patient['patient_number']}'.")
+            flash('Verification failed: Date of Birth and Passport Number / Last Name did not match records for this Patient ID.', 'danger')
             return render_template(
                 'portal/track.html',
                 patient=None,
@@ -457,7 +544,9 @@ def track_patient(patient_number=None):
                 lookup_mode='id',
             )
 
+        _portal_track_failures.pop(rate_key, None)
         session['portal_verified_patient'] = patient['patient_number']
+        log_action('PORTAL_VERIFY_SUCCESS', 'Public Portal', f"Patient {patient['patient_number']} verified via ID lookup.")
         return _render_verified_tracker(db, patient)
 
     # GET request
@@ -612,6 +701,14 @@ def api_patient_status(patient_number):
         return jsonify({'error': 'Patient encounter not found.'}), 404
 
     roadmap = get_patient_portal_roadmap(db, row['encounter_id'])
+    if isinstance(roadmap.get('medical_data_summary'), dict):
+        stations = roadmap['medical_data_summary'].get('stations') or []
+        roadmap['medical_data_summary']['stations'] = [
+            {k: st.get(k) for k in SAFE_PORTAL_STATION_KEYS}
+            for st in stations
+            if isinstance(st, dict)
+        ]
+
     return jsonify({
         'patient_number': row['patient_number'],
         'workflow_status': row['workflow_status'],

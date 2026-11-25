@@ -302,6 +302,10 @@
               </a>
             </li>
 
+            {% endif %}
+
+            {% if current_user.role_name in ['Receptionist', 'Cashier', 'Administrator', 'General Manager'] %}
+
             <li class="nav-item-wrapper">
               <a href="{{ url_for('billing.intake') }}"
                 class="nav-item {% if request.endpoint == 'billing.intake' %}active{% endif %}"
@@ -320,7 +324,7 @@
               </a>
             </li>
 
-{% endif %}
+            {% endif %}
 
 
 
@@ -365,7 +369,7 @@
             {% endif %}
 
             <!-- 3. Optical Station -->
-            {% if current_user.role_name in ['Optical Staff', 'Optometrist'] %}
+            {% if current_user.role_name == 'Optical Staff' %}
             <li class="nav-item-wrapper">
               <a href="{{ url_for('station.station_queue', station_code='OPTICAL') }}"
                 class="nav-item {% if (request.endpoint == 'station.station_queue' and (request.view_args.get('station_code') == 'OPTICAL' or request.args.get('station_code') == 'OPTICAL')) or (request.endpoint and 'optical' in request.endpoint) %}active{% endif %}"
@@ -385,7 +389,7 @@
             {% endif %}
 
             <!-- 4. Vital Signs Station -->
-            {% if current_user.role_name in ['Vital Signs Staff', 'Nurse'] %}
+            {% if current_user.role_name == 'Vital Signs Staff' %}
             <li class="nav-item-wrapper">
               <a href="{{ url_for('station.station_queue', station_code='VITALS') }}"
                 class="nav-item {% if (request.endpoint == 'station.station_queue' and (request.view_args.get('station_code') == 'VITALS' or request.args.get('station_code') == 'VITALS')) or (request.endpoint and 'vitals' in request.endpoint) %}active{% endif %}"
@@ -445,7 +449,7 @@
             {% endif %}
 
             <!-- 7. Dental Station -->
-            {% if current_user.role_name in ['Dentist', 'Dental Staff'] %}
+            {% if current_user.role_name == 'Dental Staff' %}
             <li class="nav-item-wrapper">
               <a href="{{ url_for('station.station_queue', station_code='DENTAL') }}"
                 class="nav-item {% if (request.endpoint == 'station.station_queue' and (request.view_args.get('station_code') == 'DENTAL' or request.args.get('station_code') == 'DENTAL')) or (request.endpoint and 'dental' in request.endpoint) %}active{% endif %}"
@@ -465,7 +469,7 @@
             {% endif %}
 
             <!-- 8. Physical Examination Station -->
-            {% if current_user.role_name in ['Physician', 'Physical Exam Staff'] %}
+            {% if current_user.role_name == 'Physician' %}
             <li class="nav-item-wrapper">
               <a href="{{ url_for('station.station_queue', station_code='PE') }}"
                 class="nav-item {% if (request.endpoint == 'station.station_queue' and request.view_args.get('station_code') in ['PE', 'PHYSICAL', 'PHYSICIAN']) or (request.endpoint and 'physical' in request.endpoint) %}active{% endif %}"
@@ -496,7 +500,7 @@
             {% endif %}
 
             <!-- 9. Psychology Station -->
-            {% if current_user.role_name in ['Psychologist', 'Psychology Staff'] %}
+            {% if current_user.role_name == 'Psychology Staff' %}
             <li class="nav-item-wrapper">
               <a href="{{ url_for('station.station_queue', station_code='PSYCH') }}"
                 class="nav-item {% if (request.endpoint == 'station.station_queue' and request.view_args.get('station_code') in ['PSYCH', 'PSYCHOLOGY']) or (request.endpoint and 'psych' in request.endpoint) %}active{% endif %}"
@@ -516,7 +520,7 @@
             {% endif %}
 
             <!-- Reference Ranges Link para sa mga Kaugnay na Staff -->
-            {% if current_user.role_name in ['Lab Tech', 'Physician', 'Vital Signs Staff', 'Nurse', 'Optical Staff', 'Optometrist', 'Audiometry Staff'] %}
+            {% if current_user.role_name in ['Lab Tech', 'Physician', 'Vital Signs Staff', 'Optical Staff', 'Audiometry Staff'] %}
             <li class="nav-item-wrapper">
               <a href="{{ url_for('admin.reference_ranges') }}"
                 class="nav-item {% if request.endpoint == 'admin.reference_ranges' %}active{% endif %}"
@@ -694,9 +698,9 @@
 
           <div class="stream-status-indicator" title="Live workstation stream status">
 
-            <span id="liveStreamStatusDot" class="stream-status-dot status-connected" data-state="connected" title="Real-time stream connected" aria-label="Real-time stream connected"></span>
+            <span id="liveStreamStatusDot" class="stream-status-dot status-connected" data-state="connected" title="LAN Ready" aria-label="LAN Ready"></span>
 
-            <span id="liveStreamStatusLabel">Live</span>
+            <span id="liveStreamStatusLabel">LAN Ready</span>
 
           </div>
 

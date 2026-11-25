@@ -1,7 +1,7 @@
 import math
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from database.db import get_db
-from routes.auth import login_required, roles_required, get_current_user
+from routes.auth import login_required, roles_required, get_current_user, DEFAULT_PASSWORDS
 from services.audit import log_action
 from werkzeug.security import generate_password_hash
 
@@ -54,7 +54,7 @@ def manage_users():
 
     db = get_db()
     username = request.form.get('username', '').strip()
-    password = request.form.get('password', '').strip()
+    password = request.form.get('password', '')
     full_name = request.form.get('full_name', '').strip()
     role_id = request.form.get('role_id')
 
@@ -62,6 +62,8 @@ def manage_users():
         flash('All user creation fields are required.', 'danger')
     elif len(password) < 8:
         flash('Password must be at least 8 characters long.', 'danger')
+    elif password in DEFAULT_PASSWORDS or password.lower() in DEFAULT_PASSWORDS:
+        flash('Password cannot be any of the default system passwords.', 'danger')
     else:
         try:
             role_id_int = int(role_id)
@@ -89,9 +91,12 @@ def manage_users():
 @login_required
 @roles_required('Administrator')
 def reset_user_password(user_id):
-    new_password = request.form.get('new_password', '').strip()
+    new_password = request.form.get('new_password', '')
     if not new_password or len(new_password) < 8:
         flash('Password reset requires at least 8 characters.', 'danger')
+        return redirect(url_for('admin.index', tab='users'))
+    if new_password in DEFAULT_PASSWORDS or new_password.lower() in DEFAULT_PASSWORDS:
+        flash('New password cannot be any of the default system passwords.', 'danger')
         return redirect(url_for('admin.index', tab='users'))
 
     db = get_db()

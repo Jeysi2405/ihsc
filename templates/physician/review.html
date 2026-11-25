@@ -479,24 +479,34 @@
 
 {# Evaluate Form 007 Reference Ranges & Abnormal Flags in Jinja #}
 {% set sex_key = 'Female' if is_female else 'Male' %}
-{% set lab_specs = [
-  ('Hematology / CBC', 'Hemoglobin', lab_data.get('Hemoglobin'), 120.0 if is_female else 140.0, 160.0 if is_female else 180.0, 'g/dL'),
-  ('Hematology / CBC', 'Hematocrit', lab_data.get('Hematocrit'), 36.0 if is_female else 40.0, 47.0 if is_female else 54.0, '%'),
-  ('Hematology / CBC', 'Erythrocyte Count', lab_data.get('Erythrocyte count'), 4.0 if is_female else 4.5, 5.5 if is_female else 6.0, '10^12/L'),
-  ('Hematology / CBC', 'Leucocyte Count', lab_data.get('Leucocyte count'), 4.5, 11.0, '10^9/L'),
-  ('Hematology / CBC', 'Platelet Count', lab_data.get('Platelet count'), 150.0, 400.0, '10^9/L'),
-  ('Differential Count', 'Neutrophils', lab_data.get('Neutrophils'), 0.51, 0.67, 'ratio'),
-  ('Differential Count', 'Lymphocytes', lab_data.get('Lymphocytes'), 0.21, 0.35, 'ratio'),
-  ('Differential Count', 'Eosinophils', lab_data.get('Eosinophils'), 0.00, 0.07, 'ratio'),
-  ('Blood Chemistry', 'FBS', lab_data.get('FBS'), 4.20, 6.40, 'mmol/L'),
-  ('Blood Chemistry', 'BUN', lab_data.get('BUN'), 1.66, 8.30, 'mmol/L'),
-  ('Blood Chemistry', 'Creatinine', lab_data.get('CREATININE'), 62.0, 124.0, 'umol/L'),
-  ('Blood Chemistry', 'SGOT (AST)', lab_data.get('SGOT (AST)'), 0.0, 32.0 if is_female else 42.0, 'U/L'),
-  ('Blood Chemistry', 'SGPT (ALT)', lab_data.get('SGPT (ALT)'), 0.0, 32.0 if is_female else 42.0, 'U/L'),
-  ('Blood Chemistry', 'Cholesterol', lab_data.get('Cholesterol'), 3.62, 5.20, 'mmol/L'),
-  ('Blood Chemistry', 'Triglycerides', lab_data.get('Triglyceride'), 0.40, 1.86, 'mmol/L'),
-  ('Blood Chemistry', 'Uric Acid', lab_data.get('Uric Acid'), 143.0, 417.0, 'umol/L')
+{% set db_refs = ref_bounds if ref_bounds is defined else {} %}
+{% set default_lab_specs = [
+  ('Hematology / CBC', 'Hemoglobin', 'Hemoglobin', 120.0 if is_female else 140.0, 160.0 if is_female else 180.0, 'g/dL'),
+  ('Hematology / CBC', 'Hematocrit', 'Hematocrit', 36.0 if is_female else 40.0, 47.0 if is_female else 54.0, '%'),
+  ('Hematology / CBC', 'Erythrocyte Count', 'Erythrocyte count', 4.0 if is_female else 4.5, 5.5 if is_female else 6.0, '10^12/L'),
+  ('Hematology / CBC', 'Leucocyte Count', 'Leucocyte count', 4.5, 11.0, '10^9/L'),
+  ('Hematology / CBC', 'Platelet Count', 'Platelet count', 150.0, 400.0, '10^9/L'),
+  ('Differential Count', 'Neutrophils', 'Neutrophils', 0.51, 0.67, 'ratio'),
+  ('Differential Count', 'Lymphocytes', 'Lymphocytes', 0.21, 0.35, 'ratio'),
+  ('Differential Count', 'Eosinophils', 'Eosinophils', 0.00, 0.07, 'ratio'),
+  ('Blood Chemistry', 'FBS', 'FBS', 4.20, 6.40, 'mmol/L'),
+  ('Blood Chemistry', 'BUN', 'BUN', 1.66, 8.30, 'mmol/L'),
+  ('Blood Chemistry', 'Creatinine', 'CREATININE', 62.0, 124.0, 'umol/L'),
+  ('Blood Chemistry', 'SGOT (AST)', 'SGOT (AST)', 0.0, 32.0 if is_female else 42.0, 'U/L'),
+  ('Blood Chemistry', 'SGPT (ALT)', 'SGPT (ALT)', 0.0, 32.0 if is_female else 42.0, 'U/L'),
+  ('Blood Chemistry', 'Cholesterol', 'Cholesterol', 3.62, 5.20, 'mmol/L'),
+  ('Blood Chemistry', 'Triglycerides', 'Triglyceride', 0.40, 1.86, 'mmol/L'),
+  ('Blood Chemistry', 'Uric Acid', 'Uric Acid', 143.0, 417.0, 'umol/L')
 ] %}
+{% set lab_specs_ns = namespace(items=[]) %}
+{% for grp, label, param_key, def_min, def_max, def_unit in default_lab_specs %}
+  {% set rb = db_refs.get(param_key) or db_refs.get(param_key|lower) %}
+  {% set rmin = rb.min if rb and rb.min is not none else def_min %}
+  {% set rmax = rb.max if rb and rb.max is not none else def_max %}
+  {% set runit = rb.unit if rb and rb.unit else def_unit %}
+  {% set _ = lab_specs_ns.items.append((grp, label, lab_data.get(param_key), rmin, rmax, runit)) %}
+{% endfor %}
+{% set lab_specs = lab_specs_ns.items %}
 
 {% set ns = namespace(numeric_flags=[], qual_flags=[]) %}
 {% for grp, label, raw_val, rmin, rmax, unit in lab_specs %}

@@ -1,6 +1,8 @@
+from datetime import datetime
 from flask import Blueprint, render_template, request
 from database.db import get_db
 from routes.auth import login_required, roles_required
+from services.audit import log_action
 
 reports_bp = Blueprint('reports', __name__, url_prefix='/reports')
 
@@ -157,9 +159,13 @@ def print_executive_report():
         'fit_rate': (fit_count / total_encounters * 100) if total_encounters > 0 else 0.0
     }
 
+    generated_date = datetime.now().strftime('%Y-%m-%d %H:%M')
+    log_action('PRINT_EXECUTIVE_REPORT', 'Reports', f"Printed executive analytics report (filter: {date_filter}).")
+
     return render_template(
         'print/executive_report.html',
         metrics=metrics,
         agency_summary=agency_summary,
-        date_filter=date_filter
+        date_filter=date_filter,
+        generated_date=generated_date
     )

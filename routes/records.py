@@ -55,17 +55,25 @@ def print_certificate(encounter_id):
 
     encounter = db.execute(
         """SELECT e.id as encounter_id, e.workflow_status, e.registered_at,
+                  e.registered_at AS registered_date,
                   p.*,
                   COALESCE(a.agency_name, 'N/A') as agency_name,
                   COALESCE(mp.package_name, 'N/A') as package_name,
-                  pr.fit_status, pr.medical_remarks, pr.signature_data,
-                  u.full_name as physician_name
+                  pr.fit_status, pr.medical_remarks, pr.signature_data, pr.validated_at,
+                  u.full_name as physician_name,
+                  rr.release_date,
+                  rr.release_to AS released_to_recipient,
+                  rr.dispatch_channel AS release_channel,
+                  ru.full_name AS releasing_staff_name,
+                  rr.release_date AS released_at
            FROM peme_encounters e
            JOIN patients p ON e.patient_id = p.id
            LEFT JOIN agencies a ON p.agency_id = a.id
            LEFT JOIN medical_packages mp ON e.package_id = mp.id
            LEFT JOIN physician_reviews pr ON pr.encounter_id = e.id
            LEFT JOIN users u ON pr.physician_id = u.id
+           LEFT JOIN release_records rr ON rr.encounter_id = e.id
+           LEFT JOIN users ru ON ru.id = rr.released_by
            WHERE e.id = ?""",
         (encounter_id,)
     ).fetchone()
@@ -73,6 +81,8 @@ def print_certificate(encounter_id):
     if not encounter:
         flash("Medical record not found.", "danger")
         return redirect(url_for('records.queue'))
+
+    log_action('PRINT_CERTIFICATE', 'Medical Records', f"Printed official medical certificate for Patient {encounter['patient_number']}.")
 
     return render_template('print/final_certificate.html', encounter=encounter)
 

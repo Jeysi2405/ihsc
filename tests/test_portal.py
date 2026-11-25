@@ -103,6 +103,11 @@ class PortalSuiteTestCase(unittest.TestCase):
         self.assertTrue(self.app.config['WTF_CSRF_ENABLED'])
         self.client = self.app.test_client()
 
+        from routes.auth import reset_login_rate_limit
+        from routes.portal import reset_portal_rate_limit
+        reset_login_rate_limit()
+        reset_portal_rate_limit()
+
     def tearDown(self):
         import config as config_module
         import app as app_module
@@ -426,9 +431,11 @@ class PortalSuiteTestCase(unittest.TestCase):
 
         resp_1 = client_name_dup.post('/portal/register', data=dup_by_name, follow_redirects=False)
         self.assertEqual(resp_1.status_code, 302)
-        self.assertTrue(resp_1.headers['Location'].endswith(f'/portal/track/{pnum}'))
+        self.assertTrue(resp_1.headers['Location'].endswith('/portal/track'))
         with client_name_dup.session_transaction() as sess:
-            self.assertEqual(sess.get('portal_verified_patient'), pnum)
+            self.assertIsNone(sess.get('portal_verified_patient'))
+        followed_1 = client_name_dup.get(resp_1.headers['Location'])
+        self.assertIn('An active registration matching these details already exists', followed_1.data.decode('utf-8'))
 
         # Duplicate match by Passport Number (even with different name/DOB) while encounter is active
         client_pass_dup = self.app.test_client()
@@ -443,9 +450,9 @@ class PortalSuiteTestCase(unittest.TestCase):
 
         resp_2 = client_pass_dup.post('/portal/register', data=dup_by_pass, follow_redirects=False)
         self.assertEqual(resp_2.status_code, 302)
-        self.assertTrue(resp_2.headers['Location'].endswith(f'/portal/track/{pnum}'))
+        self.assertTrue(resp_2.headers['Location'].endswith('/portal/track'))
         with client_pass_dup.session_transaction() as sess:
-            self.assertEqual(sess.get('portal_verified_patient'), pnum)
+            self.assertIsNone(sess.get('portal_verified_patient'))
 
         patient_cnt = self._query_one("SELECT COUNT(*) as cnt FROM patients")['cnt']
         encounter_cnt = self._query_one("SELECT COUNT(*) as cnt FROM peme_encounters")['cnt']
@@ -529,16 +536,31 @@ class PortalSuiteTestCase(unittest.TestCase):
         with verify_client.session_transaction() as sess:
             self.assertIsNone(sess.get('portal_verified_patient'))
 
-        # Valid ID + DOB (passport omitted) verifies and opens tracker
-        ok_id_only = verify_client.post('/portal/track', data={
+        # Omitting both passport and last_name when passport_number is on file is rejected
+        missing_secondary = verify_client.post('/portal/track', data={
             'csrf_token': _extract_csrf(bad_pass_resp.data),
             'lookup_mode': 'id',
             'patient_number': pnum,
             'dob': '1990-11-03',
             'passport': '',
+            'last_name': '',
         })
-        self.assertEqual(ok_id_only.status_code, 200)
-        ok_html = ok_id_only.data.decode('utf-8')
+        self.assertEqual(missing_secondary.status_code, 200)
+        self.assertIn('Verify Patient Identity', missing_secondary.data.decode('utf-8'))
+        with verify_client.session_transaction() as sess:
+            self.assertIsNone(sess.get('portal_verified_patient'))
+
+        # Valid ID + DOB + matching last_name (case-insensitive) verifies and opens tracker
+        ok_with_lastname = verify_client.post('/portal/track', data={
+            'csrf_token': _extract_csrf(missing_secondary.data),
+            'lookup_mode': 'id',
+            'patient_number': pnum,
+            'dob': '1990-11-03',
+            'passport': '',
+            'last_name': '  mendoza ',
+        })
+        self.assertEqual(ok_with_lastname.status_code, 200)
+        ok_html = ok_with_lastname.data.decode('utf-8')
         self.assertIn('id="sessionPatientNumber"', ok_html)
         self.assertIn(pnum, ok_html)
         with verify_client.session_transaction() as sess:
@@ -630,6 +652,7 @@ class PortalSuiteTestCase(unittest.TestCase):
             'lookup_mode': 'id',
             'patient_number': pnum,
             'dob': '1989-07-12',
+            'last_name': 'Bautista',
         })
         self.assertEqual(verify_resp.status_code, 200)
 
@@ -823,11 +846,31 @@ class PortalSuiteTestCase(unittest.TestCase):
         cross_resp = client_b.get(f'/portal/api/status/{pnum_a}')
         self.assertEqual(cross_resp.status_code, 403)
 
+        # Insert sensitive lab result and verify portal API never exposes result_data or raw clinical values
+        enc_b = self._get_encounter_for_patient(pnum_b)
+        self._set_station_result(
+            enc_b['id'],
+            'LAB',
+            {'hemoglobin': '150', 'serology_hiv': 'NON-REACTIVE', 'drug_thc': 'NEGATIVE'},
+        )
         own_resp = client_b.get(f'/portal/api/status/{pnum_b}')
         self.assertEqual(own_resp.status_code, 200)
         own_json = own_resp.get_json()
         self.assertEqual(own_json['patient_number'], pnum_b)
         self.assertIn('roadmap', own_json)
+        allowed_station_keys = {
+            'station_code', 'station_name', 'category', 'icon',
+            'status', 'badge_label', 'recorded', 'recorded_at',
+        }
+        stations = own_json['roadmap']['medical_data_summary']['stations']
+        self.assertTrue(len(stations) > 0)
+        for st in stations:
+            self.assertEqual(set(st.keys()), allowed_station_keys)
+            self.assertNotIn('result_data', st)
+        raw_payload_text = json.dumps(own_json)
+        self.assertNotIn('serology_hiv', raw_payload_text)
+        self.assertNotIn('NON-REACTIVE', raw_payload_text)
+        self.assertNotIn('hemoglobin', raw_payload_text)
 
     def test_roadmap_initial_unpaid_and_payment_pending_locks(self):
         pnum, _, _ = self._register_patient(
