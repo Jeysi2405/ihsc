@@ -1,16 +1,19 @@
 # IHSC Clinic Management System
 
-A web-based Clinic Management and Pre-Employment Medical Examination (PEME) workflow platform built with Python, Flask, and SQLite.
+An offline-first, LAN-ready Clinic Management and Pre-Employment Medical Examination (PEME) workflow platform built with Python, Flask, and SQLite.
 
 ---
 
-## Features
+## Key Features
 
-- **Role-Based Access Control (RBAC)**: Dedicated workstations for Reception, Cashier, Examination Stations (Lab, X-Ray, Optical, Vitals, ECG, Audio, Dental, Physician, Psych), Medical Records, General Manager, and Administrator.
-- **Workflow & Queue Management**: Patient intake, sequential station routing, and real-time live queue updates via Server-Sent Events (SSE).
-- **Automated Reference Ranges**: Evaluation of laboratory results against sex- and age-specific biological reference ranges.
-- **Official Printable Forms**: DOH-standard medical clearance slips, laboratory slips, and examination records.
-- **Patient Portal**: Public self-registration and online status tracking with generated routing slips.
+- **Role-Based Access Control (RBAC)**: Dedicated workstations and role-scoped landing pages for `Administrator`, `General Manager`, `Receptionist`, `Cashier`, all 9 Clinical/Diagnostic Stations (`Lab Tech`, `X-ray Staff`, `Optical Staff`, `Vital Signs Staff`, `ECG Staff`, `Audiometry Staff`, `Dental Staff`, `Physician`, `Psychology Staff`), and `Medical Records`.
+- **Sequential Workflow & Real-Time Queues**: Patient intake verification, cashier/company payment gating, female pregnancy-test gate before X-ray, sequential station routing, physician re-test/correction loops, and live queue synchronization via Server-Sent Events (SSE) with automatic polling fallback.
+- **Deterministic Lab Threshold Engine**: Evaluates Form 007 numeric assays against sex-specific biological `reference_ranges` (with deterministic fallback bounds for urinalysis pH/specific gravity, coagulation/protime, and BAC) plus qualitative abnormal checks (`serology_*`, `hep_hbeag_result`, `hep_ahbc_result`, `drug_*`, `pregnancy_result`, `urine_*`, `alcohol_remarks`, `stool_result`), while recognizing `hep_ahbs_result == 'REACTIVE'` as protective immunity.
+- **Field-Level Encryption & Security Hardening**:
+  - Sensitive laboratory fields (`serology_hiv`, `serology_hbsag`, `serology_vdrl`, `hep_ahbs_result`, `hep_hbeag_result`, `hep_ahbc_result`, `drug_thc`, `drug_met`, `pregnancy_result`) are encrypted at rest in SQLite using Fernet (`enc::` prefix via `services/crypto.py`).
+  - Global CSRF protection (`Flask-WTF`), `POST`-only logout (`/auth/logout`), in-memory rate limiting on `/auth/login` and `/portal/track` (5 failed attempts / 5 minutes), `TRUST_PROXY`-gated audit IP extraction, and restricted access to confidential HIV/Serology/Hepatitis printouts.
+- **100% Offline LAN & Official Print Suite**: Self-hosted Inter `.woff2` fonts, inline SVG icons, and local JS/CSS with zero external CDNs across all UI pages and 18 A4/140mm printable DOH/IHSC forms, including dynamic audiometry SVG plotting and authenticated physician account sign-off.
+- **Patient Self-Service Portal**: Public registration (`/portal/register`), dual-mode identity-verified status tracking (`/portal/track`) with QR clinic pass, and privacy-safe status API (`/portal/api/status/<patient_number>`) that never exposes raw clinical `result_data`.
 
 ---
 
@@ -37,16 +40,35 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 3. Initialize Database
+### 3. Environment Configuration (Optional for Dev, Required in Production)
+Copy `.env.example` to `.env` and configure:
+- `FLASK_ENV` (`development` or `production`)
+- `SECRET_KEY` (required in production)
+- `DATA_ENCRYPTION_KEY` (Fernet key for `services/crypto.py`, required in production)
+- `TRUST_PROXY` (`0` by default; set to `1` only behind a trusted reverse proxy)
+
+### 4. Initialize Database
 ```bash
 python manage_db.py init
 ```
 
-### 4. Run Application
+### 5. Run Application
 ```bash
 python app.py
 ```
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your web browser.
+
+For production (Linux / Gunicorn with SSE support):
+```bash
+gunicorn wsgi:app --workers 1 --threads 16 --worker-class gthread --timeout 0 --bind 0.0.0.0:5000
+```
+
+### 6. Run Automated Tests
+```bash
+# Windows:
+.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+Covers the Patient Self-Service Portal (`tests/test_portal.py`) and end-to-end clinical workflow, lab threshold flagging, Fernet encryption, RBAC/security controls, and offline LAN compliance (`tests/test_clinic_workflow.py`).
 
 ---
 
@@ -69,23 +91,23 @@ Patient encounters follow a structured station sequence:
 
 ---
 
-## Default User Accounts
+## Default Staff Accounts
 
-All default staff accounts are initialized with password: `<username>123` (e.g. `admin` / `admin123`).
+All 14 seeded staff accounts are initialized with `must_change_password = 1` and should be updated after first login:
 
-| Username | Role | Workstation / Permissions |
-| :--- | :--- | :--- |
-| `admin` | Administrator | Full clinic management & system configuration |
-| `generalmanager` | General Manager | Management reporting and audit oversight |
-| `receptionist` | Receptionist | Patient intake & queue verification |
-| `cashier` | Cashier | Billing, payments & official receipts |
-| `labtech` | Lab Tech | Laboratory specimen tests & results |
-| `xray` | X-ray Staff | Radiology examinations |
-| `optical` | Optical Staff | Visual acuity & Ishihara color vision test |
-| `vitals` | Vital Signs Staff | Anthropometrics & vital signs recording |
-| `ecg` | ECG Staff | Electrocardiogram examination recording |
-| `audiometry` | Audiometry Staff | Hearing acuity & audiogram recording |
-| `dental` | Dental Staff | Dental and oral examination recording |
-| `physician` | Physician | Physical examination & clinical evaluation |
-| `psychology` | Psychology Staff | Psychological assessment recording |
-| `records` | Medical Records | Certificate release & completion ledger |
+| Username | Password | Role | Landing Route / Permissions |
+| :--- | :--- | :--- | :--- |
+| `admin` | `admin123` | Administrator | `/` — Full clinic management, users, agencies, packages, reference ranges & audit logs |
+| `generalmanager` | `generalmanager123` | General Manager | `/reports/` — Executive KPI analytics, reports & clinic-wide oversight |
+| `receptionist` | `receptionist123` | Receptionist | `/billing/intake` — Patient intake verification & verified patient routing slips |
+| `cashier` | `cashier123` | Cashier | `/billing/dashboard` — Billing, payments, official receipts & intake verification |
+| `labtech` | `labtech123` | Lab Tech | `/station/lab` — Laboratory specimen receipt, Form 007 results & lab printouts |
+| `xray` | `xray123` | X-ray Staff | `/station/queue/XRAY` — Chest X-ray examination & Form 020 |
+| `optical` | `optical123` | Optical Staff | `/station/queue/OPTICAL` — Visual acuity & Ishihara color vision test |
+| `vitals` | `vitals123` | Vital Signs Staff | `/station/queue/VITALS` — Anthropometrics & vital signs recording |
+| `ecg` | `ecg123` | ECG Staff | `/station/queue/ECG` — Electrocardiogram examination recording |
+| `audiometry` | `audiometry123` | Audiometry Staff | `/station/queue/AUDIO` — Hearing acuity & Form 022 audiogram |
+| `dental` | `dental123` | Dental Staff | `/station/queue/DENTAL` — Dental and oral examination recording |
+| `physician` | `physician123` | Physician | `/physician/queue` — Physical exam, clinical anomaly review & authenticated sign-off |
+| `psychology` | `psychology123` | Psychology Staff | `/station/queue/PSYCH` — Psychological assessment recording |
+| `records` | `records123` | Medical Records | `/records/queue` — Final certificate printing & release dispatch |
