@@ -25,7 +25,7 @@ def queue():
         JOIN agencies a ON p.agency_id = a.id
         JOIN medical_packages mp ON e.package_id = mp.id
         LEFT JOIN physician_reviews pr ON pr.encounter_id = e.id
-        WHERE e.workflow_status IN ('Awaiting Result Review', 'For Medical Review', 'Ready for Release', 'Completed', 'Released')
+        WHERE e.workflow_status IN ('Awaiting Result Review', 'For Medical Review', 'Medical Hold', 'Ready for Release', 'Completed', 'Released')
     """
 
     if search_q:

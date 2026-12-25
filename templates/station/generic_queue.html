@@ -176,8 +176,8 @@
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     new LiveQueueManager({
-      stationCode: '{{ station.station_code or station.code }}',
-      searchQuery: '{{ search_q or "" }}',
+      stationCode: {{ (station.station_code or station.code) | tojson }},
+      searchQuery: {{ (search_q or "") | tojson }},
       tableBodyId: 'queueTableBody',
       tableWrapperId: 'queueTableWrapper',
       emptyStateId: 'queueEmptyState',

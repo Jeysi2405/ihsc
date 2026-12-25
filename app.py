@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template, session, request, redirect, url_for
+from flask import Flask, render_template, session, request, redirect, url_for, flash
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from config import Config
 from database.db import close_db, init_db, get_db
@@ -46,21 +46,42 @@ def create_app():
 
     @app.before_request
     def check_password_change_requirement():
+        endpoint = request.endpoint or ''
+        path = request.path
+        if endpoint == 'static' or path.startswith('/static'):
+            return None
+
         if 'user_id' in session:
-            must_change = session.get('must_change_password')
-            if must_change is None:
-                db = get_db()
-                row = db.execute("SELECT must_change_password FROM users WHERE id = ?", (session['user_id'],)).fetchone()
-                must_change = int(row['must_change_password'] or 0) if row else 0
-                session['must_change_password'] = must_change
+            db = get_db()
+            row = db.execute(
+                """SELECT u.is_active, u.must_change_password, r.role_name
+                   FROM users u
+                   JOIN roles r ON u.role_id = r.id
+                   WHERE u.id = ?""",
+                (session['user_id'],)
+            ).fetchone()
+
+            if row is None or not row['is_active']:
+                session.clear()
+                if (request.is_json or
+                        request.headers.get('X-Requested-With') == 'XMLHttpRequest' or
+                        request.accept_mimetypes.best == 'application/json' or
+                        path.startswith('/stream/')):
+                    return {
+                        "error": "Account deactivated or unavailable",
+                        "redirect": url_for('auth.login'),
+                        "status": 401
+                    }, 401
+                flash('Your account has been deactivated. Contact System Administrator.', 'danger')
+                return redirect(url_for('auth.login'))
+
+            must_change = int(row['must_change_password'] or 0)
+            session['must_change_password'] = must_change
+            session['role_name'] = row['role_name']
 
             if must_change:
-                endpoint = request.endpoint or ''
-                path = request.path
-                if not (endpoint == 'static' or 
-                        path.startswith('/static') or 
-                        path == '/auth/change-password' or 
-                        path == '/auth/logout' or 
+                if not (path == '/auth/change-password' or
+                        path == '/auth/logout' or
                         endpoint in ['auth.change_password', 'auth.logout']):
                     if (request.is_json or
                             request.headers.get('X-Requested-With') == 'XMLHttpRequest' or

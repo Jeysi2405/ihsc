@@ -502,6 +502,681 @@ class ClinicWorkflowTestCase(unittest.TestCase):
             self.assertIsNone(external_link_re.search(content), f"External <link> CDN found in {fpath}")
             self.assertIsNone(external_import_re.search(content), f"External @import CDN found in {fpath}")
 
+    # ------------------------------------------------------------------
+    # 6. Regression Tests: Live Stream, Lab Gate, Pregnancy Gate, GM Access,
+    #    Portal Name-Lookup Rate Limit & Live Account Revocation
+    # ------------------------------------------------------------------
+
+    def test_live_queue_poll_reflects_payment_and_station_unlocks(self):
+        from routes.stream import get_station_queue_marker
+
+        _, _, enc_id = self._register_patient_via_portal()
+        cashier = self._login_staff('cashier', 'cashier123')
+        intake_page = cashier.get('/billing/intake')
+        cashier.post(
+            f'/billing/verify/{enc_id}',
+            data={'csrf_token': _extract_csrf(intake_page.data)},
+            follow_redirects=False,
+        )
+
+        lab = self._login_staff('labtech', 'labtech123')
+        unpaid_poll = lab.get('/stream/queue/LAB/poll')
+        self.assertEqual(unpaid_poll.status_code, 200)
+        unpaid_rows = {r['encounter_id']: r for r in unpaid_poll.get_json()['encounters']}
+        self.assertIn(enc_id, unpaid_rows)
+        self.assertTrue(unpaid_rows[enc_id]['is_locked'])
+        self.assertIn('Payment Pending', unpaid_rows[enc_id]['lock_reason'])
+
+        with self.app.app_context():
+            from database.db import get_db
+            marker_before_pay = get_station_queue_marker(get_db(), 'LAB')
+
+        # Settle payment at Cashier
+        inv_page = cashier.get(f'/billing/invoice/{enc_id}')
+        cashier.post(
+            f'/billing/invoice/{enc_id}',
+            data={
+                'csrf_token': _extract_csrf(inv_page.data),
+                'payer_type': 'Patient',
+                'payment_method': 'Cash',
+                'discount': '0',
+                'remarks': 'Paid',
+            },
+            follow_redirects=False,
+        )
+
+        with self.app.app_context():
+            from database.db import get_db
+            marker_after_pay = get_station_queue_marker(get_db(), 'LAB')
+        self.assertNotEqual(marker_before_pay, marker_after_pay)
+
+        paid_poll = lab.get('/stream/queue/LAB/poll')
+        self.assertEqual(paid_poll.status_code, 200)
+        paid_rows = {r['encounter_id']: r for r in paid_poll.get_json()['encounters']}
+        self.assertTrue(paid_rows[enc_id]['is_unlocked'])
+        self.assertFalse(paid_rows[enc_id]['is_locked'])
+
+        # Receive specimen -> XRAY live poll unlocks for Male patient
+        lab_q = lab.get('/station/lab')
+        lab.post(
+            f'/station/lab/receive_specimen/{enc_id}',
+            data={'csrf_token': _extract_csrf(lab_q.data)},
+            follow_redirects=False,
+        )
+        xray = self._login_staff('xray', 'xray123')
+        xray_poll = xray.get('/stream/queue/XRAY/poll')
+        self.assertEqual(xray_poll.status_code, 200)
+        xray_rows = {r['encounter_id']: r for r in xray_poll.get_json()['encounters']}
+        self.assertTrue(xray_rows[enc_id]['is_unlocked'])
+        self.assertFalse(xray_rows[enc_id]['is_locked'])
+
+    def test_lab_routes_enforce_unlock_gate_and_block_general_manager(self):
+        _, _, enc_id = self._register_patient_via_portal()
+        lab = self._login_staff('labtech', 'labtech123')
+        lab_q = lab.get('/station/lab')
+        csrf = _extract_csrf(lab_q.data)
+
+        # Unpaid + Not Started encounter cannot receive specimen or open/submit lab_entry
+        recv_blocked = lab.post(
+            f'/station/lab/receive_specimen/{enc_id}',
+            data={'csrf_token': csrf},
+            follow_redirects=False,
+        )
+        self.assertEqual(recv_blocked.status_code, 302)
+        self.assertIsNone(
+            self._query_one("SELECT id FROM clearance_logs WHERE encounter_id = ?", (enc_id,))
+        )
+
+        entry_get_blocked = lab.get(f'/station/lab/entry/{enc_id}', follow_redirects=False)
+        self.assertEqual(entry_get_blocked.status_code, 302)
+        self.assertTrue(entry_get_blocked.headers['Location'].endswith('/station/lab'))
+
+        entry_post_blocked = lab.post(
+            f'/station/lab/entry/{enc_id}',
+            data={'csrf_token': csrf, 'Hemoglobin': '150'},
+            follow_redirects=False,
+        )
+        self.assertEqual(entry_post_blocked.status_code, 302)
+        self.assertIsNone(
+            self._query_one("SELECT id FROM station_results WHERE encounter_id = ? AND station_code = 'LAB'", (enc_id,))
+        )
+
+        # Complete intake + payment and save sensitive lab results
+        self._intake_and_pay(enc_id)
+        entry_get_ok = lab.get(f'/station/lab/entry/{enc_id}')
+        self.assertEqual(entry_get_ok.status_code, 200)
+        lab.post(
+            f'/station/lab/entry/{enc_id}',
+            data={
+                'csrf_token': _extract_csrf(entry_get_ok.data),
+                'Hemoglobin': '152',
+                'serology_hiv': 'REACTIVE',
+            },
+            follow_redirects=False,
+        )
+
+        # General Manager must be blocked from lab_entry GET & POST
+        gm = self._login_staff('generalmanager', 'generalmanager123')
+        gm_get = gm.get(f'/station/lab/entry/{enc_id}', follow_redirects=False)
+        self.assertEqual(gm_get.status_code, 302)
+        self.assertNotIn('REACTIVE', gm_get.data.decode('utf-8'))
+
+        # Finalized encounter cannot be downgraded via lab_entry POST
+        self._execute("UPDATE peme_encounters SET workflow_status = 'Released' WHERE id = ?", (enc_id,))
+        reopen = lab.get(f'/station/lab/entry/{enc_id}')
+        self.assertEqual(reopen.status_code, 200)
+        lab.post(
+            f'/station/lab/entry/{enc_id}',
+            data={'csrf_token': _extract_csrf(reopen.data), 'Hemoglobin': '160'},
+            follow_redirects=False,
+        )
+        enc_after = self._query_one("SELECT workflow_status FROM peme_encounters WHERE id = ?", (enc_id,))
+        self.assertEqual(enc_after['workflow_status'], 'Released')
+
+    def test_positive_pregnancy_test_blocks_female_xray(self):
+        portal_client, pnum, enc_id = self._register_patient_via_portal(
+            first_name='Clara',
+            last_name='Reyes',
+            gender='Female',
+            passport_number='P9011223F',
+        )
+        self._intake_and_pay(enc_id)
+
+        lab = self._login_staff('labtech', 'labtech123')
+        lab_q = lab.get('/station/lab')
+        lab.post(f'/station/lab/receive_specimen/{enc_id}', data={'csrf_token': _extract_csrf(lab_q.data)})
+
+        # Record POSITIVE pregnancy test
+        lab_form = lab.get(f'/station/lab/entry/{enc_id}')
+        lab.post(
+            f'/station/lab/entry/{enc_id}',
+            data={
+                'csrf_token': _extract_csrf(lab_form.data),
+                'Hemoglobin': '130',
+                'pregnancy_result': 'POSITIVE',
+            },
+            follow_redirects=False,
+        )
+
+        # XRAY must stay locked via direct route, live poll, and patient portal
+        xray = self._login_staff('xray', 'xray123')
+        xray_get = xray.get(f'/station/xray/{enc_id}', follow_redirects=False)
+        self.assertEqual(xray_get.status_code, 302)
+        self.assertIn('/station/queue/XRAY', xray_get.headers['Location'])
+
+        xray_poll = xray.get('/stream/queue/XRAY/poll').get_json()
+        xray_row = {r['encounter_id']: r for r in xray_poll['encounters']}[enc_id]
+        self.assertTrue(xray_row['is_locked'])
+        self.assertIn('contraindicated', xray_row['lock_reason'])
+
+        portal_status = portal_client.get(f'/portal/api/status/{pnum}').get_json()
+        steps = {s['station_code']: s for s in portal_status['roadmap']['steps']}
+        self.assertEqual(steps['XRAY']['status'], 'locked')
+        self.assertIn('contraindicated', steps['XRAY']['lock_reason'])
+
+        # Correct to NEGATIVE -> XRAY unlocks
+        lab_form2 = lab.get(f'/station/lab/entry/{enc_id}')
+        lab.post(
+            f'/station/lab/entry/{enc_id}',
+            data={
+                'csrf_token': _extract_csrf(lab_form2.data),
+                'Hemoglobin': '130',
+                'pregnancy_result': 'NEGATIVE',
+            },
+            follow_redirects=False,
+        )
+        self.assertEqual(xray.get(f'/station/xray/{enc_id}').status_code, 200)
+
+    def test_portal_name_lookup_rate_limits_varying_dob_guesses(self):
+        self._register_patient_via_portal(
+            first_name='Elena',
+            last_name='Navarro',
+            gender='Female',
+            dob='1994-03-22',
+            passport_number='P5511998D',
+        )
+
+        anon = self.app.test_client()
+        gate = anon.get('/portal/track')
+        csrf = _extract_csrf(gate.data)
+        for day in range(1, 6):
+            resp = anon.post(
+                '/portal/track',
+                data={
+                    'csrf_token': csrf,
+                    'lookup_mode': 'name',
+                    'first_name': 'Elena',
+                    'last_name': 'Navarro',
+                    'dob': f'1994-03-{day:02d}',
+                    'passport': '',
+                },
+            )
+            self.assertEqual(resp.status_code, 200)
+            csrf = _extract_csrf(resp.data)
+
+        # 6th attempt with yet another DOB must return 429
+        locked = anon.post(
+            '/portal/track',
+            data={
+                'csrf_token': csrf,
+                'lookup_mode': 'name',
+                'first_name': 'Elena',
+                'last_name': 'Navarro',
+                'dob': '1994-03-22',
+                'passport': '',
+            },
+        )
+        self.assertEqual(locked.status_code, 429)
+
+    def test_live_session_enforcement_on_deactivation_and_password_reset(self):
+        lab = self._login_staff('labtech', 'labtech123')
+        self.assertEqual(lab.get('/station/lab').status_code, 200)
+
+        # Admin forces password reset -> active session immediately redirected to change-password
+        self._execute("UPDATE users SET must_change_password = 1 WHERE username = 'labtech'")
+        forced_resp = lab.get('/station/lab', follow_redirects=False)
+        self.assertEqual(forced_resp.status_code, 302)
+        self.assertTrue(forced_resp.headers['Location'].endswith('/auth/change-password'))
+
+        # Admin deactivates user -> active session immediately cleared and redirected to login (401 on stream)
+        self._execute("UPDATE users SET is_active = 0 WHERE username = 'labtech'")
+        stream_deactivated = lab.get('/stream/queue/LAB/poll')
+        self.assertEqual(stream_deactivated.status_code, 401)
+
+        lab2 = self._login_staff('xray', 'xray123')
+        self._execute("UPDATE users SET is_active = 0 WHERE username = 'xray'")
+        page_deactivated = lab2.get('/station/queue/XRAY', follow_redirects=False)
+        self.assertEqual(page_deactivated.status_code, 302)
+        self.assertTrue(page_deactivated.headers['Location'].endswith('/auth/login'))
+
+    # ------------------------------------------------------------------
+    # 7. Workflow & Data Fixes (Items 7-12)
+    # ------------------------------------------------------------------
+
+    def test_receptionist_can_print_verified_slips_and_receipt(self):
+        _, _, enc_id = self._register_patient_via_portal()
+        self._intake_and_pay(enc_id)
+
+        receptionist = self._login_staff('receptionist', 'receptionist123')
+        for url in (
+            f'/billing/print/clearance/{enc_id}',
+            f'/billing/print/lab_request/{enc_id}',
+            f'/billing/print/psych_entry/{enc_id}',
+            f'/billing/receipt/{enc_id}',
+        ):
+            resp = receptionist.get(url, follow_redirects=False)
+            self.assertEqual(resp.status_code, 200, f"Receptionist blocked from {url}")
+
+    def test_physician_medical_hold_queue_retest_loop_and_release_guard(self):
+        _, pnum, enc_id = self._register_patient_via_portal()
+        self._intake_and_pay(enc_id)
+
+        # Complete all prerequisite stations
+        lab = self._login_staff('labtech', 'labtech123')
+        lab_q = lab.get('/station/lab')
+        lab.post(f'/station/lab/receive_specimen/{enc_id}', data={'csrf_token': _extract_csrf(lab_q.data)})
+        lab_form = lab.get(f'/station/lab/entry/{enc_id}')
+        lab.post(
+            f'/station/lab/entry/{enc_id}',
+            data={'csrf_token': _extract_csrf(lab_form.data), 'Hemoglobin': '155'},
+        )
+        for uname, pwd, url in (
+            ('xray', 'xray123', f'/station/xray/{enc_id}'),
+            ('optical', 'optical123', f'/station/optical/{enc_id}'),
+            ('vitals', 'vitals123', f'/station/vitals/{enc_id}'),
+            ('ecg', 'ecg123', f'/station/ecg/{enc_id}'),
+            ('audiometry', 'audiometry123', f'/station/audio/{enc_id}'),
+            ('dental', 'dental123', f'/station/dental/{enc_id}'),
+        ):
+            c = self._login_staff(uname, pwd)
+            page = c.get(url)
+            c.post(url, data={'csrf_token': _extract_csrf(page.data), 'overall_status': 'Within Range'})
+
+        # Unreviewed certificate must never claim FIT FOR EMPLOYMENT
+        records = self._login_staff('records', 'records123')
+        unreviewed_cert = records.get(f'/records/print_certificate/{enc_id}')
+        self.assertEqual(unreviewed_cert.status_code, 200)
+        unreviewed_html = unreviewed_cert.data.decode('utf-8')
+        self.assertIn('PENDING PHYSICIAN EVALUATION', unreviewed_html)
+        self.assertNotIn('FIT FOR EMPLOYMENT', unreviewed_html)
+
+        # Physician orders re-test for VITALS -> status becomes In Progress
+        physician = self._login_staff('physician', 'physician123')
+        rev_page = physician.get(f'/physician/review/{enc_id}')
+        physician.post(
+            f'/physician/return/{enc_id}',
+            data={
+                'csrf_token': _extract_csrf(rev_page.data),
+                'station_code': 'VITALS',
+                'doctor_remarks': 'Repeat blood pressure reading.',
+            },
+        )
+        enc_returned = self._query_one("SELECT workflow_status FROM peme_encounters WHERE id = ?", (enc_id,))
+        self.assertEqual(enc_returned['workflow_status'], 'In Progress')
+
+        # VITALS re-submits -> encounter returns automatically to Awaiting Result Review & physician queue
+        vitals = self._login_staff('vitals', 'vitals123')
+        vitals_page = vitals.get(f'/station/vitals/{enc_id}')
+        vitals.post(
+            f'/station/vitals/{enc_id}',
+            data={'csrf_token': _extract_csrf(vitals_page.data), 'bp_systolic': '118', 'bp_diastolic': '78', 'overall_status': 'Within Range'},
+        )
+        enc_back = self._query_one("SELECT workflow_status FROM peme_encounters WHERE id = ?", (enc_id,))
+        self.assertEqual(enc_back['workflow_status'], 'Awaiting Result Review')
+        self.assertIn(pnum, physician.get('/physician/queue').data.decode('utf-8'))
+
+        # Physician marks Unfit -> Medical Hold must stay visible in /physician/queue
+        rev_page2 = physician.get(f'/physician/review/{enc_id}')
+        physician.post(
+            f'/physician/review/{enc_id}',
+            data={
+                'csrf_token': _extract_csrf(rev_page2.data),
+                'fit_status': 'Unfit',
+                'medical_remarks': 'Cardiovascular contraindication.',
+                'signature_data': 'AUTHENTICATED_SIGN_OFF:Attending Physician',
+            },
+        )
+        enc_hold = self._query_one("SELECT workflow_status FROM peme_encounters WHERE id = ?", (enc_id,))
+        self.assertEqual(enc_hold['workflow_status'], 'Medical Hold')
+        self.assertIn(pnum, physician.get('/physician/queue').data.decode('utf-8'))
+
+        # Medical Records must be blocked from releasing an Unfit / Medical Hold encounter
+        rec_q = records.get('/records/queue')
+        records.post(
+            f'/records/release/{enc_id}',
+            data={
+                'csrf_token': _extract_csrf(rec_q.data),
+                'dispatch_channel': 'Personal Release',
+                'received_by': 'Rafael Santos',
+            },
+        )
+        self.assertEqual(
+            self._query_one("SELECT workflow_status FROM peme_encounters WHERE id = ?", (enc_id,))['workflow_status'],
+            'Medical Hold',
+        )
+        self.assertIsNone(self._query_one("SELECT id FROM release_records WHERE encounter_id = ?", (enc_id,)))
+
+    def test_admin_user_delete_with_billing_and_new_package_stations(self):
+        _, _, enc_id = self._register_patient_via_portal()
+        admin = self._login_staff('admin', 'admin123')
+
+        # Create a dedicated cashier user with ONLY a billing_payments row (no audit/clinical rows)
+        cashier_role = self._query_one("SELECT id FROM roles WHERE role_name = 'Cashier'")
+        from werkzeug.security import generate_password_hash
+        self._execute(
+            """INSERT INTO users (username, password_hash, full_name, role_id, is_active, must_change_password)
+               VALUES ('tempcashier', ?, 'Temp Cashier', ?, 1, 0)""",
+            (generate_password_hash('ValidPass123!'), cashier_role['id']),
+        )
+        temp_uid = self._query_one("SELECT id FROM users WHERE username = 'tempcashier'")['id']
+        self._execute(
+            """INSERT INTO billing_payments
+               (encounter_id, invoice_number, amount, discount, amount_paid, payment_method, official_receipt_number, cashier_id, processed_by, payment_status)
+               VALUES (?, 'INV-TEST-0001', 3500.0, 0.0, 3500.0, 'Cash', 'OR-TEST-00001', ?, ?, 'Paid')""",
+            (enc_id, temp_uid, temp_uid),
+        )
+
+        admin_page = admin.get('/admin/')
+        del_resp = admin.post(
+            f'/admin/users/{temp_uid}/delete',
+            data={'csrf_token': _extract_csrf(admin_page.data)},
+            follow_redirects=False,
+        )
+        self.assertEqual(del_resp.status_code, 302)
+        user_row = self._query_one("SELECT is_active FROM users WHERE id = ?", (temp_uid,))
+        self.assertIsNotNone(user_row)
+        self.assertEqual(user_row['is_active'], 0)
+
+        # Creating a new package must automatically seed package_stations
+        pkg_resp = admin.post(
+            '/admin/packages',
+            data={
+                'csrf_token': _extract_csrf(admin_page.data),
+                'package_name': 'Executive Offshore Package',
+                'description': 'Full maritime battery',
+                'price': '5000',
+            },
+            follow_redirects=False,
+        )
+        self.assertEqual(pkg_resp.status_code, 302)
+        new_pkg = self._query_one("SELECT id FROM medical_packages WHERE package_name = 'Executive Offshore Package'")
+        self.assertIsNotNone(new_pkg)
+        mapped_cnt = self._query_one(
+            "SELECT COUNT(*) as cnt FROM package_stations WHERE package_id = ?",
+            (new_pkg['id'],),
+        )['cnt']
+        expected_cnt = self._query_one("SELECT COUNT(*) as cnt FROM stations WHERE station_code != 'RECEPTION'")['cnt']
+        self.assertEqual(mapped_cnt, expected_cnt)
+
+    def test_reports_paid_revenue_dashboard_today_scope_and_queue_js_escaping(self):
+        from services.dashboard import get_dashboard_metrics
+
+        # Register 2 encounters: 1 unpaid, 1 paid with a 500 discount
+        _, _, enc_unpaid = self._register_patient_via_portal(
+            first_name='Ana', last_name='Cruz', passport_number='P1010101A'
+        )
+        _, _, enc_paid = self._register_patient_via_portal(
+            first_name='Ben', last_name='Diaz', passport_number='P2020202B'
+        )
+
+        cashier = self._login_staff('cashier', 'cashier123')
+        inv_page = cashier.get(f'/billing/invoice/{enc_paid}')
+        cashier.post(
+            f'/billing/invoice/{enc_paid}',
+            data={
+                'csrf_token': _extract_csrf(inv_page.data),
+                'payer_type': 'Patient',
+                'payment_method': 'Cash',
+                'discount': '500',
+                'remarks': 'Agency discount',
+            },
+        )
+        paid_row = self._query_one("SELECT amount_paid FROM billing_payments WHERE encounter_id = ?", (enc_paid,))
+        expected_paid = float(paid_row['amount_paid'])
+        self.assertEqual(expected_paid, 3000.0)
+
+        gm = self._login_staff('generalmanager', 'generalmanager123')
+        rep_html = gm.get('/reports/').data.decode('utf-8')
+        self.assertIn('3000.00', rep_html)
+        self.assertNotIn('7000.00', rep_html)
+
+        # Move both encounters + patients to 10 days ago and mark one Released 10 days ago
+        self._execute(
+            "UPDATE peme_encounters SET registered_at = datetime('now', '-10 days'), completed_at = datetime('now', '-10 days') WHERE id IN (?, ?)",
+            (enc_unpaid, enc_paid),
+        )
+        self._execute(
+            "UPDATE peme_encounters SET workflow_status = 'Released' WHERE id = ?",
+            (enc_paid,),
+        )
+        self._execute("UPDATE patients SET created_at = datetime('now', '-10 days')")
+
+        with self.app.app_context():
+            from database.db import get_db
+            stats, kpi = get_dashboard_metrics(get_db())
+            self.assertEqual(stats['total_patients'], 0)
+            self.assertEqual(len(kpi['patient_today']), 0)
+            self.assertEqual(stats['released'], 0)
+            self.assertEqual(len(kpi['released_today']), 0)
+
+        # Queue templates escape quotes/backslashes via tojson
+        lab = self._login_staff('labtech', 'labtech123')
+        q_resp = lab.get("/station/lab?q=test'\\")
+        self.assertEqual(q_resp.status_code, 200)
+        q_html = q_resp.data.decode('utf-8')
+        m = re.search(r'searchQuery:\s*(".*?"),', q_html)
+        self.assertIsNotNone(m)
+        self.assertEqual(json.loads(m.group(1)), "test'\\")
+
+    # ------------------------------------------------------------------
+    # 8. Cleanup Coverage: Stream Auth/SSE, Admin CRUD, Reports Filters,
+    #    Audit Transaction Safety & LAB Re-Test Loop
+    # ------------------------------------------------------------------
+
+    def test_stream_auth_and_initial_sse_event(self):
+        # Unauthenticated poll & stream return 401
+        anon = self.app.test_client()
+        self.assertEqual(anon.get('/stream/queue/LAB/poll').status_code, 401)
+        self.assertEqual(anon.get('/stream/queue/LAB').status_code, 401)
+
+        # Wrong station role gets 403
+        xray = self._login_staff('xray', 'xray123')
+        self.assertEqual(xray.get('/stream/queue/LAB/poll').status_code, 403)
+        self.assertEqual(xray.get('/stream/queue/LAB').status_code, 403)
+
+        # Authorized role receives initial SSE queue_update event
+        _, _, enc_id = self._register_patient_via_portal()
+        self._intake_and_pay(enc_id)
+        lab = self._login_staff('labtech', 'labtech123')
+        sse_resp = lab.get('/stream/queue/LAB', buffered=False)
+        self.assertEqual(sse_resp.status_code, 200)
+        self.assertIn('text/event-stream', sse_resp.mimetype)
+        first_chunk = next(sse_resp.response).decode('utf-8')
+        sse_resp.close()
+        self.assertIn('event: queue_update', first_chunk)
+        payload = json.loads(first_chunk.split('data: ', 1)[1].strip())
+        self.assertEqual(payload['station_code'], 'LAB')
+        self.assertTrue(any(r['encounter_id'] == enc_id and r['is_unlocked'] for r in payload['encounters']))
+
+    def test_admin_crud_reference_ranges_and_reports_print(self):
+        admin = self._login_staff('admin', 'admin123')
+        admin_page = admin.get('/admin/')
+        self.assertEqual(admin_page.status_code, 200)
+        csrf = _extract_csrf(admin_page.data)
+
+        # Create user -> reset password -> toggle inactive
+        lab_role = self._query_one("SELECT id FROM roles WHERE role_name = 'Lab Tech'")
+        create_u = admin.post(
+            '/admin/users',
+            data={
+                'csrf_token': csrf,
+                'username': 'newlabstaff',
+                'password': 'StrongPassword99!',
+                'full_name': 'New Lab Staff',
+                'role_id': str(lab_role['id']),
+            },
+            follow_redirects=False,
+        )
+        self.assertEqual(create_u.status_code, 302)
+        new_u = self._query_one("SELECT id, is_active, must_change_password FROM users WHERE username = 'newlabstaff'")
+        self.assertIsNotNone(new_u)
+        self.assertEqual(new_u['must_change_password'], 1)
+
+        self._execute("UPDATE users SET must_change_password = 0 WHERE id = ?", (new_u['id'],))
+        admin.post(
+            f"/admin/users/{new_u['id']}/reset-password",
+            data={'csrf_token': csrf, 'new_password': 'AnotherPassword99!'},
+        )
+        self.assertEqual(
+            self._query_one("SELECT must_change_password FROM users WHERE id = ?", (new_u['id'],))['must_change_password'],
+            1,
+        )
+        admin.post(f"/admin/users/{new_u['id']}/toggle", data={'csrf_token': csrf})
+        self.assertEqual(
+            self._query_one("SELECT is_active FROM users WHERE id = ?", (new_u['id'],))['is_active'],
+            0,
+        )
+
+        # Agency create + soft-delete when linked to a patient
+        admin.post(
+            '/admin/agencies',
+            data={
+                'csrf_token': csrf,
+                'agency_name': 'NORTHERN SHIPPING INC.',
+                'contact_person': 'Capt. Cruz',
+                'email': 'hr@northern.example',
+                'phone': '+63 2 8111 2222',
+            },
+        )
+        agency = self._query_one("SELECT id FROM agencies WHERE agency_name = 'NORTHERN SHIPPING INC.'")
+        self.assertIsNotNone(agency)
+        self._register_patient_via_portal(agency_id=str(agency['id']), passport_number='P8888777N')
+        admin.post(f"/admin/agencies/{agency['id']}/delete", data={'csrf_token': csrf})
+        self.assertEqual(
+            self._query_one("SELECT is_active FROM agencies WHERE id = ?", (agency['id'],))['is_active'],
+            0,
+        )
+
+        # Reference ranges: Lab Tech can add LAB range, cannot delete VITALS range
+        vitals_range_id = self._query_one("SELECT id FROM reference_ranges WHERE station_code = 'VITALS'")
+        if not vitals_range_id:
+            self._execute(
+                "INSERT INTO reference_ranges (station_code, parameter_name, gender, min_value, max_value, unit) VALUES ('VITALS', 'bmi', 'All', 18.5, 29.9, 'kg/m2')"
+            )
+            vitals_range_id = self._query_one("SELECT id FROM reference_ranges WHERE station_code = 'VITALS'")
+
+        lab = self._login_staff('labtech', 'labtech123')
+        rr_page = lab.get('/admin/reference-ranges')
+        self.assertEqual(rr_page.status_code, 200)
+        rr_csrf = _extract_csrf(rr_page.data)
+        lab.post(
+            '/admin/reference-ranges',
+            data={
+                'csrf_token': rr_csrf,
+                'station_code': 'VITALS',  # Ignored for Lab Tech; forced to LAB
+                'parameter_name': 'Test Assay',
+                'gender': 'All',
+                'min_value': '1.0',
+                'max_value': '5.0',
+                'unit': 'U/L',
+            },
+        )
+        added = self._query_one("SELECT id, station_code FROM reference_ranges WHERE parameter_name = 'Test Assay'")
+        self.assertIsNotNone(added)
+        self.assertEqual(added['station_code'], 'LAB')
+
+        # Cross-station delete blocked; own-station delete succeeds
+        lab.post(f"/admin/reference-ranges/{vitals_range_id['id']}/delete", data={'csrf_token': rr_csrf})
+        self.assertIsNotNone(self._query_one("SELECT id FROM reference_ranges WHERE id = ?", (vitals_range_id['id'],)))
+        lab.post(f"/admin/reference-ranges/{added['id']}/delete", data={'csrf_token': rr_csrf})
+        self.assertIsNone(self._query_one("SELECT id FROM reference_ranges WHERE id = ?", (added['id'],)))
+
+        # Reports date filters + executive print endpoint
+        gm = self._login_staff('generalmanager', 'generalmanager123')
+        for df in ('all', 'today', 'this_week', 'this_month', 'invalid_filter'):
+            self.assertEqual(gm.get(f'/reports/?date_filter={df}').status_code, 200)
+        exec_print = gm.get('/reports/print/executive?date_filter=today')
+        self.assertEqual(exec_print.status_code, 200)
+        self.assertIn('Total Paid Revenue', exec_print.data.decode('utf-8'))
+
+    def test_audit_log_does_not_prematurely_commit_rolled_back_transaction_and_lab_retest(self):
+        from database.db import get_db
+        from services.audit import log_action
+
+        # Audit log called inside an uncommitted transaction must roll back with that transaction
+        with self.app.test_request_context('/'):
+            db = get_db()
+            try:
+                with db:
+                    db.execute(
+                        "INSERT INTO agencies (agency_name) VALUES ('ROLLBACK TEST AGENCY')"
+                    )
+                    log_action('TEST_TX', 'AuditTest', 'Should roll back with outer tx')
+                    raise RuntimeError('Simulated failure')
+            except RuntimeError:
+                pass
+
+        self.assertIsNone(
+            self._query_one("SELECT id FROM agencies WHERE agency_name = 'ROLLBACK TEST AGENCY'")
+        )
+        self.assertIsNone(
+            self._query_one("SELECT id FROM audit_logs WHERE action_type = 'TEST_TX'")
+        )
+
+        # LAB re-test loop returns encounter to Awaiting Result Review & station slip routes work
+        _, _, enc_id = self._register_patient_via_portal()
+        self._intake_and_pay(enc_id)
+
+        lab = self._login_staff('labtech', 'labtech123')
+        lab_q = lab.get('/station/lab')
+        lab.post(f'/station/lab/receive_specimen/{enc_id}', data={'csrf_token': _extract_csrf(lab_q.data)})
+        lab_form = lab.get(f'/station/lab/entry/{enc_id}')
+        lab.post(
+            f'/station/lab/entry/{enc_id}',
+            data={'csrf_token': _extract_csrf(lab_form.data), 'Hemoglobin': '105'},
+        )
+        for uname, pwd, url in (
+            ('xray', 'xray123', f'/station/xray/{enc_id}'),
+            ('optical', 'optical123', f'/station/optical/{enc_id}'),
+            ('vitals', 'vitals123', f'/station/vitals/{enc_id}'),
+            ('ecg', 'ecg123', f'/station/ecg/{enc_id}'),
+            ('audiometry', 'audiometry123', f'/station/audio/{enc_id}'),
+            ('dental', 'dental123', f'/station/dental/{enc_id}'),
+        ):
+            c = self._login_staff(uname, pwd)
+            page = c.get(url)
+            c.post(url, data={'csrf_token': _extract_csrf(page.data), 'overall_status': 'Within Range'})
+
+        physician = self._login_staff('physician', 'physician123')
+        rev = physician.get(f'/physician/review/{enc_id}')
+        physician.post(
+            f'/physician/return/{enc_id}',
+            data={'csrf_token': _extract_csrf(rev.data), 'station_code': 'LAB', 'doctor_remarks': 'Repeat CBC'},
+        )
+        self.assertEqual(
+            self._query_one("SELECT workflow_status FROM peme_encounters WHERE id = ?", (enc_id,))['workflow_status'],
+            'In Progress',
+        )
+
+        lab_re = lab.get(f'/station/lab/entry/{enc_id}')
+        lab.post(
+            f'/station/lab/entry/{enc_id}',
+            data={'csrf_token': _extract_csrf(lab_re.data), 'Hemoglobin': '152'},
+        )
+        self.assertEqual(
+            self._query_one("SELECT workflow_status FROM peme_encounters WHERE id = ?", (enc_id,))['workflow_status'],
+            'Awaiting Result Review',
+        )
+
+        # Deduplicated /station/print/* slip routes work for authorized roles
+        receptionist = self._login_staff('receptionist', 'receptionist123')
+        for url in (
+            f'/station/print/clearance/{enc_id}',
+            f'/station/print/lab_request/{enc_id}',
+            f'/station/print/psych_entry/{enc_id}',
+        ):
+            self.assertEqual(receptionist.get(url).status_code, 200)
+
 
 if __name__ == '__main__':
     unittest.main()

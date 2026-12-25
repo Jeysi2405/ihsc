@@ -1,6 +1,4 @@
 import os
-import re
-import urllib.parse
 import sqlite3
 import datetime
 import logging
@@ -60,15 +58,8 @@ __all__ = [
 
 class DictLikeRow:
     """
-    Standardized, portable row wrapper ensuring identical access patterns
-    across SQLite (sqlite3.Row), PostgreSQL (RealDictRow / tuple), and MySQL (DictCursor).
-    Supports:
-      - Key access: row['col']
-      - Index access: row[0]
-      - Attribute access: row.col (fallback)
-      - .get('col', default)
-      - .keys() and 'col' in row
-      - dict(row) conversion
+    Lightweight SQLite row wrapper supporting key, index, and attribute access
+    plus .get(), .keys(), .values(), .items(), and dict(row) conversion.
     """
     __slots__ = ('_data', '_cols', '_tuple')
 
@@ -113,15 +104,9 @@ class DictLikeRow:
 
 
 class CursorProxy:
-    """
-    Cursor proxy wrapping raw database cursors to provide:
-      - Uniform .fetchone(), .fetchall(), .lastrowid, .execute(), .executescript()
-      - Iteration returning DictLikeRow instances
-    """
-    def __init__(self, raw_cursor, is_sqlite=True, adapter=None):
+    """Cursor proxy returning DictLikeRow instances from SQLite cursors."""
+    def __init__(self, raw_cursor):
         self._cursor = raw_cursor
-        self._is_sqlite = is_sqlite
-        self._adapter = adapter
 
     def __iter__(self):
         for row in self._cursor:
@@ -134,105 +119,61 @@ class CursorProxy:
         return self._wrap_row(row)
 
     def fetchall(self):
-        rows = self._cursor.fetchall()
-        return [self._wrap_row(r) for r in rows]
+        return [self._wrap_row(r) for r in self._cursor.fetchall()]
 
     @property
     def lastrowid(self):
-        return getattr(self._cursor, 'lastrowid', None)
+        return self._cursor.lastrowid
 
     @property
     def rowcount(self):
-        return getattr(self._cursor, 'rowcount', -1)
+        return self._cursor.rowcount
 
     def execute(self, query: str, params=None):
-        if self._adapter:
-            sql = self._adapter.adapt_query(query)
-        else:
-            sql = query
         if params is None:
-            self._cursor.execute(sql)
+            self._cursor.execute(query)
         else:
-            self._cursor.execute(sql, params)
+            self._cursor.execute(query, params)
         return self
 
     def executemany(self, query: str, seq_of_params):
-        if self._adapter:
-            sql = self._adapter.adapt_query(query)
-        else:
-            sql = query
-        self._cursor.executemany(sql, seq_of_params)
+        self._cursor.executemany(query, seq_of_params)
         return self
 
     def executescript(self, sql_script: str):
-        if hasattr(self._cursor, 'executescript'):
-            return self._cursor.executescript(sql_script)
-        else:
-            for stmt in sql_script.split(';'):
-                stmt = stmt.strip()
-                if stmt:
-                    self.execute(stmt)
-            return self
+        return self._cursor.executescript(sql_script)
 
     def _wrap_row(self, raw_row):
-        if raw_row is None:
-            return None
-        if isinstance(raw_row, DictLikeRow):
+        if raw_row is None or isinstance(raw_row, DictLikeRow):
             return raw_row
-
-        # SQLite Row
         if isinstance(raw_row, sqlite3.Row):
-            d = dict(raw_row)
-            t = tuple(raw_row)
-            return DictLikeRow(d, tuple_values=t, cols=raw_row.keys())
-
-        # Dict (psycopg2 RealDictRow or mysql DictCursor)
+            return DictLikeRow(dict(raw_row), tuple_values=tuple(raw_row), cols=raw_row.keys())
         if isinstance(raw_row, dict):
             return DictLikeRow(raw_row, tuple_values=tuple(raw_row.values()), cols=raw_row.keys())
-
-        # Plain tuple / sequence
         if isinstance(raw_row, (tuple, list)):
             cols = [col[0] for col in self._cursor.description] if self._cursor.description else []
-            d = dict(zip(cols, raw_row))
-            return DictLikeRow(d, tuple_values=tuple(raw_row), cols=cols)
-
+            return DictLikeRow(dict(zip(cols, raw_row)), tuple_values=tuple(raw_row), cols=cols)
         return raw_row
 
 
 class DatabaseAdapter:
-    """
-    Database Abstraction Layer providing a unified interface across SQLite,
-    PostgreSQL, and MySQL without altering application business logic.
-    """
-    def __init__(self, raw_conn, engine_type='sqlite'):
-        self.raw_conn = raw_conn
-        self.engine_type = engine_type
+    """SQLite database adapter providing uniform query helpers and transaction scoping."""
+    engine_type = 'sqlite'
 
-    def adapt_query(self, query: str) -> str:
-        """
-        Translates portable standard queries according to the target SQL dialect.
-        e.g. Placeholder translation: '?' -> '%s' for PostgreSQL / MySQL.
-        """
-        if self.engine_type in ('postgresql', 'postgres', 'mysql'):
-            # Convert non-quoted '?' placeholders to '%s'
-            return re.sub(r'\?', '%s', query)
-        return query
+    def __init__(self, raw_conn: sqlite3.Connection):
+        self.raw_conn = raw_conn
 
     def execute(self, query: str, params=None):
-        """
-        Executes a query and returns a CursorProxy with dict-like row capabilities.
-        Allows immediate .fetchone(), .fetchall(), or use as cursor.
-        """
-        sql = self.adapt_query(query)
+        """Executes a SQLite query and returns a CursorProxy."""
         cursor = self.raw_conn.cursor()
         if params is None:
-            cursor.execute(sql)
+            cursor.execute(query)
         else:
-            cursor.execute(sql, params)
-        return CursorProxy(cursor, is_sqlite=(self.engine_type == 'sqlite'), adapter=self)
+            cursor.execute(query, params)
+        return CursorProxy(cursor)
 
     def query_one(self, query: str, params=None):
-        """Executes query and returns exactly one DictLikeRow or None."""
+        """Executes query and returns one DictLikeRow or None."""
         return self.execute(query, params).fetchone()
 
     def query_all(self, query: str, params=None):
@@ -248,93 +189,49 @@ class DatabaseAdapter:
         self.raw_conn.rollback()
 
     def cursor(self):
-        """Returns cursor proxy for explicit cursor workflows."""
-        return CursorProxy(self.raw_conn.cursor(), is_sqlite=(self.engine_type == 'sqlite'), adapter=self)
+        """Returns a CursorProxy for explicit cursor workflows."""
+        return CursorProxy(self.raw_conn.cursor())
 
     def __enter__(self):
-        """Context manager support: with db: (transaction scope)"""
+        """Context manager support: with db: (transaction scope)."""
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         if exc_type is not None:
             self.rollback()
             return False
-        else:
-            self.commit()
-            return True
+        self.commit()
+        return True
 
 
-def get_connection():
-    """
-    Creates and returns a new raw database connection based on config/DATABASE_URL.
-    Defaults to SQLite if DATABASE_URL is not set or begins with sqlite://.
-    """
-    db_url = os.environ.get('DATABASE_URL') or (current_app.config.get('DATABASE_URL') if current_app else None)
+def get_connection() -> sqlite3.Connection:
+    """Creates and returns a configured SQLite connection (WAL mode + foreign keys)."""
+    db_path = (
+        current_app.config['DATABASE']
+        if current_app
+        else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'instance', 'clinic.db')
+    )
+    timeout = current_app.config.get('SQLITE_TIMEOUT', 30.0) if current_app else 30.0
 
-    if not db_url or db_url.startswith('sqlite:'):
-        db_path = current_app.config['DATABASE'] if current_app else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'instance', 'clinic.db')
-        timeout = current_app.config.get('SQLITE_TIMEOUT', 30.0) if current_app else 30.0
-
-        os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-        conn = sqlite3.connect(
-            db_path,
-            timeout=timeout,
-            detect_types=sqlite3.PARSE_DECLTYPES
-        )
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON;")
-        conn.execute("PRAGMA journal_mode = WAL;")
-        conn.execute("PRAGMA synchronous = NORMAL;")
-        conn.execute(f"PRAGMA busy_timeout = {int(timeout * 1000)};")
-        return conn, 'sqlite'
-
-    parsed = urllib.parse.urlparse(db_url)
-    scheme = parsed.scheme.lower()
-
-    if scheme in ('postgresql', 'postgres'):
-        try:
-            import psycopg2
-            from psycopg2.extras import RealDictCursor
-            conn = psycopg2.connect(
-                dbname=parsed.path.lstrip('/'),
-                user=parsed.username,
-                password=parsed.password,
-                host=parsed.hostname,
-                port=parsed.port or 5432,
-                cursor_factory=RealDictCursor
-            )
-            return conn, 'postgresql'
-        except ImportError:
-            raise RuntimeError("PostgreSQL connection requires psycopg2 or psycopg2-binary. Please install it.")
-
-    elif scheme in ('mysql', 'mysql+pymysql'):
-        try:
-            import pymysql
-            from pymysql.cursors import DictCursor
-            conn = pymysql.connect(
-                database=parsed.path.lstrip('/'),
-                user=parsed.username,
-                password=parsed.password,
-                host=parsed.hostname,
-                port=parsed.port or 3306,
-                cursorclass=DictCursor,
-                autocommit=False
-            )
-            return conn, 'mysql'
-        except ImportError:
-            raise RuntimeError("MySQL connection requires pymysql. Please install it.")
-
-    raise ValueError(f"Unsupported database scheme '{scheme}' in DATABASE_URL.")
+    os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
+    conn = sqlite3.connect(
+        db_path,
+        timeout=timeout,
+        detect_types=sqlite3.PARSE_DECLTYPES
+    )
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute("PRAGMA journal_mode = WAL;")
+    conn.execute("PRAGMA synchronous = NORMAL;")
+    conn.execute(f"PRAGMA busy_timeout = {int(timeout * 1000)};")
+    return conn
 
 
 def get_db() -> DatabaseAdapter:
-    """
-    Flask request context accessor.
-    Returns a unified DatabaseAdapter instance attached to Flask's `g.db`.
-    """
+    """Flask request context accessor returning a DatabaseAdapter on g.db."""
     if 'db' not in g:
-        raw_conn, engine_type = get_connection()
-        g.db = DatabaseAdapter(raw_conn, engine_type=engine_type)
+        raw_conn = get_connection()
+        g.db = DatabaseAdapter(raw_conn)
         g._raw_db_conn = raw_conn
     return g.db
 
@@ -356,11 +253,7 @@ def execute(query: str, params=None):
 
 @contextmanager
 def transaction():
-    """
-    Standalone transaction context manager:
-    with transaction() as db:
-        db.execute(...)
-    """
+    """Standalone transaction context manager."""
     db = get_db()
     try:
         yield db
@@ -371,7 +264,7 @@ def transaction():
 
 
 def close_db(e=None):
-    """Closes connection on application/request teardown."""
+    """Closes the SQLite connection on application/request teardown."""
     db_adapter = g.pop('db', None)
     raw_conn = g.pop('_raw_db_conn', None)
     if db_adapter is not None:
@@ -387,21 +280,20 @@ def close_db(e=None):
 
 
 def init_db(app):
-    """Initializes tables & seed data for SQLite on startup."""
+    """Initializes SQLite tables, migrations, and canonical seed data on startup."""
     db_path = app.config.get('DATABASE')
     if db_path:
         os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
 
     with app.app_context():
         db = get_db()
-        if db.engine_type == 'sqlite':
-            schema_path = os.path.join(os.path.dirname(__file__), 'schema.sql')
-            with open(schema_path, mode='r', encoding='utf-8') as f:
-                db.raw_conn.cursor().executescript(f.read())
+        schema_path = os.path.join(os.path.dirname(__file__), 'schema.sql')
+        with open(schema_path, mode='r', encoding='utf-8') as f:
+            db.raw_conn.cursor().executescript(f.read())
 
-            run_migrations(db)
-            seed_roles_and_admin(db)
-            seed_agencies_and_packages(db)
-            seed_reference_ranges(db)
-            db.commit()
-            logger.info("Database schema and seeds initialized at %s", db_path)
+        run_migrations(db)
+        seed_roles_and_admin(db)
+        seed_agencies_and_packages(db)
+        seed_reference_ranges(db)
+        db.commit()
+        logger.info("Database schema and seeds initialized at %s", db_path)

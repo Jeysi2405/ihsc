@@ -14,6 +14,34 @@ STATION_SEQUENCE = [
     ('PSYCH', 'Psychological Examination', 9)
 ]
 
+STATION_ROLE_PERMISSIONS = {
+    'LAB': {'Lab Tech', 'Administrator', 'Physician', 'General Manager'},
+    'XRAY': {'X-ray Staff', 'Administrator', 'Physician', 'General Manager'},
+    'OPTICAL': {'Optical Staff', 'Administrator', 'Physician', 'General Manager'},
+    'VITALS': {'Vital Signs Staff', 'Administrator', 'Physician', 'General Manager'},
+    'ECG': {'ECG Staff', 'Administrator', 'Physician', 'General Manager'},
+    'AUDIO': {'Audiometry Staff', 'Administrator', 'Physician', 'General Manager'},
+    'DENTAL': {'Dental Staff', 'Administrator', 'Physician', 'General Manager'},
+    'PHYSICIAN': {'Physician', 'Administrator', 'General Manager'},
+    'PE': {'Physician', 'Administrator', 'General Manager'},
+    'PSYCH': {'Psychology Staff', 'Administrator', 'Physician', 'General Manager'},
+}
+
+
+def normalize_station_code(code: str) -> str:
+    c = (code or '').strip().upper()
+    if c == 'PE':
+        return 'PHYSICIAN'
+    return c
+
+
+def is_user_authorized_for_station(role_name: str, station_code: str) -> bool:
+    """Checks whether the user's role is authorized to access the given station."""
+    if not role_name:
+        return False
+    allowed_roles = STATION_ROLE_PERMISSIONS.get(normalize_station_code(station_code))
+    return bool(allowed_roles and role_name in allowed_roles)
+
 def generate_patient_number(db) -> str:
     """
     Atomically generates the official patient number in IHSC-YYYY-#### format.
@@ -85,6 +113,8 @@ def is_station_unlocked(db, encounter_id, target_station_code):
         is_paid = pay_status in ('Paid', 'Billed to Company', 'Company Covered', 'Waived')
         if not is_paid:
             return False, "LOCKED: Payment Pending. Patient must settle billing at Cashier or confirm Company coverage before proceeding."
+        if encounter['workflow_status'] == 'Not Started':
+            return False, "LOCKED: Reception intake verification must be completed before proceeding."
 
     # Fetch all completed station records for this encounter in one query
     results = db.execute(
@@ -128,13 +158,15 @@ def is_station_unlocked(db, encounter_id, target_station_code):
     if not has_lab_sample:
         return False, "Prerequisite: Laboratory specimen must be submitted first."
 
-    # Conditional Branch: X-Ray for females requires Pregnancy Test in Lab
+    # Conditional Branch: X-Ray for females requires a NEGATIVE Pregnancy Test in Lab
     if target_code == 'XRAY':
         if encounter['gender'] == 'Female':
             lab_data = completed_stations.get('LAB', {})
             preg_res = str(lab_data.get('pregnancy_result', '')).strip().upper()
             if not preg_res:
                 return False, "LOCKED: Female patient requires completed Pregnancy Test in Laboratory before X-ray unlock."
+            if preg_res != 'NEGATIVE':
+                return False, "LOCKED: Positive or non-negative Pregnancy Test result — Chest X-ray is contraindicated and requires Physician review."
         return True, ""
 
     # Strict Sequence for remaining examination stations
@@ -231,6 +263,9 @@ def batch_get_station_unlock_statuses(db, encounters_raw, target_station_code):
             if not is_paid:
                 statuses[enc_id] = (False, "LOCKED: Payment Pending. Patient must settle billing at Cashier or confirm Company coverage before proceeding.")
                 continue
+            if wf_status == 'Not Started':
+                statuses[enc_id] = (False, "LOCKED: Reception intake verification must be completed before proceeding.")
+                continue
 
         if target_code == 'RECEPTION' or target_code == 'LAB':
             statuses[enc_id] = (True, "")
@@ -252,6 +287,9 @@ def batch_get_station_unlock_statuses(db, encounters_raw, target_station_code):
                 preg_res = str(lab_data.get('pregnancy_result', '')).strip().upper()
                 if not preg_res:
                     statuses[enc_id] = (False, "LOCKED: Female patient requires completed Pregnancy Test in Laboratory before X-ray unlock.")
+                    continue
+                if preg_res != 'NEGATIVE':
+                    statuses[enc_id] = (False, "LOCKED: Positive or non-negative Pregnancy Test result — Chest X-ray is contraindicated and requires Physician review.")
                     continue
             statuses[enc_id] = (True, "")
             continue

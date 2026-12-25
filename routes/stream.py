@@ -2,41 +2,14 @@ import time
 import json
 from flask import Blueprint, Response, request, session, current_app
 from database.db import get_db
-from services.workflow import batch_get_station_unlock_statuses
+from services.workflow import (
+    STATION_ROLE_PERMISSIONS,
+    batch_get_station_unlock_statuses,
+    is_user_authorized_for_station,
+    normalize_station_code,
+)
 
 stream_bp = Blueprint('stream', __name__, url_prefix='/stream')
-
-# Station code to authorized roles mapping (used as advisory reference)
-STATION_ROLE_PERMISSIONS = {
-    'LAB': {'Lab Tech', 'Administrator', 'Physician', 'General Manager'},
-    'XRAY': {'X-ray Staff', 'Administrator', 'Physician', 'General Manager'},
-    'OPTICAL': {'Optical Staff', 'Administrator', 'Physician', 'General Manager'},
-    'VITALS': {'Vital Signs Staff', 'Administrator', 'Physician', 'General Manager'},
-    'ECG': {'ECG Staff', 'Administrator', 'Physician', 'General Manager'},
-    'AUDIO': {'Audiometry Staff', 'Administrator', 'Physician', 'General Manager'},
-    'DENTAL': {'Dental Staff', 'Administrator', 'Physician', 'General Manager'},
-    'PHYSICIAN': {'Physician', 'Administrator', 'General Manager'},
-    'PE': {'Physician', 'Administrator', 'General Manager'},
-    'PSYCH': {'Psychology Staff', 'Administrator', 'Physician', 'General Manager'}
-}
-
-def normalize_station_code(code: str) -> str:
-    c = (code or '').strip().upper()
-    if c == 'PE':
-        return 'PHYSICIAN'
-    return c
-
-def is_user_authorized_for_station(role_name: str, station_code: str) -> bool:
-    """
-    Checks whether the user's role is authorized to view the station live queue.
-    """
-    if not role_name:
-        return False
-    norm_code = normalize_station_code(station_code)
-    allowed_roles = STATION_ROLE_PERMISSIONS.get(norm_code)
-    if not allowed_roles:
-        return False
-    return role_name in allowed_roles
 
 def get_station_queue_marker(db, station_code: str) -> str:
     """Computes a lightweight string fingerprint of the station queue state."""
@@ -48,13 +21,17 @@ def get_station_queue_marker(db, station_code: str) -> str:
     query = """
         SELECT 
             (SELECT MAX(id) FROM peme_encounters) AS max_enc_id,
-            (SELECT MAX(id) FROM station_results WHERE station_code = ?) AS max_res_id,
-            (SELECT MAX(cl.id) FROM clearance_logs cl JOIN stations s ON cl.station_id = s.id WHERE s.station_code = ?) AS max_cl_id,
-            (SELECT MAX(recorded_at) FROM station_results WHERE station_code = ?) AS max_res_time,
-            (SELECT MAX(validated_at) FROM clearance_logs cl JOIN stations s ON cl.station_id = s.id WHERE s.station_code = ?) AS max_cl_time,
-            (SELECT COUNT(*) FROM peme_encounters WHERE workflow_status IN ('In Progress', 'Sample Submitted', 'Pending Result', 'For Medical Review')) AS active_count
+            (SELECT MAX(id) FROM station_results) AS max_res_id,
+            (SELECT MAX(id) FROM clearance_logs) AS max_cl_id,
+            (SELECT MAX(recorded_at) FROM station_results) AS max_res_time,
+            (SELECT MAX(validated_at) FROM clearance_logs) AS max_cl_time,
+            (SELECT COUNT(*) FROM station_results WHERE station_code = ? AND overall_status = 'Needs Correction') AS correction_count,
+            (SELECT COUNT(*) FROM peme_encounters WHERE workflow_status IN ('In Progress', 'Sample Submitted', 'Pending Result', 'For Medical Review')) AS active_count,
+            (SELECT COUNT(*) FROM peme_encounters WHERE payment_status IN ('Paid', 'Billed to Company', 'Company Covered', 'Waived')) AS paid_count,
+            (SELECT MAX(id) FROM billing_payments) AS max_pay_id,
+            (SELECT MAX(paid_at) FROM billing_payments) AS max_pay_time
     """
-    row = db.execute(query, (norm_code, norm_code, norm_code, norm_code)).fetchone()
+    row = db.execute(query, (norm_code,)).fetchone()
     if row:
         return ":".join(str(val if val is not None else '0') for val in row.values())
     return "0"
@@ -65,7 +42,7 @@ def fetch_station_queue_data(db, station_code: str, search_q: str = "") -> list:
     search_q = (search_q or '').strip()
 
     if norm_code == 'LAB':
-        base_query = """SELECT e.id as encounter_id, e.workflow_status, e.registered_at,
+        base_query = """SELECT e.id as encounter_id, e.workflow_status, e.registered_at, e.payment_status, e.payer_type,
                           p.patient_number, p.first_name, p.last_name, p.gender, p.dob,
                           COALESCE(a.agency_name, 'N/A') as agency_name, 
                           COALESCE(mp.package_name, 'N/A') as package_name,
@@ -108,7 +85,7 @@ def fetch_station_queue_data(db, station_code: str, search_q: str = "") -> list:
 
     else:
         query = """
-            SELECT e.id as encounter_id, e.workflow_status, e.registered_at,
+            SELECT e.id as encounter_id, e.workflow_status, e.registered_at, e.payment_status, e.payer_type,
                    p.patient_number, p.first_name, p.last_name, p.gender, p.dob,
                    COALESCE(a.agency_name, 'N/A') as agency_name, 
                    COALESCE(mp.package_name, 'N/A') as package_name,

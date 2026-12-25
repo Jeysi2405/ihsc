@@ -12,9 +12,7 @@ ROLE_STATION_MAP = {
     'Lab Tech': 'LAB',
     'Physician': 'LAB',
     'Vital Signs Staff': 'VITALS',
-    'Nurse': 'VITALS',
     'Optical Staff': 'OPTICAL',
-    'Optometrist': 'OPTICAL',
     'Audiometry Staff': 'AUDIO'
 }
 
@@ -152,8 +150,12 @@ def delete_user(user_id):
     has_reviews = db.execute("SELECT 1 FROM physician_reviews WHERE physician_id = ? LIMIT 1", (user_id,)).fetchone()
     has_releases = db.execute("SELECT 1 FROM release_records WHERE released_by = ? LIMIT 1", (user_id,)).fetchone()
     has_clearances = db.execute("SELECT 1 FROM clearance_logs WHERE validated_by = ? LIMIT 1", (user_id,)).fetchone()
+    has_billing = db.execute(
+        "SELECT 1 FROM billing_payments WHERE processed_by = ? OR cashier_id = ? LIMIT 1",
+        (user_id, user_id)
+    ).fetchone()
 
-    if has_audit or has_results or has_reviews or has_releases or has_clearances:
+    if has_audit or has_results or has_reviews or has_releases or has_clearances or has_billing:
         # Soft delete / deactivate to protect relational integrity and audit compliance
         db.execute("UPDATE users SET is_active = 0 WHERE id = ?", (user_id,))
         db.commit()
@@ -250,11 +252,18 @@ def manage_packages():
         flash("Invalid price value entered. Please enter a valid non-negative number.", "danger")
         return redirect(url_for('admin.index', tab='packages'))
 
-    db.execute(
-        "INSERT INTO medical_packages (package_name, description, price) VALUES (?, ?, ?)",
-        (package_name, description, parsed_price)
-    )
-    db.commit()
+    with db:
+        cursor = db.execute(
+            "INSERT INTO medical_packages (package_name, description, price) VALUES (?, ?, ?)",
+            (package_name, description, parsed_price)
+        )
+        new_pkg_id = cursor.lastrowid
+        stations = db.execute("SELECT id FROM stations WHERE station_code != 'RECEPTION'").fetchall()
+        for st in stations:
+            db.execute(
+                "INSERT OR IGNORE INTO package_stations (package_id, station_id, is_required) VALUES (?, ?, 1)",
+                (new_pkg_id, st['id'])
+            )
     log_action('CREATE_PACKAGE', 'Admin Control', f"Created package '{package_name}'.")
     flash(f"Medical package '{package_name}' added successfully.", 'success')
 
@@ -290,7 +299,7 @@ def delete_package(package_id):
 # Role-Filtered Reference Range Configurations para sa mga Staff
 @admin_bp.route('/reference-ranges', methods=['GET', 'POST'])
 @login_required
-@roles_required('Lab Tech', 'Physician', 'Vital Signs Staff', 'Nurse', 'Optical Staff', 'Optometrist', 'Audiometry Staff', 'Administrator')
+@roles_required('Lab Tech', 'Physician', 'Vital Signs Staff', 'Optical Staff', 'Audiometry Staff', 'Administrator')
 def reference_ranges():
     db = get_db()
     user = get_current_user()
@@ -371,7 +380,7 @@ def reference_ranges():
 # Delete Reference Range
 @admin_bp.route('/reference-ranges/<int:range_id>/delete', methods=['POST'])
 @login_required
-@roles_required('Administrator', 'Lab Tech', 'Physician', 'Vital Signs Staff', 'Nurse', 'Optical Staff', 'Optometrist', 'Audiometry Staff')
+@roles_required('Administrator', 'Lab Tech', 'Physician', 'Vital Signs Staff', 'Optical Staff', 'Audiometry Staff')
 def delete_reference_range(range_id):
     db = get_db()
     row = db.execute("SELECT id, station_code, parameter_name FROM reference_ranges WHERE id = ?", (range_id,)).fetchone()

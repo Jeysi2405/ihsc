@@ -1,3 +1,4 @@
+import threading
 import time
 from functools import wraps
 from urllib.parse import urlsplit
@@ -10,22 +11,52 @@ auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
 
 LOGIN_RATE_LIMIT_MAX_ATTEMPTS = 5
 LOGIN_RATE_LIMIT_WINDOW_SECONDS = 300
+LOGIN_RATE_LIMIT_MAX_KEYS = 2000
 _login_failures: dict[tuple[str, str], list[float]] = {}
+_login_rate_lock = threading.Lock()
 
 
 def reset_login_rate_limit():
     """Clears in-memory login rate-limit state (intended for tests)."""
-    _login_failures.clear()
+    with _login_rate_lock:
+        _login_failures.clear()
 
 
-def _prune_login_attempts(rate_key: tuple[str, str], now: float) -> list[float]:
+def _prune_login_attempts_locked(rate_key: tuple[str, str], now: float) -> list[float]:
     cutoff = now - LOGIN_RATE_LIMIT_WINDOW_SECONDS
+    if len(_login_failures) > LOGIN_RATE_LIMIT_MAX_KEYS:
+        stale_keys = [
+            k for k, vals in _login_failures.items()
+            if not any(ts > cutoff for ts in vals)
+        ]
+        for k in stale_keys:
+            _login_failures.pop(k, None)
+        while len(_login_failures) > LOGIN_RATE_LIMIT_MAX_KEYS:
+            _login_failures.pop(next(iter(_login_failures)), None)
+
     recent = [ts for ts in _login_failures.get(rate_key, []) if ts > cutoff]
     if recent:
         _login_failures[rate_key] = recent
     else:
         _login_failures.pop(rate_key, None)
     return recent
+
+
+def _is_login_rate_limited(rate_key: tuple[str, str], now: float) -> bool:
+    with _login_rate_lock:
+        return len(_prune_login_attempts_locked(rate_key, now)) >= LOGIN_RATE_LIMIT_MAX_ATTEMPTS
+
+
+def _record_login_failure(rate_key: tuple[str, str], now: float) -> None:
+    with _login_rate_lock:
+        recent = _prune_login_attempts_locked(rate_key, now)
+        recent.append(now)
+        _login_failures[rate_key] = recent
+
+
+def _clear_login_failures(rate_key: tuple[str, str]) -> None:
+    with _login_rate_lock:
+        _login_failures.pop(rate_key, None)
 
 def is_safe_redirect_url(target: str) -> bool:
     """Verifies that redirect target is relative and points only to the local application."""
@@ -112,8 +143,7 @@ def login():
 
         now = time.monotonic()
         rate_key = (get_client_ip(), username.lower())
-        recent_failures = _prune_login_attempts(rate_key, now)
-        if len(recent_failures) >= LOGIN_RATE_LIMIT_MAX_ATTEMPTS:
+        if _is_login_rate_limited(rate_key, now):
             log_action('LOGIN_FAILED', 'Authentication', f"Rate limit exceeded for username '{username}'.")
             flash('Too many failed login attempts. Please try again in 5 minutes.', 'danger')
             return render_template('auth/login.html'), 429
@@ -128,8 +158,7 @@ def login():
         ).fetchone()
 
         if user is None or not check_password_hash(user['password_hash'], password):
-            recent_failures.append(now)
-            _login_failures[rate_key] = recent_failures
+            _record_login_failure(rate_key, now)
             log_action('LOGIN_FAILED', 'Authentication', f"Invalid credentials for username '{username}'.")
             flash('Invalid username or password.', 'danger')
             return render_template('auth/login.html'), 401
@@ -139,7 +168,7 @@ def login():
             flash('Your account has been deactivated. Contact System Administrator.', 'danger')
             return render_template('auth/login.html'), 403
 
-        _login_failures.pop(rate_key, None)
+        _clear_login_failures(rate_key)
 
         # Session regeneration
         session.clear()

@@ -220,7 +220,7 @@ def process_payment(encounter_id):
 
 @billing_bp.route('/receipt/<int:encounter_id>')
 @login_required
-@roles_required('Cashier', 'Administrator', 'General Manager', 'Medical Records')
+@roles_required('Receptionist', 'Cashier', 'Administrator', 'General Manager', 'Medical Records')
 def receipt(encounter_id):
     db = get_db()
     
@@ -380,43 +380,77 @@ def verified():
 
 
 # ==============================================================================
-# Official Printable Slips & Examination Forms
+# Official Printable Slips & Examination Forms (Shared Helpers + Routes)
 # ==============================================================================
 
-@billing_bp.route('/print/clearance/<int:encounter_id>')
-@login_required
-@roles_required('Cashier', 'Administrator', 'General Manager', 'Medical Records', 'Physician')
-def print_clearance(encounter_id):
+CLEARANCE_PRINT_ROLES = ('Receptionist', 'Cashier', 'Administrator', 'General Manager', 'Medical Records', 'Physician')
+LAB_REQUEST_PRINT_ROLES = ('Receptionist', 'Cashier', 'Administrator', 'General Manager', 'Lab Tech', 'Medical Records')
+PSYCH_ENTRY_PRINT_ROLES = ('Receptionist', 'Cashier', 'Administrator', 'General Manager', 'Psychology Staff', 'Medical Records')
+DEFAULT_LAB_REQUEST_TESTS = ['urinalysis', 'fecalysis', 'cbc', 'blood_chem', 'alcohol', 'hbsag', 'vdrl', 'hiv']
+
+
+def render_clearance_slip(encounter_id, fallback_url):
     db = get_db()
     encounter, age, clearances, today_str = get_encounter_slip_context(db, encounter_id)
     if not encounter:
         flash("Patient encounter record not found.", "danger")
-        return redirect(url_for('billing.verified'))
-    
+        return redirect(fallback_url)
     qr_code_base64 = generate_qr_base64(encounter['patient_number'])
-    return render_template('print/route_clearance.html', encounter=encounter, age=age, clearances=clearances, today_str=today_str, qr_code_base64=qr_code_base64)
+    return render_template(
+        'print/route_clearance.html',
+        encounter=encounter,
+        age=age,
+        clearances=clearances,
+        today_str=today_str,
+        qr_code_base64=qr_code_base64,
+    )
+
+
+def render_lab_request_slip(encounter_id, fallback_url):
+    db = get_db()
+    encounter, age, clearances, today_str = get_encounter_slip_context(db, encounter_id)
+    if not encounter:
+        flash("Patient encounter record not found.", "danger")
+        return redirect(fallback_url)
+    return render_template(
+        'print/lab_request_slip.html',
+        encounter=encounter,
+        age=age,
+        requested_tests=DEFAULT_LAB_REQUEST_TESTS,
+        today_str=today_str,
+    )
+
+
+def render_psych_entry_slip(encounter_id, fallback_url):
+    db = get_db()
+    encounter, age, clearances, today_str = get_encounter_slip_context(db, encounter_id)
+    if not encounter:
+        flash("Patient encounter record not found.", "danger")
+        return redirect(fallback_url)
+    return render_template(
+        'print/psych_initial_entry.html',
+        encounter=encounter,
+        age=age,
+        today_str=today_str,
+    )
+
+
+@billing_bp.route('/print/clearance/<int:encounter_id>')
+@login_required
+@roles_required(*CLEARANCE_PRINT_ROLES)
+def print_clearance(encounter_id):
+    return render_clearance_slip(encounter_id, url_for('billing.verified'))
 
 
 @billing_bp.route('/print/lab_request/<int:encounter_id>')
 @login_required
-@roles_required('Cashier', 'Administrator', 'General Manager', 'Lab Tech', 'Medical Records')
+@roles_required(*LAB_REQUEST_PRINT_ROLES)
 def print_lab_request(encounter_id):
-    db = get_db()
-    encounter, age, clearances, today_str = get_encounter_slip_context(db, encounter_id)
-    if not encounter:
-        flash("Patient encounter record not found.", "danger")
-        return redirect(url_for('billing.verified'))
-    requested_tests = ['urinalysis', 'fecalysis', 'cbc', 'blood_chem', 'alcohol', 'hbsag', 'vdrl', 'hiv']
-    return render_template('print/lab_request_slip.html', encounter=encounter, age=age, requested_tests=requested_tests, today_str=today_str)
+    return render_lab_request_slip(encounter_id, url_for('billing.verified'))
 
 
 @billing_bp.route('/print/psych_entry/<int:encounter_id>')
 @login_required
-@roles_required('Cashier', 'Administrator', 'General Manager', 'Psychology Staff', 'Medical Records')
+@roles_required(*PSYCH_ENTRY_PRINT_ROLES)
 def print_psych_entry(encounter_id):
-    db = get_db()
-    encounter, age, clearances, today_str = get_encounter_slip_context(db, encounter_id)
-    if not encounter:
-        flash("Patient encounter record not found.", "danger")
-        return redirect(url_for('billing.verified'))
-    return render_template('print/psych_initial_entry.html', encounter=encounter, age=age, today_str=today_str)
+    return render_psych_entry_slip(encounter_id, url_for('billing.verified'))

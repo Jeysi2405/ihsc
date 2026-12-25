@@ -109,8 +109,12 @@ def release_encounter(encounter_id):
         flash("Patient encounter record not found.", "danger")
         return redirect(url_for('records.queue'))
 
-    if not encounter['fit_status']:
-        flash("Cannot release: Physician medical review and evaluation verdict have not been completed.", "danger")
+    if encounter['workflow_status'] == 'Released':
+        flash("This medical clearance certificate has already been released.", "warning")
+        return redirect(url_for('records.queue'))
+
+    if encounter['fit_status'] != 'Fit for Employment' or encounter['workflow_status'] not in ('Ready for Release', 'Completed'):
+        flash("Cannot release: Encounter must be approved as 'Fit for Employment' and 'Ready for Release' by the attending physician.", "danger")
         return redirect(url_for('records.queue'))
 
     user_id = session.get('user_id')

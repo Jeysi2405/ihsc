@@ -165,7 +165,7 @@
                   <span>Certificate</span>
                 </a>
 
-                {% if e.workflow_status != 'Released' and e.physician_verdict %}
+                {% if e.workflow_status in ['Ready for Release', 'Completed'] and e.physician_verdict == 'Fit for Employment' %}
                 <button type="button" class="btn btn-secondary btn-sm fw-semibold"
                   style="color: #166534; border-color: #86efac; background-color: #dcfce7;"
                   data-release-url="{{ url_for('records.release_encounter', encounter_id=e.encounter_id) }}"

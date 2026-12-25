@@ -1,27 +1,26 @@
-from services.barcode import generate_qr_base64
 import json
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from database.db import get_db
 from routes.auth import login_required, roles_required, get_role_landing_url
+from routes.billing import (
+    CLEARANCE_PRINT_ROLES,
+    LAB_REQUEST_PRINT_ROLES,
+    PSYCH_ENTRY_PRINT_ROLES,
+    render_clearance_slip,
+    render_lab_request_slip,
+    render_psych_entry_slip,
+)
 from services.lab import evaluate_lab_results
 from services.crypto import encrypt_sensitive_dict, decrypt_sensitive_dict
-from services.workflow import is_station_unlocked, batch_get_station_unlock_statuses
+from services.workflow import (
+    STATION_ROLE_PERMISSIONS,
+    are_all_prerequisite_stations_completed,
+    batch_get_station_unlock_statuses,
+    is_station_unlocked,
+)
 from services.audit import log_action
 
 station_bp = Blueprint('station', __name__, url_prefix='/station')
-
-STATION_ROLE_PERMISSIONS = {
-    'LAB': {'Lab Tech', 'Administrator', 'Physician', 'General Manager'},
-    'XRAY': {'X-ray Staff', 'Administrator', 'Physician', 'General Manager'},
-    'OPTICAL': {'Optical Staff', 'Administrator', 'Physician', 'General Manager'},
-    'VITALS': {'Vital Signs Staff', 'Administrator', 'Physician', 'General Manager'},
-    'ECG': {'ECG Staff', 'Administrator', 'Physician', 'General Manager'},
-    'AUDIO': {'Audiometry Staff', 'Administrator', 'Physician', 'General Manager'},
-    'DENTAL': {'Dental Staff', 'Administrator', 'Physician', 'General Manager'},
-    'PHYSICIAN': {'Physician', 'Administrator', 'General Manager'},
-    'PE': {'Physician', 'Administrator', 'General Manager'},
-    'PSYCH': {'Psychology Staff', 'Administrator', 'Physician', 'General Manager'},
-}
 
 
 def _safe_json_loads(raw_text):
@@ -123,6 +122,15 @@ def receive_specimen(encounter_id):
         flash("Patient encounter record not found.", "danger")
         return redirect(url_for('station.lab_queue'))
 
+    unlocked, lock_reason = is_station_unlocked(db, encounter_id, 'LAB')
+    if not unlocked:
+        flash(f"Access Denied: {lock_reason}", "danger")
+        return redirect(url_for('station.lab_queue'))
+
+    if encounter['workflow_status'] in ('Ready for Release', 'Completed', 'Released'):
+        flash("Cannot receive specimen for a finalized or released encounter.", "danger")
+        return redirect(url_for('station.lab_queue'))
+
     user_id = session.get('user_id')
     lab_station = db.execute("SELECT id FROM stations WHERE station_code = 'LAB'").fetchone()
 
@@ -141,7 +149,7 @@ def receive_specimen(encounter_id):
                     (encounter_id, lab_station['id'], user_id)
                 )
 
-        if encounter['workflow_status'] in ('Not Started', 'In Progress'):
+        if encounter['workflow_status'] == 'In Progress':
             db.execute(
                 "UPDATE peme_encounters SET workflow_status = 'Sample Submitted' WHERE id = ?",
                 (encounter_id,)
@@ -155,7 +163,7 @@ def receive_specimen(encounter_id):
 # Laboratory Result Entry (Form 007)
 @station_bp.route('/lab/entry/<int:encounter_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('Lab Tech', 'Administrator', 'Physician', 'General Manager')
+@roles_required('Lab Tech', 'Administrator', 'Physician')
 def lab_entry(encounter_id):
     db = get_db()
     encounter = db.execute(
@@ -173,6 +181,11 @@ def lab_entry(encounter_id):
 
     if not encounter:
         flash('Patient encounter not found.', 'danger')
+        return redirect(url_for('station.lab_queue'))
+
+    unlocked, lock_reason = is_station_unlocked(db, encounter_id, 'LAB')
+    if not unlocked:
+        flash(f"Access Denied: {lock_reason}", 'danger')
         return redirect(url_for('station.lab_queue'))
 
     ref_ranges = db.execute(
@@ -199,9 +212,15 @@ def lab_entry(encounter_id):
         json_payload = json.dumps(encrypt_sensitive_dict(form_data))
         user_id = session.get('user_id')
 
-        if existing_result and existing_result['is_locked']:
+        if (existing_result and existing_result['is_locked']) or encounter['workflow_status'] in ('Ready for Release', 'Completed', 'Released'):
             flash('This laboratory record is locked and cannot be modified.', 'danger')
             return redirect(url_for('station.lab_entry', encounter_id=encounter_id))
+
+        was_returned = bool(existing_result and existing_result['overall_status'] == 'Needs Correction')
+        has_return_review = bool(db.execute(
+            "SELECT 1 FROM physician_reviews WHERE encounter_id = ? AND review_decision = 'Returned for Correction' LIMIT 1",
+            (encounter_id,)
+        ).fetchone())
 
         with db:
             if existing_result:
@@ -226,7 +245,15 @@ def lab_entry(encounter_id):
                 cl_remarks = f"Flagged: {', '.join(flagged)}" if flagged else "All parameters normal"
                 _upsert_clearance_log(db, encounter_id, lab_station['id'], cl_status, user_id, cl_remarks)
 
-            db.execute("UPDATE peme_encounters SET workflow_status = 'Pending Result' WHERE id = ?", (encounter_id,))
+            pending_corrections = db.execute(
+                "SELECT 1 FROM station_results WHERE encounter_id = ? AND overall_status = 'Needs Correction' LIMIT 1",
+                (encounter_id,)
+            ).fetchone()
+            prereqs_done, _ = are_all_prerequisite_stations_completed(db, encounter_id)
+            if (was_returned or has_return_review) and not pending_corrections and prereqs_done:
+                db.execute("UPDATE peme_encounters SET workflow_status = 'Awaiting Result Review' WHERE id = ?", (encounter_id,))
+            elif encounter['workflow_status'] in ('In Progress', 'Sample Submitted'):
+                db.execute("UPDATE peme_encounters SET workflow_status = 'Pending Result' WHERE id = ?", (encounter_id,))
 
         log_action(action_code, 'Lab Station', f"Recorded Form 007 results for Patient {encounter['patient_number']}.")
         flash("Laboratory results saved successfully.", 'success')
@@ -312,41 +339,21 @@ def print_lab_form(encounter_id):
     return print_official_form('form007', encounter_id)
 @station_bp.route('/print/clearance/<int:encounter_id>')
 @login_required
-@roles_required('Cashier', 'Administrator', 'General Manager', 'Medical Records', 'Physician')
+@roles_required(*CLEARANCE_PRINT_ROLES)
 def print_clearance(encounter_id):
-    db = get_db()
-    from services.workflow import get_encounter_slip_context
-    encounter, age, clearances, today_str = get_encounter_slip_context(db, encounter_id)
-    if not encounter:
-        flash("Patient encounter record not found.", "danger")
-        return redirect(url_for('station.lab_queue'))
-    qr_code_base64 = generate_qr_base64(encounter['patient_number'])
-    return render_template('print/route_clearance.html', encounter=encounter, age=age, clearances=clearances, today_str=today_str, qr_code_base64=qr_code_base64)
+    return render_clearance_slip(encounter_id, url_for('station.lab_queue'))
 
 @station_bp.route('/print/lab_request/<int:encounter_id>')
 @login_required
-@roles_required('Cashier', 'Administrator', 'General Manager', 'Lab Tech', 'Medical Records')
+@roles_required(*LAB_REQUEST_PRINT_ROLES)
 def print_lab_request(encounter_id):
-    db = get_db()
-    from services.workflow import get_encounter_slip_context
-    encounter, age, clearances, today_str = get_encounter_slip_context(db, encounter_id)
-    if not encounter:
-        flash("Patient encounter record not found.", "danger")
-        return redirect(url_for('station.lab_queue'))
-    requested_tests = ['urinalysis', 'fecalysis', 'cbc', 'blood_chem', 'alcohol', 'hbsag', 'vdrl', 'hiv']
-    return render_template('print/lab_request_slip.html', encounter=encounter, age=age, requested_tests=requested_tests, today_str=today_str)
+    return render_lab_request_slip(encounter_id, url_for('station.lab_queue'))
 
 @station_bp.route('/print/psych_entry/<int:encounter_id>')
 @login_required
-@roles_required('Cashier', 'Administrator', 'General Manager', 'Psychology Staff', 'Medical Records')
+@roles_required(*PSYCH_ENTRY_PRINT_ROLES)
 def print_psych_entry(encounter_id):
-    db = get_db()
-    from services.workflow import get_encounter_slip_context
-    encounter, age, clearances, today_str = get_encounter_slip_context(db, encounter_id)
-    if not encounter:
-        flash("Patient encounter record not found.", "danger")
-        return redirect(url_for('station.station_queue', station_code='PSYCH'))
-    return render_template('print/psych_initial_entry.html', encounter=encounter, age=age, today_str=today_str)
+    return render_psych_entry_slip(encounter_id, url_for('station.station_queue', station_code='PSYCH'))
 
 
 # Generic Station Queue Dispatcher
@@ -600,9 +607,15 @@ def handle_station_submission(encounter_id, station_code, redirect_route, templa
         json_payload = json.dumps(encrypt_sensitive_dict(form_data))
         user_id = session.get('user_id')
 
-        if existing_res and existing_res['is_locked']:
+        if (existing_res and existing_res['is_locked']) or encounter['workflow_status'] in ('Ready for Release', 'Completed', 'Released'):
             flash(f"This {actual_code} examination record is locked and cannot be modified.", "danger")
             return redirect(url_for('station.station_queue', station_code=actual_code))
+
+        was_returned = bool(existing_res and existing_res['overall_status'] == 'Needs Correction')
+        has_return_review = bool(db.execute(
+            "SELECT 1 FROM physician_reviews WHERE encounter_id = ? AND review_decision = 'Returned for Correction' LIMIT 1",
+            (encounter_id,)
+        ).fetchone())
 
         with db:
             if existing_res:
@@ -625,7 +638,14 @@ def handle_station_submission(encounter_id, station_code, redirect_route, templa
                 cl_status = 'Passed' if overall_status == 'Within Range' else 'Hold'
                 _upsert_clearance_log(db, encounter_id, stn['id'], cl_status, user_id, f"Station {actual_code} result logged.")
 
-            if actual_code in ['PSYCH', 'PE', 'PHYSICIAN']:
+            pending_corrections = db.execute(
+                "SELECT 1 FROM station_results WHERE encounter_id = ? AND overall_status = 'Needs Correction' LIMIT 1",
+                (encounter_id,)
+            ).fetchone()
+            prereqs_done, _ = are_all_prerequisite_stations_completed(db, encounter_id)
+            if actual_code in ['PSYCH', 'PE', 'PHYSICIAN'] or (
+                (was_returned or has_return_review) and not pending_corrections and prereqs_done
+            ):
                 db.execute("UPDATE peme_encounters SET workflow_status = 'Awaiting Result Review' WHERE id = ?", (encounter_id,))
 
         log_action(f'SAVE_{actual_code}_RESULT', 'Station Workstation', f"Logged {actual_code} examination for Patient {encounter['patient_number']}.")

@@ -184,7 +184,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     new LiveQueueManager({
       stationCode: 'LAB',
-      searchQuery: '{{ search_q or "" }}',
+      searchQuery: {{ (search_q or "") | tojson }},
       tableBodyId: 'labTableBody',
       tableWrapperId: 'labTableWrapper',
       emptyStateId: 'labEmptyState',
